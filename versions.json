@@ -1,0 +1,25 @@
+{
+ "editeur": "HAINERVEX",
+ "jeux": [
+  {
+   "id": "aow1",
+   "nom": "Age of War",
+   "version": "1.08",
+   "dispo": true,
+   "fichier": "telechargements/AgeOfWar.zip",
+   "taille": 16185692,
+   "sha256": "89b79826a1afb826aab8cbf9db94336c7ffa9502d6ae1f8720021a489bd4dc2f"
+  },
+  {
+   "id": "aow2",
+   "nom": "Age of War 2",
+   "dispo": false
+  },
+  {
+   "id": "aow3",
+   "nom": "Age of War 3",
+   "dispo": false
+  }
+ ],
+ "extensions": []
+}

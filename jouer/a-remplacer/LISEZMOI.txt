@@ -1,0 +1,18 @@
+DOSSIER A REMPLACER
+Remplace ou ajoute des fichiers en gardant EXACTEMENT les noms ci-dessous. Si un fichier manque, le jeu utilise son dessin intégré.
+
+IMAGES GÉNÉRALES (JPG 16:9, 1920x1080 ou plus)
+- chargement.jpg : image d'attente
+- cine-1.jpg ... cine-4.jpg : les 4 plans de la cinématique
+- icone.png : icône de l'appli (carré, 512 px ou plus)
+
+DÉCOR -> dossier decor/ (PNG à fond TRANSPARENT, vue de côté, le bas de l'image = le sol)
+- maison1.png, maison2.png, ferme.png, caserne.png (tour de garde), hutte.png, ecurie.png, forge.png : bâtiments du royaume (remplacent ceux de assets/bat/)
+- mur.png : la barricade
+- mine.png : entrée de la mine
+- arbre1.png, arbre2.png, arbre3.png, souche.png : forêt
+- buisson.png, rocher.png, fleurs.png, champi.png, herbe.png, os.png, lance.png : petits détails posés au sol
+- sol.png : coupe du sol (herbe en haut, terre, roche en bas). Doit se répéter sans raccord visible de gauche à droite, proportion environ 3:1.
+Les prompts à donner à Gemini sont dans PROMPTS-GEMINI.txt.
+
+SONS -> dossier sons/ (facultatif) : ui, buy, hit, shoot, heal, boom, evolve, win, lose (.mp3)

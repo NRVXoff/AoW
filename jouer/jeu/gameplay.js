@@ -1,0 +1,232 @@
+// ===== AoW – gameplay : royaume à l'arrière (mine, forêt, champ, bâtiments), 3 ressources, rempart, combat de front =====
+const $=id=>document.getElementById(id),M=new Moteur($('c'),{W,H});M.sol=GY+70;M.resize(),P=POSITIONS,f=(s,x)=>s?W-x:x;
+let mode='intro',nd=[],un=[],tx=[],fx=[],mt=[],pj=[],pl=[],T=0,TO=0,VIS=0,fin=0,ai=2,raid=45,DT=[],RASE=[];
+const CH={inv:0,force:0,vit:0,feu:0,carte:0}; // triches (Maj+Entrée)
+// ---- jour / nuit : la nuit, tout le monde doit dormir pour remonter sa barre de sommeil ----
+const CYC=JOUR+NUIT,heure=()=>(T+TO)%CYC,nuit=()=>heure()>=JOUR,jourN=()=>Math.floor((T+TO)/CYC)+1,obsc=()=>{const t=heure(),s=x=>x*x*(3-2*x);return t<JOUR-30?0:t<JOUR?s((t-JOUR+30)/30):t<CYC-25?1:s((CYC-t)/25)};
+// ---- forge : niveaux d'amélioration ----
+const lv=(s,k)=>(S[s].up&&S[s].up[k])||0,DGM={guer:s=>[1,1.4,1.9][lv(s,'arme_guer')],fron:s=>[1,1.35,1.75][lv(s,'arme_fron')],dino:s=>1+.15*lv(s,'harnais'),sham:s=>1+.3*lv(s,'totem')},HPM={guer:s=>1+.25*lv(s,'arm_guer'),dino:s=>1+.3*lv(s,'harnais')};
+const zone=m=>m.pv>ZONE[1]+15?2:m.pv>ZONE[0]+15?1:0; // filons atteints : 0 or, 1 + fer, 2 + argent
+const fat=u=>u.som>FAT.lent?1:.55+u.som/FAT.lent*.45; // fatigue : sous FAT.lent de sommeil, on marche, récolte et frappe moins bien (réglages dans donnees.js)
+const S=[0,1].map(s=>({s,dir:s?-1:1,bx:f(s,P.base),hp:2000,mx:2000,t:0,or:100,bois:30,nour:20,fer:0,argent:0,up:{},fc:0,tc:0,mais:[],feux:[],bat:{},exp:0,mur:{lv:0,hp:0,mx:0,ouv:0,ch:null}}));
+const hw=s=>BASE_IMG[S[s].t].w*KB/2; // demi-largeur de la base (change à chaque étape)
+// ---- mode salves : le nuage remplace la base ennemie (S[1] devient un point de sortie invisible) ----
+const NUAGE=P.base+300+CHAMP;if(SOLO){S[1].bx=NUAGE+hw(1);S[1].hp=S[1].mx=1e9;M.W=NUAGE+900;M.clamp()}
+let SV={n:0,t:0,file:[],tg:0,enc:0,liste:SALVES,k:1,boss:'guer',bossMort:0};
+const salveReset=()=>{const Z=vaguesZone(ZC);SV={n:0,t:T_PREMIERE/OPT.dif,file:[],tg:0,enc:0,liste:Z.liste,k:Z.k,boss:Z.boss,bossMort:0}};
+const lanceSalve=()=>{if(!SOLO||SV.file.length||SV.n>=SV.liste.length)return;const c=SV.liste[SV.n];SV.n++;SV.enc=1;SV.t=T_ENTRE[OPT.dif<1?'facile':OPT.dif>1.2?'difficile':'normal'];SV.tg=0;
+ SV.file=c.flatMap(([ty,n])=>Array(n).fill(ty));if(SV.n==SV.liste.length)SV.file.push('BOSS:'+SV.boss); // le boss sort en dernier // Thalizem devant, puis Igidir, Amusnalith et les cavaliers derrière
+ cineVague();tx.push({x:cx0(),y:GY-190,t:'🔔 Salve '+SV.n+(SV.n==SV.liste.length?' — le boss arrive !':' — ils arrivent !'),l:2.8})}; // la cloche et la musique de combat sont gérées par le mélangeur (ui.js)
+// ---- plan caméra à l'arrivée d'une salve : la caméra file vers le nuage, zoome sur les ennemis qui sortent (VAGUE_CAM.tient s), puis revient là où tu étais.
+// Un glissement, une molette ou une flèche pendant le plan rend aussitôt la main au joueur. ----
+const CIN={ph:0,t:0,x0:0,z0:1,x1:0,z1:1,xc:0,xs:0,zs:1,pan:1},cinE=k=>k*k*(3-2*k),cx0=()=>CIN.ph?NUAGE-60:M.cam+M.vw/2; // cx0 : où écrire les messages d'alerte (au nuage pendant le plan)
+const cineVague=()=>{if(CIN.ph||fin||mode!='play')return;CIN.ph=1;CIN.t=0;CIN.x0=M.cam+M.vw/2;CIN.z0=M.z;CIN.z1=Math.min(M.zmax,Math.max(M.z,VAGUE_CAM.zoom));CIN.x1=CIN.xc=NUAGE-50;CIN.pan=Math.max(.7,Math.min(VAGUE_CAM.pan,.6+Math.abs(CIN.x1-CIN.x0)/3200));M.tel=260};
+const cineStop=rest=>{if(!CIN.ph)return;CIN.ph=0;M.tel=40;if(rest)M.cadre(CIN.x0,CIN.z0)};
+M.onCam=()=>cineStop(0);
+const cineMaj=dt=>{if(!CIN.ph)return;CIN.t+=dt;let c,z;
+ if(CIN.ph==1){const k=cinE(Math.min(1,CIN.t/CIN.pan));c=CIN.x0+(CIN.x1-CIN.x0)*k;z=CIN.z0+(CIN.z1-CIN.z0)*k;if(CIN.t>=CIN.pan){CIN.ph=2;CIN.t=0}}
+ else if(CIN.ph==2){const e=un.filter(u=>u.s==1&&u.hp>0);if(e.length){const mx=e.reduce((a,u)=>a+u.x,0)/e.length;CIN.xc+=(Math.max(NUAGE-220,Math.min(NUAGE+10,mx-60))-CIN.xc)*Math.min(1,dt*2)} // plan fixe : léger travelling qui suit les ennemis qui sortent
+  c=CIN.xc;z=CIN.z1+.03*cinE(Math.min(1,CIN.t/VAGUE_CAM.tient));if(CIN.t>=VAGUE_CAM.tient){CIN.ph=3;CIN.t=0;CIN.xs=c;CIN.zs=z}}
+ else{const k=cinE(Math.min(1,CIN.t/CIN.pan));c=CIN.xs+(CIN.x0-CIN.xs)*k;z=CIN.zs+(CIN.z0-CIN.zs)*k;if(CIN.t>=CIN.pan){cineStop(0);M.cadre(CIN.x0,CIN.z0);return}}
+ M.cadre(c,z)};
+const salves=dt=>{const vivants=un.some(u=>u.s==1&&u.hp>0);
+ if(SV.file.length){if((SV.tg-=dt)<=0){SV.tg=ECART;for(const q of SV.file.splice(0,GROUPE)){const B=q.startsWith('BOSS:'),u=mk(1,B?q.slice(5):q);u.x=NUAGE+40+Math.random()*60;u.ordre=1;const k=(1+.06*(SV.n-1))*SV.k*(OPT.dif>1.2?1.15:OPT.dif<1?.85:1)*(B?7:1);u.mx*=k;u.hp=u.mx;if(B){u.boss=1;tx.push({x:cx0(),y:GY-150,t:'👑 Le chef ennemi sort du nuage !',l:2.6});snd('boom')}}}} // les ennemis sortent du nuage par petits groupes
+ else if(SV.n<SV.liste.length&&!vivants){if((SV.t-=dt)<=0)lanceSalve()}
+ if(SV.enc&&!SV.file.length&&!vivants){SV.enc=0;const b=30*SV.n;S[0].or+=b;tx.push({x:M.cam+M.vw/2,y:GY-190,t:'✔ Salve '+SV.n+' repoussée  +'+b+'💰',l:2.4});snd('win');
+  if(SV.n>=SV.liste.length&&SV.bossMort&&!fin){fin=1;endGame(1)}}};
+const monde=()=>{nd=[];(SOLO?[0]:[0,1]).forEach(s=>{nd.push({t:'or',x:f(s,P.mine),s,ex:0,pv:0,st:0,door:0,c:{s:0,ph:'attend',ch:0,t:0}});P.arbres.forEach((x,i)=>nd.push({t:'bois',x:f(s,x),s,q:120,mq:120,reg:0,v:i}));P.arbres2.forEach((x,i)=>nd.push({t:'bois',x:f(s,x),s,q:120,mq:120,reg:0,v:[3,1,5,0][i%4]}))});decorInit([])}; // forêt 1 (feuillus et sapins) puis forêt 2 près de la base (surtout des sapins), puis les arbres de décor
+// ---- arbres de décor (réglages : ARB_DECOR dans donnees.js). Même carte à chaque partie, jamais coupés par les bûcherons. rase(x,r) : les arbres à moins de r px de x tombent (on a construit dessus) ; RASE garde ces zones pour la sauvegarde. ----
+const zonesSansArbre=()=>{const bm=BASE_IMG[BASE_IMG.length-1].w*KB/2,Z=[[P.mine-210,P.mine+210],[P.arbres[0]-130,P.arbres[P.arbres.length-1]+130],[P.arbres2[0]-130,P.arbres2[P.arbres2.length-1]+130],[P.base-bm-70,P.base+bm+P.mur+130]];return SOLO?Z:Z.concat(Z.map(([a,b])=>[W-b,W-a]))}; // ni sur la mine, ni dans les forêts, ni sur la base et sa barricade
+const decorInit=liste=>{const A=ARB_DECOR,Z=zonesSansArbre(),fin=SOLO?NUAGE-260:W-80;DT=[];let pv=-1;
+ for(let i=0;i*A.pas<fin;i++){if(hs_(i,41)>A.chance)continue;const x=Math.round(i*A.pas+hs_(i,43)*A.pas*.8+60);if(x<90||x>fin||Z.some(([a,b])=>x>a&&x<b))continue;
+  let v=Math.floor(hs_(i,47)*6);if(v==pv)v=(v+1+Math.floor(hs_(i,49)*4))%6;pv=v;
+  DT.push({t:'deco',x,v,q:1,mq:1,reg:0,k:i,e:A.echelle[0]+hs_(i,51)*(A.echelle[1]-A.echelle[0])})}
+ RASE=liste.slice();liste.forEach(([x,r])=>rase(x,r,0))};
+const rase=(x,r,anim=1)=>{if(anim)RASE.push([x,r]);
+ for(const t of DT){if(t.q<=0||Math.abs(t.x-x)>r)continue;
+  if(!anim){t.q=0;t.tb=9;continue} // rechargement d'une sauvegarde : l'arbre n'est plus là, sans animation
+  t.q=0;t.tb=0;t.reg=1e9;t.nosouche=1;t.sd=Math.sign(t.x-x)||1; // il tombe du côté opposé au bâtiment, sans laisser de souche
+  for(let i=0;i<9;i++)fx.push({x:t.x+(Math.random()-.5)*70,y:GY-70-Math.random()*90,r:2.6+Math.random()*2,l:1+Math.random()*.6,a:1,c:Math.random()<.5?'#6fae45':'#4c8136',vx:(Math.random()-.5)*70+t.sd*25,vy:-10-Math.random()*30,g:90})} // feuilles qui s'envolent
+ DT=DT.filter(t=>t.q>0||t.tb<9)};
+const rasesDeBatiments=()=>{const L=[],m=ARB_DECOR.marge;S.forEach(b=>{b.mais.forEach(h=>L.push([h.x,BIMG_W(h.v)/2+m]));for(const k in b.bat){const h=b.bat[k];L.push([h.x,BIMG_W(k)/2+m]);if(h.cx!=null)L.push([h.cx,CHW/2+m])}b.feux.forEach(F=>L.push([F.x,40+m]));if(b.mur.lv||b.mur.ch)L.push([murx(b.s),60+m])});return L}; // vieille sauvegarde sans la liste des zones rasées : on la déduit des bâtiments déjà posés
+// ---- mine : une seule entrée (la grotte en surface, m.x) ; dessous, la porte souterraine et la galerie qui s'enfonce vers l'arrière.
+// Chariot sur rails : il attend au front de taille, roule jusqu'au monte-charge sous la grotte, la poulie hisse le minerai, puis il repart.
+const mD=m=>m.x-S[m.s].dir*45,mI0=m=>m.x+S[m.s].dir*58,mF=m=>m.x-S[m.s].dir*(100+m.pv),clen=m=>Math.abs(mI0(m)-mF(m)),HISSE=2.4;
+const cpos=(m,s)=>[mI0(m)-S[m.s].dir*s,YT,0]; // s = distance depuis le monte-charge
+const chariot=(m,dt)=>{const c=m.c||(m.c={s:0,ph:'attend',ch:0,t:0}),L=clen(m);
+ if(c.ph=='attend'){c.s=L;c.t+=dt;const tot=m.st+(m.sf||0)+(m.sa||0);if(tot>=30||(tot>0&&c.t>7)){c.ch=m.st;c.cf=m.sf||0;c.ca=m.sa||0;m.st=m.sf=m.sa=0;c.ph='va';c.t=0}}
+ else if(c.ph=='va'){c.s-=115*dt;if(c.s<=0){c.s=0;c.ph='hisse';c.t=0}}
+ else if(c.ph=='hisse'){c.t+=dt;if(c.t>=HISSE*.85&&(c.ch||c.cf||c.ca)){const k=m.caisse||(m.caisse={or:0,fer:0,ag:0});k.or+=c.ch;k.fer+=c.cf||0;k.ag+=c.ca||0;c.ch=c.cf=c.ca=0}if(c.t>=HISSE)c.ph='retour'}
+ else{c.s+=150*dt;if(c.s>=L){c.s=L;c.ph='attend';c.t=0}}};
+// mineur : entre dans la grotte (fondu), ressort par la porte souterraine, creuse au front de taille ; le soir il remonte par le même chemin
+const pleine=m=>m.caisse&&m.caisse.or+m.caisse.fer+m.caisse.ag>=CAISSE&&!un.some(o=>o.haul&&o.hp>0&&o.nd===m); // la caisse est pleine et personne ne s'en occupe
+const mineur=(u,dt,N,bon,g)=>{const s=u.st,d=S[u.s].dir;
+ if(s=='attele'){const m=u.nd||nd.find(n=>n.s==u.s&&n.t=='or'),d=S[u.s].dir;if(!m){u.haul=0;u.st='aller';return 1}u.nd=m;const xh=m.x+d*(CARX+CARDC);if(va(u,xh,dt)){u.x=xh;u.face=d;if(m.caisse){u.cgo=m.caisse;m.caisse=null;u.st='tire'}else{u.haul=0;u.st='aller'}}return 1} // il contourne le chariot garé, saisit le timon (poignée en T) et le charge sur ses épaules : le chariot part avec ce qu'il contenait
+ if(s=='tire'){const b=S[u.s],c=u.cgo||{or:0,fer:0,ag:0};if(va(u,dropx(u.s),dt*TIRE)){b.or+=c.or;b.fer+=c.fer;b.argent+=c.ag;tx.push({x:u.x,y:u.y-VH-16,t:'+'+c.or+'💰'+(c.fer?' +'+c.fer+'🔩':'')+(c.ag?' +'+c.ag+'🥈':''),ics:[['or',c.or],...(c.fer?[['fer',c.fer]]:[]),...(c.ag?[['ag',c.ag]]:[])],l:1.8});u.cgo=null;u.haul=0;u.st='cretour'}return 1} // il tire le chariot plein jusqu'à la base, vide le minerai, puis le ramène VIDE à la mine
+ if(s=='cretour'){const m=u.nd||nd.find(n=>n.s==u.s&&n.t=='or');if(!m){u.st='aller';return 1}u.nd=m;const d=S[u.s].dir,xt=m.x+d*(CARX-CARDC);if(va(u,xt,dt*TIRE_R)){u.x=xt;u.st='aller'}return 1} // chariot vide : il le gare devant la grotte (le centre de la caisse tombe sur CARX), puis retourne piocher
+ if(s=='aller'){if(N||u.rep)return 0;const m=nd.find(n=>n.s==u.s&&n.t=='or');if(!m)return 1;u.nd=m;u.port=null;if(va(u,m.x,dt)){if(pleine(m)){u.haul=1;u.st='attele'}else{u.st='entre';u.tm=.7}}return 1}
+ const m=u.nd;if(!m){u.st='aller';return 1}
+ if(s=='entre'){u.etat='marche';u.tm-=dt;u.al=Math.max(0,u.tm/.7);if(u.tm<=0){u.x=mD(m);u.y=YT;u.al=0;u.st='pin';u.tm=.75}return 1}
+ if(s=='pin'){u.etat='idle';u.face=-d;u.tm-=dt;u.al=Math.max(0,Math.min(1,(.55-u.tm)/.4));if(u.tm<=0){u.al=1;u.st='galerie'}return 1}
+ if(s=='depose'){if(va(u,mF(m)+d*6,dt)){u.port=null;u.etat='idle';u.face=-d;u.st='pose';u.tm=.3}return 1} // il porte le minerai dans ses bras jusqu'à la charrette (même s'il est tard : il finit son voyage)
+ if(s=='pose'){u.etat='idle';u.tm-=dt;if(u.tm<=0){const c=u.cm||{st:0,sf:0,sa:0};m.st+=c.st;m.sf=(m.sf||0)+c.sf;m.sa=(m.sa||0)+c.sa;m.ex+=10;u.cm=null;u.x=Math.min(Math.max(u.x,Math.min(mF(m),m.x)),Math.max(mF(m),m.x));u.st='galerie'}return 1}
+ if(s=='galerie'||s=='recolte'){if(N||u.rep){u.st='psort';return 1}
+  if(pleine(m)){u.haul=1;u.st='psort';return 1}
+  if(s=='galerie'){if(va(u,mF(m)+d*(14+(u.i%3)*16),dt)){u.st='recolte';u.tm=1.9/(1+.2*lv(u.s,'lampe'))}return 1}
+  u.etat='frappe';u.cad=1.1;u.face=-d;const k=(u.at*u.cad)%1;if(k>.6&&!u.hit){u.hit=1;fx.push({x:u.x-d*24,y:YT-4-Math.random()*10,r:7,l:.22,a:.8,c:'#c9a46a'})}if(k<.3)u.hit=0; // la poussière part du fer de la pioche
+
+  if((u.tm-=dt*fat(u))<=0){const z=zone(m);u.cm={st:Math.round(3*bon*g),sf:z>=1?2:0,sa:z>=2?1:0};u.port='or';u.st='depose';u.hit=0;u.tm=1.9/(1+.2*lv(u.s,'lampe'))}return 1} // le tas est ramassé à pleines mains, puis déposé dans la charrette (états depose / pose) // l'or va dans le tas, le chariot l'emporte
+ if(s=='psort'){if(va(u,mD(m),dt)){u.st='pout';u.tm=.75}return 1}
+ if(s=='pout'){u.etat='idle';u.tm-=dt;u.al=Math.max(0,Math.min(1,(u.tm-.1)/.4));if(u.tm<=0){u.x=m.x;u.y=u.y0;u.al=0;u.st='sortie';u.tm=.6}return 1}
+ if(s=='sortie'){u.etat='marche';u.tm-=dt;u.al=Math.min(1,1-u.tm/.6);if(u.tm<=0){u.al=1;if(u.haul&&m.caisse){u.st='attele'}else{u.haul=0;u.st='aller'}}return 1}
+ return 0};
+const autour=u=>(u.i%2?1:-1)*(40+Math.floor((u.i%8)/2)*32); // place autour du feu : de chaque côté, jamais dessus
+const feuProche=u=>S[u.s].feux.slice().sort((a,c)=>Math.abs(a.x-u.x)-Math.abs(c.x-u.x))[0],auFeu=u=>S[u.s].feux.some(F=>Math.abs(F.x-u.x)<FEU.rayon);
+const feuOK=(s,x)=>{const b=S[s],m=nd.find(n=>n.s==s&&n.t=='or');return x>120&&x<(SOLO?NUAGE-250:W/2-200)&&Math.abs(x-b.bx)>hw(s)+30&&(!m||Math.abs(x-m.x)>120)&&b.feux.every(F=>Math.abs(F.x-x)>80)&&chantiers(b).every(h=>Math.abs(h.x-x)>75)};
+const poseFeu=x=>{const b=S[0];if(b.bois<FEU.bois||b.feux.length>=FEU.max||!feuOK(0,x))return 0;b.bois-=FEU.bois;b.feux.push({x,a:0});rase(x,40+ARB_DECOR.marge);return 1};
+const occ=h=>{let n=0;for(const v of un)if(v.dom===h&&v.hp>0)n++;return n};
+const pop=s=>un.reduce((a,u)=>a+(u.s==s&&u.hp>0?TY[u.ty].pop:0),0),cap=s=>POP_BASE+S[s].mais.reduce((a,h)=>a+(h.done?MAISON[h.v||1].places:0),0)+(s?0:window.POPX||0);
+const bati=(s,k)=>!!(S[s].bat[k]&&S[s].bat[k].done); // ce bâtiment est-il construit ?
+const debloque=(s,ty,job)=>ty=='vill'?job!='nour'||bati(s,'ferme'):bati(s,TY[ty].bat);
+const peut=(s,ty,job)=>S[s].or>=TY[ty].c&&S[s].nour>=TY[ty].nr&&pop(s)+TY[ty].pop<=cap(s)&&debloque(s,ty,job);
+const mk=(s,ty,job)=>{const b=S[s],y0=GY+Math.random()*10-5,u={s,ty,job,va:Math.random()<.5?'houe':'pelle',x:b.bx+b.dir*(ty=='vill'?-(hw(s)-10):hw(s)-10),y:y0,y0,face:b.dir,hp:TY[ty].hp*(HPM[ty]?HPM[ty](s):1),mx:TY[ty].hp*(HPM[ty]?HPM[ty](s):1),etat:'idle',at:Math.random()*5,cad:1,som:1,st:'aller',tm:0,port:null,ordre:0,raid:0,hit:0,hc:0,hs:0,i:Math.floor(Math.random()*6),pp:0,cg:0,nd:null,ch:null,rep:0};un.push(u);return u};
+const recrute=(s,ty,job)=>{if(!peut(s,ty,job))return 0;S[s].or-=TY[ty].c;S[s].nour-=TY[ty].nr;return mk(s,ty,job)};
+const monte=s=>{const b=S[s],c=COUT_UP[b.t],o=COUT_UP_OR[b.t];if(!c||b.bois<c||b.or<o)return 0;b.bois-=c;b.or-=o;b.t++;b.mx+=500;b.hp+=500;fx.push({x:b.bx,y:GY-50,r:150,l:.7,a:.7,c:'#ffe08a'});tx.push({x:b.bx,y:GY-60-BASE_IMG[b.t].h*KB,t:'🏰 '+NOMS[b.t],l:2.2});return 1};
+const maison=(s,x,v)=>{const b=S[s];v=v||(b.bois>=MAISON[2].bois+30&&b.or>=MAISON[2].or+60&&Math.random()<.4?2:1);const C=MAISON[v]; // v : 1 petite, 2 grande (l'IA prend une grande quand elle est riche)
+ if(b.mais.length>=(x==null?P.maisons.length:MAISONS_MAX)||b.bois<C.bois||b.or<C.or||(x!=null&&!maisonOK(s,x,v)))return 0;b.bois-=C.bois;b.or-=C.or;const i=b.mais.length,h={k:'maison',v,x:x??f(s,P.maisons[i]),rang:x==null?i%2:0,p:0,done:false,u:null,dur:7};b.mais.push(h);rase(h.x,BIMG_W(h.v)/2+ARB_DECOR.marge);return 1}; // x donné : maison posée par le joueur ; sinon emplacement prévu (IA)
+const batir=(s,k,x)=>{const b=S[s],B=BAT[k];if(b.bat[k]||b.t<B.req||b.bois<B.bois||b.or<B.or)return 0;let cx=null;
+ if(x!=null){if(!placeOK(s,x,k))return 0;if(k=='ferme'){cx=champX(s,x);if(cx==null)return 0}} // x donné : emplacement choisi par le joueur ; sinon emplacement par défaut (ennemi, triche)
+ b.bois-=B.bois;b.or-=B.or;b.bat[k]={k,x:x??f(s,P[k]),p:0,done:false,u:null,dur:B.t};if(cx!=null)b.bat[k].cx=cx;rase(b.bat[k].x,BIMG_W(k)/2+ARB_DECOR.marge);if(cx!=null)rase(cx,CHW/2+ARB_DECOR.marge);return 1};
+const coutUp=(s,k)=>{const u=UPK[k],l=lv(s,k);return l<u.max?u.c[l]:null},assez=(s,c)=>!!c&&Object.keys(c).every(r=>S[s][r]>=c[r]);
+const ameliore=(s,k)=>{const b=S[s],c=coutUp(s,k);if(!bati(s,'forge')||!assez(s,c))return 0;for(const r in c)b[r]-=c[r];b.up=b.up||{};b.up[k]=lv(s,k)+1;
+ for(const u of un)if(u.s==s&&u.hp>0&&HPM[u.ty]){const r=u.hp/u.mx;u.mx=TY[u.ty].hp*HPM[u.ty](s);u.hp=u.mx*r} // les soldats déjà recrutés profitent aussi de l'armure
+ return 1};
+// ---- placement libre : tout bâtiment se pose où tu veux dans ton royaume (derrière ta base), tant qu'il ne recouvre ni la mine, ni une forêt, ni un autre bâtiment ----
+const cxf=s=>{const F=S[s].bat.ferme;return F&&F.cx!=null?F.cx:f(s,P.champ)},FC=330,CHW=170; // cxf : position du champ de la ferme ; FC : distance ferme–champ ; CHW : largeur du champ
+const forets=s=>[P.arbres,P.arbres2].map(L=>[f(s,(L[0]+L[L.length-1])/2),(L[L.length-1]-L[0])/2+70]);
+const occupe=s=>{const b=S[s],o=[[f(s,P.mine),120],...forets(s)];if(b.bat.ferme)o.push([cxf(s),CHW/2]);for(const h of b.mais)o.push([h.x,BIMG_W(h.v)/2]);for(const k in b.bat)o.push([b.bat[k].x,BIMG_W(k)/2]);return o};
+const bornes=s=>{const b=S[s],a=70,z=b.bx-b.dir*(hw(s)+60);return s?[z,W-a]:[a,z]};
+const libre=(s,x,w,o)=>{const[a,z]=bornes(s);return x-w/2>=a-30&&x+w/2<=z+30&&o.every(([ox,r])=>Math.abs(ox-x)>=.72*(r+w/2))};
+const champX=(s,x)=>{const o=occupe(s),d=S[s].dir;for(const c of[x+FC*d,x-FC*d])if(libre(s,c,CHW,o)&&Math.abs(c-x)>=.72*(CHW/2+BIMG_W('ferme')/2))return c;return null}; // le champ se met à côté de la ferme, du côté où il y a la place
+const placeOK=(s,x,k)=>{if(k=='feu')return feuOK(s,x);const w=BIMG_W(k);if(!libre(s,x,w,occupe(s)))return 0;return k=='ferme'?champX(s,x)!=null:1};
+const maisonOK=(s,x,v)=>placeOK(s,x,'maison'+(v||1));
+const chantiers=b=>b.mur.ch?[...b.mais,...Object.values(b.bat),b.mur.ch]:[...b.mais,...Object.values(b.bat)];
+// rempart devant la base : palissade puis muraille. Les ennemis doivent le détruire pour passer.
+const murx=s=>S[s].bx+S[s].dir*(hw(s)+P.mur),murOK=s=>S[s].mur.lv>0&&S[s].mur.hp>0;
+const rempart=s=>{const b=S[s],m=b.mur,R=MUR[m.lv+1];if(!R||m.ch||b.bois<R.bois||b.or<R.or)return 0;b.bois-=R.bois;b.or-=R.or;m.ch={k:'mur',lv:m.lv+1,x:murx(s),p:0,done:false,u:null,dur:R.t};rase(m.ch.x,60+ARB_DECOR.marge);return 1};
+const termine=(s,h)=>{const b=S[s];h.done=true;if(h.u){h.u.ch=null;h.u.st='aller';h.u=null}if(h.k=='mur'){const m=b.mur;m.lv=h.lv;m.mx=m.hp=MUR[h.lv].hp;m.ch=null}tx.push({x:h.x,y:GY-110,t:h.k=='maison'?'🏠 +'+MAISON[h.v||1].places:h.k=='mur'?'🧱 '+MUR[h.lv].n:BAT[h.k].e+' '+BAT[h.k].n,l:1.8});if(!s)snd('buy')};
+// ---- actions du joueur ----
+const ok=()=>!fin&&mode=='play';
+const buy=(ty,job)=>{if(ok()&&recrute(0,ty,job))snd('buy')};
+const bMaison=()=>{if(ok()&&maison(0))snd('buy')};
+const bBat=k=>{const b=S[0],B=BAT[k];if(ok()&&!b.bat[k]&&b.t>=B.req&&b.bois>=B.bois&&b.or>=B.or)poseBat(k)}; // clic sur le bouton : on choisit l'emplacement (voir forge.js)
+const bFeu=()=>{const b=S[0];if(ok()&&b.bois>=FEU.bois&&b.feux.length<FEU.max)commencePose('feu',1,'le feu de camp')};
+const bMur=()=>{if(ok()&&rempart(0))snd('buy')};
+const bUp=()=>{if(ok()&&monte(0))snd('evolve')};
+const vague=()=>{if(ok())un.forEach(u=>{if(u.s==0&&u.ty!='vill'&&u.ty!='sham')u.ordre=1})};
+const boule=()=>{const p=S[0];if(!ok()||p.fc<1)return;p.fc=0;snd('boom');const e=un.filter(u=>u.s==1&&u.hp>0&&(u.x-S[1].bx)*S[1].dir>-10);for(let i=0;i<5;i++){const t=e.length?e[Math.floor(Math.random()*e.length)].x+Math.random()*60-30:W/2+Math.random()*300,y0=-40-i*50;mt.push({x:t-90*(GY-y0)/380,y:y0,vx:90,vy:380})}};
+// ---- déplacements et comportements ----
+const va=(u,x,dt)=>{const d=x-u.x;if(Math.abs(d)<4)return 1;u.face=Math.sign(d);u.x+=u.face*Math.min(Math.abs(d),TY[u.ty].v*fat(u)*(u.job=='bois'?1+.2*lv(u.s,'bvit'):1)*(CH.vit&&!u.s?2.2:1)*dt);u.etat=u.port?'porte':'marche';return 0};
+const dropx=s=>S[s].bx-S[s].dir*(hw(s)-8); // les villageois livrent à l'arrière de la base
+const ICO={or:'💰',bois:'🪵',nour:'🌾'};
+const vill=(u,dt)=>{const b=S[u.s],d=b.dir,v=TY.vill.v,g=u.s?OPT.dif:1,bon=1+.25*b.t;
+ const N=nuit();
+ if(u.st=='dedans'){u.etat='dort';if(N||u.rep){u.al=Math.max(0,(u.al??1)-dt*2.2)}else{u.etat='idle';u.al=Math.min(1,(u.al||0)+dt*2);if(u.al>=1){u.st='aller';u.dom=null}}return} // dans la maison : invisible, il dort ; au matin il ressort
+ if(u.job=='or'&&mineur(u,dt,N,bon,g))return;
+ if(!N&&!u.rep&&u.dom){u.dom=null;u.fx=null}
+ if(u.st=='chantier'&&(N||u.rep||!u.ch||u.ch.done)){if(u.ch){u.ch.u=null;u.ch=null}u.st='aller'}
+ if((N||u.rep)&&u.st=='aller'&&!u.port){u.sl=0; // la nuit, ou épuisé en pleine journée : la maison libre la plus proche (il y récupère très vite), ou par terre si elle est trop loin (il récupère lentement)
+  if(!u.dom){const h=b.mais.filter(h=>h.done&&Math.abs(h.x-u.x)<HDIST&&occ(h)<MAISON[h.v||1].places).sort((a,c)=>Math.abs(a.x-u.x)-Math.abs(c.x-u.x))[0];u.dom=h||'sol';const F=h?null:feuProche(u);u.fx=F?F.x+autour(u):u.x+((u.i%6)-2.5)*56}
+  if(u.dom==='sol'){if(u.fx!=null&&!va(u,u.fx,dt))return;const F=feuProche(u);if(F&&u.fx!=null)u.face=Math.sign(F.x-u.x)||u.face;u.etat='dort';return} // pas de maison libre : il va près d'un feu de camp s'il y en a un, sinon il dort sur place
+  if(va(u,u.dom.x+(u.i-2.5)*4,dt)){u.st='dedans';u.al=1}return}
+ if(u.job=='bois'&&u.st=='aller'&&!u.port){const h=chantiers(b).find(h=>!h.done&&!h.u);if(h){h.u=u;u.ch=h;u.st='chantier';u.hit=1;u.sl=0}} // seuls les bûcherons construisent
+ if(u.st=='chantier'){const h=u.ch;if(va(u,h.x+(u.x<h.x?-1:1)*(h.k=='mur'?70:52),dt)){u.etat='frappe';u.cad=.9;u.face=Math.sign(h.x-u.x)||u.face;const k=(u.at*u.cad)%1;
+   if(k>.6&&!u.hit){u.hit=1;h.p=Math.min(1,h.p+fat(u)/h.dur);fx.push({x:h.x+(Math.random()-.5)*30,y:GY-14-Math.random()*40,r:9,l:.18,a:.8,c:'#f3e2b8'});if(!u.s)snd('hit');if(h.p>=.999)termine(u.s,h)}if(k<.3)u.hit=0}return} // chaque coup de marteau fait avancer le chantier
+ if(u.job=='nour'){ // agriculteur : travaille le champ puis range la récolte à la ferme
+  const F=b.bat.ferme;if(!F||!F.done)return;
+  if(u.st=='aller'){if(va(u,cxf(u.s)+(u.i-2.5)*15,dt)){u.st='recolte';u.tm=3.2}}
+  else if(u.st=='recolte'){u.etat='frappe';u.cad=.85;u.face=d;if((u.tm-=dt*fat(u))<=0){u.cg=Math.round((4+2*lv(u.s,'houe'))*bon*g);u.port='nour';u.st='retour'}}
+  else if(va(u,F.x-d*34,dt)){b.nour+=u.cg;tx.push({x:u.x,y:u.y-VH-16,t:'+'+u.cg+'🌾',l:1.3});u.port=null;u.st='aller'}
+  return}
+ if(u.st=='aller'){ // 2 bûcherons maximum par arbre : un côté gauche, un côté droit ; le suivant choisit un autre arbre
+  let n=u.nd&&u.nd.t==u.job&&u.nd.q>0&&u.nd.s==u.s&&(u.sl?!places(u.nd,u)[u.sl<0?0:1]:!places(u.nd,u).every(Boolean))?u.nd:null; // il garde son arbre et sa place tant qu'ils sont libres
+  if(!n){u.sl=0;n=nd.filter(n=>n.s==u.s&&n.t==u.job&&n.q>0&&!places(n,u).every(Boolean)).sort((a,c)=>Math.abs(a.x-u.x)-Math.abs(c.x-u.x))[0];if(!n){u.nd=null;return}u.nd=n}
+  if(!u.sl){const[g,d2]=places(n,u);u.sl=g?1:d2?-1:u.x<n.x?-1:1}
+  if(va(u,n.x+u.sl*BU.stand,dt)){u.st='recolte';u.tm=2.2/(1+.15*lv(u.s,'bhache'))}}
+ else if(u.st=='recolte'){const m=u.nd;if(m.t=='bois'&&m.q<=0){u.hit=0;u.st='aller';u.sl=0;return} // arbre déjà abattu par un collègue : il en cherche un autre (sinon la souche et le tronc se relanceraient)
+  u.etat='frappe';u.cad=1.1;u.face=m.t=='or'?d:Math.sign(m.x-u.x)||u.face;
+  if(m.t=='bois'){const k=(u.at*u.cad)%1;if(k>.6&&!u.hit){u.hit=1;m.sh=1;m.sd=Math.sign(m.x-u.x)||1;if(!u.s)snd('hit');for(let i=0;i<4;i++)fx.push({x:m.x+(u.sl||0)*8,y:GY-34-Math.random()*26,r:2.3,l:.5,a:1,c:'#dcae6c',vx:(u.sl||-1)*(25+Math.random()*55),vy:-(25+Math.random()*60),g:240})}if(k<.3)u.hit=0} // chaque coup de hache secoue l'arbre
+  if((u.tm-=dt*fat(u))<=0){if(m.t=='or'){u.cg=Math.round(22*bon*g);m.ex+=15;u.st='monte'}else{const q=Math.min(m.q,10+4*lv(u.s,'bhache'));m.q-=q;if(m.q<=0){m.reg=70;m.tb=0;m.sd=Math.sign(m.x-u.x)||1;m.k=(m.k|0)+1}u.cg=Math.round(q*bon*g);u.st='retour'}u.port=u.job}}
+ else if(va(u,dropx(u.s),dt)){b[u.job]+=u.cg;tx.push({x:u.x,y:u.y-VH-16,t:'+'+u.cg+ICO[u.job],l:1.3});u.port=null;u.st='aller';u.sl=0}};
+const places=(n,me)=>{let g=0,d=0;for(const o of un)if(o!==me&&o.hp>0&&o.job=='bois'&&o.nd===n&&o.sl&&(o.st=='aller'||o.st=='recolte')){if(o.sl<0)g=1;else d=1}return[g,d]}; // [côté gauche pris, côté droit pris]
+const FRn=[-1e9,-1e9];
+// limites : un soldat reste entre l'arrière de sa base et l'avant de la base ennemie (ou de son rempart tant qu'il tient).
+const lim=u=>{const b=S[u.s],e=1-u.s,en=S[e],d=b.dir,a=b.bx+d*(hw(u.s)-40),z=murOK(e)?murx(e)-d*150:en.bx-d*(hw(e)+8);u.x=d>0?Math.max(a,Math.min(z,u.x)):Math.min(a,Math.max(z,u.x))};
+const degat=(c,dm)=>{if(CH.inv&&(c.o?c.o.s==0:c.s==0))return;if(c.o){c.o.hp-=dm;return}const en=S[c.s];if(c.k=='mur'){en.mur.hp-=dm;fx.push({x:murx(c.s),y:GY-30,r:14,l:.2,a:.6,c:'#e8d6b0'})}else en.hp-=dm};
+const tir=(k,x,y,c,dm,v,g)=>{const X=c.o?c.o.x:c.k=='mur'?murx(c.s):S[c.s].bx-S[c.s].dir*hw(c.s)*.5,Y=c.o?c.o.y-34:GY-46,dx=X-x,dy=Y-y,t=Math.max(.16,Math.hypot(dx,dy)/v);pj.push({k,x,y,vx:dx/t,vy:dy/t-g*t/2,g,t,c,dm})}; // projectile en cloche (flèche, pierre)
+const guerre=(u,dt)=>{const D=TY[u.ty],b=S[u.s],e=1-u.s,en=S[e],d=b.dir,ar=u.ordre||u.raid,N=nuit();
+ if(u.ty=='sham'){u.hc-=dt;if(u.hc<=0){let n=0;for(const o of un)if(o!==u&&o.s==u.s&&o.hp>0&&o.hp<o.mx&&Math.abs(o.x-u.x)<=130){o.hp=Math.min(o.mx,o.hp+D.dg*(1+.1*b.t)*DGM.sham(u.s));n=1;fx.push({x:o.x,y:o.y-30,r:18,l:.3,a:.5,c:'#5dff9b'})}if(n){u.hc=2;u.hs=.6;if(!u.s)snd('heal')}}
+  const q=u.s?W-u.x:u.x,fr=FRn[u.s],px=b.bx+d*(hw(u.s)+14);if(fr>-1e8&&!(N&&fr<(u.s?W-px:px)+140)){if(q<fr-70)va(u,u.x+d*20,dt)}else if(Math.abs(u.x-px)>6)va(u,px,dt);else if(N)u.etat='dort';
+  if(u.hs>0){u.hs-=dt;u.etat='soigne'}lim(u);return}
+ const R_=D.rg+(u.ty=='fron'&&lv(u.s,'arme_fron')>=2?60:0); // l'arc tire plus loin
+ let tg=null,bd=1e9;for(const o of un)if(o.s!=u.s&&o.hp>0&&(o.x-S[o.s].bx)*S[o.s].dir>-10){const q=Math.abs(o.x-u.x);if(q<(ar?320:280)&&q<bd){bd=q;tg=o}}
+ const rg=Math.max(R_,36),mo=murOK(e),mx=murx(e)-d*130,der=o=>mo&&(o.x-mx)*d>0, // der : la cible est à l'abri derrière le rempart ennemi
+  hit=c=>{u.etat='frappe';u.cad=D.cad;const k=(u.at*D.cad)%1;if(k>.6&&!u.hit){u.hit=1;const dm=D.dg*(1+.1*b.t)*fat(u)*(DGM[u.ty]?DGM[u.ty](u.s):1)*(u.boss?2.5:1)*(CH.force&&!u.s?5:1);if(R_>60){tir('pierre',u.x+d*14,u.y-52,c,dm,520,260);snd('shoot')}else{degat(c,dm);snd('hit')}}if(k<.3)u.hit=0};
+ if(tg&&Math.abs(tg.x-u.x)<=R_){u.face=Math.sign(tg.x-u.x)||u.face;hit({o:tg})}
+ else if(mo&&(tg?der(tg):ar)){if(Math.abs(mx-u.x)<=rg+16){u.face=d;hit({k:'mur',s:e})}else va(u,mx-d*(rg+12),dt)}
+ else if(tg)va(u,tg.x-Math.sign(tg.x-u.x)*Math.max(10,R_*.8),dt);
+ else if(ar&&SOLO&&!u.s)va(u,NUAGE-160-u.i*14,dt); // mode salves : ils tiennent la lisière du nuage
+ else if(ar){if(Math.abs(en.bx-u.x)<=hw(e)+rg-6){u.face=d;hit({k:'base',s:e})}else va(u,en.bx-d*(hw(e)+rg-8),dt)}  // les guerriers ne dépassent JAMAIS la base ennemie
+ else{const F=feuProche(u);if(!va(u,F?F.x+autour(u):b.bx+d*(hw(u.s)+30+u.i*18),dt)){}else{if(F)u.face=Math.sign(F.x-u.x)||u.face;if(N)u.etat='dort'}} // sans ennemi : ils se rassemblent au feu de camp le plus proche (sinon devant la base) ; // la nuit, sans ennemi en vue, les soldats dorment à leur poste
+ lim(u)};
+// ---- IA ennemie : mêmes règles que le joueur. Économie et bâtiments d'abord, puis harcèlement, puis grande vague ----
+const IA=dt=>{if((ai-=dt)>0)return;ai=1;const s=S[1],m=un.filter(u=>u.s==1&&u.hp>0),v=m.filter(u=>u.ty=='vill'),g=m.filter(u=>u.ty!='vill'),nb=j=>v.filter(x=>x.job==j).length;
+ if(v.length<Math.min(bati(1,'ferme')?15:9,3+Math.floor(T/22))){const j=bati(1,'ferme')&&nb('nour')<3?'nour':nb('or')<=nb('bois')+1?'or':'bois';recrute(1,'vill',j)}
+ if(bati(1,'forge')){const L=['pioche','fleches','arme_guer','bhache','houe','arme_fron','lampe','arm_guer','harnais','totem','bvit'];ameliore(1,L[Math.floor(T/7)%L.length])}
+ if(T>12)batir(1,'ferme');if(T>50)batir(1,'caserne');if(T>150)batir(1,'hutte');if(T>210)batir(1,'forge');if(T>260)batir(1,'ecurie');
+ if(pop(1)>=cap(1)-1)maison(1);
+ monte(1);
+ if(s.t>=1&&s.mur.lv<1||s.t>=3&&s.mur.lv<2)rempart(1);
+ const dif=OPT.dif,t0=250/dif,J=Math.max(0,(T-t0)/CYC); // t0 : avant, l'ennemi ne recrute aucun soldat (facile ≈ 5 min, normal ≈ 4 min, difficile ≈ 3 min) ; J : pression qui monte ensuite
+ const eco=COUT_UP[s.t]&&s.bois>=COUT_UP[s.t]&&g.length>=3+s.t; // garde son or pour faire évoluer sa base
+ if(T>t0&&v.length>=5&&!eco&&g.length<2+Math.floor(J*2.5*dif)+s.t*2){const r=Math.random(),ty=r<.12&&bati(1,'hutte')?'sham':r<.35?'fron':r<.5&&bati(1,'ecurie')?'dino':'guer';recrute(1,ty)}
+ if(!nuit()&&T>t0+40&&(raid-=1)<=0&&g.length){raid=Math.max(28,95-J*18)/dif*(.8+Math.random()*.4);g.filter(x=>!x.ordre&&!x.raid&&x.ty!='sham').slice(0,1+Math.floor(J)).forEach(x=>x.raid=1)}  // harcèlement de jour : d'abord un éclaireur, puis des groupes de plus en plus gros et fréquents
+ if(!nuit()&&J>1.2/dif&&g.filter(x=>!x.raid&&x.ty!='sham').length>=5+2*s.t)g.forEach(x=>{if(x.ty!='sham')x.ordre=1})};
+// ---- tours de garde (réglages : TOUR dans donnees.js) ----
+// Chaque archer a son état dans ARCH[base][k] : tc = temps avant le prochain tir, ch = temps de charge restant (la corde se tend ; le bruit de l'arc a démarré), rel = vibration de la corde après le lâcher, tg = cible visée. Le bruit de l'arc démarre au DÉBUT de la charge et la flèche part TOUR.charge s plus tard, pile sur le claquement de la corde.
+let ARCH=[[],[]];
+const tours=i=>{const b=S[i],P=TOUR.pos[b.t];if(!P)return[];const I=BASE_IMG[b.t];return P.map(([px,py,pr])=>[b.bx+b.dir*(px-I.w/2)*KB,GY+8-(I.h-py)*KB,pr||TOUR.portee])}; // position écran de chaque archer (l'image de la base est posée sur GY+8, retournée pour le camp de droite)
+const cibleTour=(i,x0,pris,pr)=>{let tg=null,bd=pr;for(const o of un)if(o.s!=i&&o.hp>0&&(o.x-S[o.s].bx)*S[o.s].dir>-10&&!pris.includes(o)){const q=Math.abs(o.x-x0);if(q<bd){bd=q;tg=o}}return tg}; // l'ennemi le plus proche de la tour, hors de ceux que l'autre tour a déjà en joue
+// ---- fatigue : la barre de sommeil se vide selon ce que fait le personnage et se remplit en dormant (réglages dans FAT, donnees.js) ----
+// travail > déplacement > repos pour se fatiguer ; maison > sol pour récupérer. Un villageois épuisé de jour (sous FAT.pause) lâche son travail et va dormir, puis reprend.
+function fatigue(u,dt,N){
+ if(u.etat=='dort')u.som=Math.min(1,u.som+dt/(u.st=='dedans'?FAT.maison:auFeu(u)?FEU.repos:FAT.sol));
+ else{const a=u.etat=='frappe'||u.etat=='soigne'?(u.ty=='vill'?FAT.travail[u.job]||FAT.travail.bois:FAT.soldat):u.etat=='marche'||u.etat=='porte'?FAT.marche:FAT.repos;u.som=Math.max(0,u.som-dt/a);
+  if(u.som<=0&&u.ty!='vill'&&!(CH.inv&&!u.s))u.hp-=.8*dt} // à bout, un SOLDAT perd de la vie ; un villageois (PNJ) ne meurt jamais d'épuisement : il ralentit (FAT.lent) et va se reposer (FAT.pause)
+ if(u.ty=='vill'){if(!u.rep&&!N&&u.som<FAT.pause)u.rep=1;else if(u.rep&&u.som>=(u.st=='dedans'?FAT.reprise:FAT.repriseSol))u.rep=0}}
+function maj(dt){T+=dt;for(const u of un){u.ox=u.x;u.oy=u.y}FRn[0]=FRn[1]=-1e9;for(const o of un)if(o.hp>0&&o.ty!='vill'&&o.ty!='sham'){const q=o.s?W-o.x:o.x;if(q>FRn[o.s])FRn[o.s]=q}
+ const N=nuit();let vx=S[0].bx+hw(0)+VUE+80;
+ for(const u of un){u.at+=dt;if(u.hp>0&&!u.s&&u.x+VUE>vx)vx=u.x+VUE;if(u.hp<=0){if(u.etat!='mort'){u.etat='mort';u.at=0;u.port=null;if(u.boss&&!fin)SV.bossMort=1;if(SOLO&&u.s==1&&!fin){const r=Math.round(TY[u.ty].c*PRIME);S[0].or+=r;tx.push({x:u.x,y:u.y-90,t:'+'+r+'💰',l:1.2})}if(u.ch){u.ch.u=null;u.ch=null}}if(u.at>1.4)u.del=1;continue}u.etat='idle';u.ty=='vill'?vill(u,dt):guerre(u,dt);if(u.st=='dedans'&&u.al<=0)u.etat='dort';
+  if(u.ty!='vill'&&u.hp<u.mx&&u.etat!='frappe'&&u.etat!='marche'&&auFeu(u)){u.hp=Math.min(u.mx,u.hp+u.mx*FEU.soin*dt);if(Math.random()<dt*1.2)fx.push({x:u.x+(Math.random()-.5)*16,y:u.y-30-Math.random()*30,r:9,l:.4,a:.45,c:'#ffb45d'})} // au repos près d'un feu de camp : la vie remonte
+  fatigue(u,dt,N)}
+ for(const b of S)for(const F of b.feux){F.a=Math.max(0,Math.min(1,(F.a||0)+(N?dt/4:-dt/6)));feuMaj(F,dt)} // les feux s'allument doucement le soir et s'éteignent le matin
+ if(SOLO){VIS=1e9;S[0].exp=NUAGE+260}else{VIS=vx;S[0].exp=Math.max(S[0].exp,vx)}if(CH.feu)S[0].fc=1;
+ un=un.filter(u=>!u.del);
+ nd.forEach(n=>{if(n.t=='or'){n.pv+=(Math.min(ZONE[lv(n.s,'pioche')],n.ex*.3)-n.pv)*Math.min(1,dt*1.5);const op=un.some(u=>u.nd===n&&u.hp>0&&(u.st=='pin'||u.st=='pout'));n.door=Math.max(0,Math.min(1,(n.door||0)+(op?4:-2.5)*dt));chariot(n,dt)}else{n.sh=Math.max(0,(n.sh||0)-dt*2.4);if(n.q<=0){n.tb=(n.tb||0)+dt;if((n.reg-=dt)<=0)n.q=n.mq}}});
+ DT.forEach(t=>{if(t.q<=0)t.tb+=dt});if(DT.some(t=>t.q<=0&&t.tb>1.4))DT=DT.filter(t=>t.q>0||t.tb<=1.4); // les arbres de décor abattus par une construction disparaissent une fois tombés
+ S.forEach((b,i)=>{if(SOLO&&i)return;b.fc=Math.min(1,b.fc+dt/60);b.tc-=dt;chantiers(b).forEach(h=>{if(h.u&&h.u.hp<=0)h.u=null});
+  const m=b.mur,pres=un.some(u=>u.s==i&&u.hp>0&&u.ty!='vill'&&Math.abs(u.x-murx(i))<120);m.ouv+=((pres?1:0)-m.ouv)*Math.min(1,dt*5); // la porte s'ouvre quand tes troupes arrivent
+  if(m.lv&&m.hp<=0){m.lv=0;m.hp=0;fx.push({x:murx(i),y:GY-30,r:70,l:.5,a:.7,c:'#c9b38a'});tx.push({x:murx(i),y:GY-100,t:'💥 Rempart détruit',l:1.8});if(!i)snd('boom')}
+  {const P=tours(i),A=ARCH[i];if(!P.length)A.length=0;
+   P.forEach(([x0,y0,pr],k)=>{const w=A[k]||(A[k]={tc:k*TOUR.cad[0]*.5,ch:0,rel:0,tg:null});w.tc-=dt;if(w.rel>0)w.rel-=dt; // la 2e tour est décalée d'un demi-tir : elles ne tirent pas ensemble
+    if(w.ch>0){w.ch-=dt;if(w.ch<=0){ // la corde claque : la flèche part maintenant
+     let tg=w.tg;if(!tg||tg.hp<=0)tg=cibleTour(i,x0,[],pr); // cible morte pendant la charge : on en reprend une
+     w.tg=null;w.rel=.25;if(tg)tir('fleche',x0,y0,{o:tg},TOUR.deg[b.t]*[1,1.5,2.1][lv(i,'fleches')],430,520)}}
+    else if(w.tc<=0){const pris=A.filter((q,j)=>j!=k&&q.ch>0&&q.tg).map(q=>q.tg),tg=cibleTour(i,x0,pris,pr)||cibleTour(i,x0,[],pr);
+     if(tg){w.tg=tg;w.ch=TOUR.charge;w.tc=TOUR.cad[lv(i,'fleches')]||TOUR.cad[0];if(!i)sfxTir()}}})}});
+ pj=pj.filter(q=>{q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if((q.t-=dt)>0)return 1;const o=q.c.o;if(!o||(o.hp>0&&Math.abs(o.x-q.x)<46)){degat(q.c,q.dm);fx.push({x:q.x,y:q.y,r:9,l:.15,a:.7,c:'#fff3c4'})}else if(q.k=='fleche')pl.push({x:q.x,r:Math.atan2(q.vy,q.vx),l:4});return 0}); // touche si la cible est encore là, sinon la flèche se plante au sol
+ pl=pl.filter(q=>(q.l-=dt)>0);
+ mt=mt.filter(m=>{m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.y<GY)return 1;for(const o of un)if(o.s==1&&o.hp>0&&Math.abs(o.x-m.x)<70&&o.y<=GY+12)o.hp-=60*(1+.3*S[0].t);fx.push({x:m.x,y:GY,r:62,l:.35,c:'#ff7a1a'},{x:m.x,y:GY-8,r:30,l:.25,c:'#ffe08a'});snd('boom');return 0});
+ fx=fx.filter(a=>{if(a.vx!=null){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=(a.g||0)*dt}return(a.l-=dt)>0});tx.forEach(a=>{a.l-=dt;a.y-=22*dt});tx=tx.filter(a=>a.l>0);SOLO?salves(dt):IA(dt);cineMaj(dt);if(SOLO){const E=un.filter(u=>u.s==1&&u.hp>0);mixer(E.length>0||SV.file.length>0);hurlement(dt,E)}
+ S.forEach((b,i)=>{if(b.hp<=0&&!fin){fin=1;endGame(i)}})}
+M.onUpdate=dt=>{if(mode=='play'&&!fin)maj(dt)};

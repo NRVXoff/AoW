@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les Fresques d'Ondrhal — Age of War</title>
+<meta name="description" content="Les fresques d'Ondrhal : les légendes du monde d'Age of War, peintes comme sur les murs d'un temple oublié.">
+<link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;0,800;1,400&family=Cinzel:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#120c08">
+</head>
+<body>
+<header class="barre"><a class="marque" href="index.html"><img src="img/favicon.png" alt="">Age of War</a><nav><a href="index.html">Accueil</a><a href="histoire.html">L'histoire</a><a href="fresques.html" style="color:var(--braise2)">Fresques</a><a href="index.html#heros">Les héros</a><a href="telecharger.html">Bande-annonce</a></nav></header>
+
+<main class="fresques">
+ <div class="conteneur">
+  <div class="titre">
+   <div class="sur">Les légendes peintes</div>
+   <h2>Les Fresques d'Ondrhal</h2>
+   <p>Avant d'être racontées, les légendes d'Ondrhal furent peintes sur la pierre. Voici celles que l'on a retrouvées.</p>
+  </div>
+
+  <!-- Pour ajouter une fresque : copie un bloc <figure> ci-dessous, change l'image (img/fresques/), le titre, le lieu et le texte. -->
+  <div class="galerie">
+   <figure class="fresque">
+    <button class="fr-img" type="button" data-grand="img/fresques/stele-telemghir.webp" aria-label="Agrandir : La Stèle des Telemghir"><img src="img/fresques/stele-telemghir-mini.webp" alt="Une stèle de pierre gravée de lettres de braise, sur une crête enneigée ; une file de porteurs de torches serpente autour de la montagne, sous un ciel étoilé." loading="lazy" width="960" height="540"></button>
+    <figcaption>
+     <span class="fr-lieu">Monts de Mikdrazil · la nuit du Solstice</span>
+     <h3>La Stèle des Telemghir</h3>
+     <p>Sur la plus haute crête, là où dort un Colosse, se dresse la Stèle. Les vingt-deux lettres du tifinwar y sont gravées, et chacune garde une braise qui ne s'éteint jamais.</p>
+     <p>Chaque Solstice, les Telemghir quittent leurs villages et marchent jusqu'à l'aube autour de la montagne, torche à la main. Depuis le Val-de-Brume, on voit une ligne de feu serpenter sur la neige ; les anciens du Val croient que ce sont des esprits.</p>
+     <p class="fr-devise">« Ce qui ne bouge pas meurt. »</p>
+    </figcaption>
+   </figure>
+  </div>
+ </div>
+</main>
+
+<div class="visionneuse" id="vis" hidden><button class="vis-x" type="button" aria-label="Fermer">×</button><img id="vis-img" alt=""><p id="vis-t"></p></div>
+
+<footer><div class="conteneur"><span>© HAINERVEX · NRVX — Jeu. Fun. Partage.</span><a href="index.html">Retour à l'accueil</a></div></footer>
+<script>
+// clic sur une fresque : on l'ouvre en grand, avec son titre
+const V=document.getElementById('vis'),VI=document.getElementById('vis-img'),VT=document.getElementById('vis-t');
+document.querySelectorAll('.fr-img').forEach(b=>b.onclick=()=>{const f=b.closest('figure');VI.src=b.dataset.grand;VI.alt=b.querySelector('img').alt;VT.textContent=f.querySelector('h3').textContent;V.hidden=false;document.body.classList.add('bloque')});
+const ferme=()=>{V.hidden=true;document.body.classList.remove('bloque')};
+V.onclick=e=>{if(e.target!=VI)ferme()};addEventListener('keydown',e=>{if(e.key=='Escape')ferme()});
+</script>
+</body>
+</html>

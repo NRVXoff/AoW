@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bande-annonce — Age of War</title>
+<link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;0,800;1,400&family=Cinzel:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#120c08">
+</head>
+<body>
+<header class="barre"><a class="marque" href="index.html"><img src="img/favicon.png" alt="">Age of War</a><nav><a href="index.html">Accueil</a><a href="histoire.html">L'histoire</a><a href="fresques.html">Fresques</a><a href="index.html#saga">La saga</a></nav></header>
+<main class="merci">
+ <div class="conteneur">
+  <h1>Bande-annonce</h1>
+  <p class="sous">Regarde la bande-annonce, puis installe le jeu sur ton appareil.</p>
+
+  <!-- BANDE-ANNONCE : mets ta vidéo dans le dossier video/ sous le nom bande-annonce.mp4 (MP4, H.264).
+       Ou bien, si elle est sur YouTube : colle son identifiant dans YOUTUBE ci-dessous (ex. 'dQw4w9WgXcQ'). -->
+  <div class="video" id="video">
+   <video id="ba" controls preload="metadata" poster="img/cap-mine.webp"><source src="video/bande-annonce.mp4" type="video/mp4"></video>
+   <div class="vide" id="vide" hidden><div><b>Bande-annonce bientôt disponible</b>En attendant, le jeu se télécharge.</div></div>
+  </div>
+
+  <h2 class="titre-inst">Installer le jeu</h2>
+  <div class="guide-inst"></div>
+ </div>
+</main>
+<footer><div class="conteneur"><span>© HAINERVEX · NRVX — Jeu. Fun. Partage.</span><a href="index.html">Retour à l'accueil</a></div></footer>
+<script>
+const YOUTUBE=''; // identifiant d'une vidéo YouTube (laisse vide pour utiliser video/bande-annonce.mp4)
+const V=document.getElementById('video'),ba=document.getElementById('ba');
+if(YOUTUBE){V.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+YOUTUBE+'?rel=0" title="Bande-annonce Age of War" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'}
+else{const sans=()=>{ba.remove();document.getElementById('vide').hidden=false};ba.querySelector('source').addEventListener('error',sans);ba.addEventListener('error',sans)}
+</script>
+<script src="js/plateforme.js"></script>
+</body>
+</html>

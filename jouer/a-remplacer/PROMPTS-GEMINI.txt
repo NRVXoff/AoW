@@ -1,0 +1,59 @@
+PROMPTS POUR GEMINI (génération d'image)
+NOTE : les bâtiments (hutte, barricade, maisons, tour, ferme, forge, écurie) sont déjà faits avec ta planche. Restent utiles : mine, arbres, souche, sol.
+========================================
+Je ne peux pas appeler Gemini moi-même : copie un prompt à la fois, joins si possible l'image de ta base (etape3 par exemple) en disant « same art style as this image », puis enregistre le résultat sous le nom indiqué dans a-remplacer/decor/.
+Si Gemini met un damier ou un fond blanc au lieu d'un fond transparent, envoie-moi l'image : je la détoure.
+
+BLOC DE STYLE (à coller à la fin de chaque prompt)
+Style: hand-painted 2D game art, thick dark outlines, warm saturated colors, prehistoric / early medieval tribal village (thatch, wood logs, rough stone, bones, red banners), same style as a fantasy strategy game base seen from the side. Side view, flat orthographic, no perspective ground, object standing on a flat baseline at the bottom edge. Fully transparent background (PNG with alpha), no shadow on the ground, no text, no characters.
+
+--- ferme.png ---
+A small tribal farm building: thatched barn with wooden beams, hay bales, a grain sack, a pitchfork leaning on the wall, a small fence. Wider than tall (about 3:2).
+[+ bloc de style]
+
+--- caserne.png ---
+A tribal barracks / war camp: long wooden hall with thatch roof, weapon rack with clubs, spears and shields, a red war banner, a training dummy. Wider than tall (about 2:1).
+[+ bloc de style]
+
+--- hutte.png ---
+A shaman's hut: tall conical tent of hides and bones, skulls on poles, hanging feathers and charms, a faint green magical glow at the entrance. Taller than wide.
+[+ bloc de style]
+
+--- enclos.png ---
+A dinosaur pen: heavy wooden palisade fence with a gate, huge rib bones arching above it, a feeding trough, claw marks on the wood. Wider than tall (about 2:1).
+[+ bloc de style]
+
+--- maison.png ---
+A small round villager hut with a conical thatched roof, wooden door, a few stones at the base. About as wide as tall.
+[+ bloc de style]
+
+--- palissade.png ---
+A defensive wooden palisade segment: sharpened log stakes tied with ropes, a few shields and spikes facing right. Taller than wide.
+[+ bloc de style]
+
+--- muraille.png ---
+A defensive stone wall tower segment: rough stone blocks, crenellations on top, moss, a torch, wooden reinforcement, facing right. Taller than wide.
+[+ bloc de style]
+
+--- mine.png ---
+A mine entrance in a rocky mound: dark tunnel opening framed by wooden beams, a lantern, a few gold nuggets and a wooden cart. Wider than tall.
+[+ bloc de style]
+
+--- arbre1.png, arbre2.png, arbre3.png ---
+Three different trees on three separate images (one leafy oak, one tall pine, one twisted old tree), each isolated, full tree from roots to top.
+[+ bloc de style]
+
+--- souche.png ---
+A cut tree stump with an axe mark and a few wood chips.
+[+ bloc de style]
+
+--- sol.png ---
+A seamless horizontally tileable cross-section of the ground, panoramic 3:1 ratio: a thin strip of grass with small tufts on top, then brown earth with roots and pebbles, then dark grey rock with a few gold and copper ore veins at the bottom. The left and right edges must match perfectly so it can repeat. NOT transparent: fully opaque.
+[+ bloc de style]
+
+
+--- cavalier.png (ton unité d'écurie : remplace le cavalier dino chez toi) ---
+Joins l'image de Torak (assets/torak.png) et dis « same character, same art style ».
+A tribal warrior riding a sturdy brown horse, side view facing right, the rider has the face, hair and fur clothes of the attached character and holds a club; the horse is standing still, all four hooves on the ground, saddle made of leather and furs, small red cloth banner. Full body of horse and rider visible.
+[+ bloc de style]
+Envoie-moi l'image : je la détoure et je pose son squelette (pattes du cheval, cavalier) dans le moteur pour l'animer comme les autres.
