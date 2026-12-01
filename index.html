@@ -24,9 +24,9 @@
   <img class="logo" src="img/icone.png" alt="Age of War">
   <h1>Age of War</h1>
   <p class="sous">Un feu. Une tribu. Et tous les âges à conquérir.</p>
-  <a class="btn telecharger" href="telechargements/AgeOfWar.zip" download>Télécharger<small>Joue maintenant, c'est gratuit</small></a>
+  <a class="btn telecharger" href="telechargements/AgeOfWar.zip?v=1.11" download>Télécharger<small>Joue maintenant, c'est gratuit</small></a>
   <div class="plateformes"></div>
-  <p class="infos-dl">Windows 10 / 11 · 16 Mo · sans installation · <span class="version-jeu">version 1.10</span></p>
+  <p class="infos-dl">Windows 10 / 11 · 16 Mo · sans installation · <span class="version-jeu">version 1.11</span></p>
  </div>
 </section>
 
@@ -47,10 +47,10 @@
  <div class="conteneur">
   <div class="titre"><div class="sur">Les héros</div><h2>Ceux qui défendent la tribu</h2></div>
   <div class="heros">
-   <article><img src="img/torak.webp" alt="Thalizem"><div class="role">Combattant · « le lion intrépide »</div><h3>Thalizem</h3><p>Vieux lutteur et meilleur ami de Bren. Il charge comme un rocher qui dévale, et jure qu'une bonne sieste vaut toutes les armes.</p></article>
-   <article><img src="img/brak.webp" alt="Igidir"><div class="role">Frondeur · « l’aigle qui guette »</div><h3>Igidir</h3><p>Le cousin insolent de Bren. Il touche un corbeau en plein vol… et voit ce que les adultes ne voient pas.</p></article>
-   <article><img src="img/gorun.webp" alt="Amusnalith"><div class="role">Chaman · « le sage des cendres »</div><h3>Amusnalith</h3><p>Le chaman aux yeux de cendre. Il ne frappe jamais : il soigne. Et il cache un secret vieux de mille ans.</p></article>
-   <article><img src="img/rex.webp" alt="Amnalug"><div class="role">Cavalier orc · « le cavalier du dragon »</div><h3>Amnalug</h3><p>Orc banni du clan des Crocs, monté sur un lhûg, une bête écailleuse des plaines de Mirodir. Bren lui a sauvé la vie au lieu de l'achever.</p></article>
+   <article><img src="img/persos/thalizem.webp" alt="Thalizem"><div class="role">Combattant · « le lion intrépide »</div><h3>Thalizem</h3><p>Vieux lutteur et meilleur ami de Bren. Il charge comme un rocher qui dévale, et jure qu'une bonne sieste vaut toutes les armes.</p></article>
+   <article><img src="img/persos/igidir.webp" alt="Igidir"><div class="role">Frondeur · « l’aigle qui guette »</div><h3>Igidir</h3><p>Le cousin insolent de Bren. Il touche un corbeau en plein vol… et voit ce que les adultes ne voient pas.</p></article>
+   <article><img src="img/persos/amusnalith.webp" alt="Amusnalith"><div class="role">Chaman · « le sage des cendres »</div><h3>Amusnalith</h3><p>Le chaman aux yeux de cendre. Il ne frappe jamais : il soigne. Et il cache un secret vieux de mille ans.</p></article>
+   <article><img src="img/persos/amnalug.webp" alt="Amnalug"><div class="role">Cavalier orc · « le cavalier du dragon »</div><h3>Amnalug</h3><p>Orc banni du clan des Crocs, monté sur un lhûg, une bête écailleuse des plaines de Mirodir. Bren lui a sauvé la vie au lieu de l'achever.</p></article>
   </div>
  </div>
 </section>
@@ -71,7 +71,7 @@
  <div class="conteneur">
   <div class="titre"><div class="sur">La saga</div><h2>Un jeu aujourd'hui, une saga demain</h2><p>Chaque nouvel épisode et chaque extension gratuite sera téléchargeable ici. Tu pourras toujours rejouer aux anciennes versions.</p></div>
   <div class="jeux" id="jeux">
-   <article class="jeu dispo"><span class="etat">Disponible</span><h3>Age of War</h3><p>L'âge de pierre : ta tribu, ta mine, tes maisons, tes nuits. <span class="version-jeu">Version 1.10</span>.</p><a class="btn2 telecharger" href="telechargements/AgeOfWar.zip" download>Télécharger</a></article>
+   <article class="jeu dispo"><span class="etat">Disponible</span><h3>Age of War</h3><p>L'âge de pierre : ta tribu, ta mine, tes maisons, tes nuits. <span class="version-jeu">Version 1.11</span>.</p><a class="btn2 telecharger" href="telechargements/AgeOfWar.zip?v=1.11" download>Télécharger</a></article>
    <article class="jeu"><span class="etat">En préparation</span><h3>Age of War 2</h3><p>De nouveaux âges, un nouveau moteur graphique.</p></article>
    <article class="jeu"><span class="etat">Un jour…</span><h3>Age of War 3</h3><p>Plus loin dans le temps. On en reparle.</p></article>
   </div>
@@ -82,7 +82,7 @@
 <section class="final">
  <div class="conteneur">
   <h2>Ta tribu t'attend autour du feu</h2>
-  <a class="btn telecharger" href="telechargements/AgeOfWar.zip" download>Télécharger<small>Joue maintenant</small></a>
+  <a class="btn telecharger" href="telechargements/AgeOfWar.zip?v=1.11" download>Télécharger<small>Joue maintenant</small></a>
   <div class="plateformes"></div>
  </div>
 </section>
@@ -92,7 +92,7 @@
 
 <script>
 // version affichée = celle du catalogue (versions.json), le même fichier que lit l'installateur
-fetch('versions.json').then(r=>r.json()).then(c=>{const g=c.jeux.find(j=>j.id=='aow1');if(g)document.querySelectorAll('.version-jeu').forEach(e=>e.textContent=(e.textContent[0]=='V'?'Version ':'version ')+g.version)}).catch(()=>{});
+fetch('versions.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{const g=c.jeux.find(j=>j.id=='aow1');if(g)document.querySelectorAll('.version-jeu').forEach(e=>e.textContent=(e.textContent[0]=='V'?'Version ':'version ')+g.version)}).catch(()=>{});
 // logo de l'accueil : le Cœur des Âges s'anime une seule fois (stèle → braise → éclats), puis reste fixe
 {const L=document.querySelector('.hero .logo');if(L&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const a=new Image();a.onload=()=>{L.src=a.src;setTimeout(()=>L.src='img/icone.png',4950)};a.src='img/accueil-coeur.webp?'+Date.now()}}
 // braises qui montent du feu
