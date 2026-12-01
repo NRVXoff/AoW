@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>L'histoire — Age of War</title>
+<title>L'histoire · Age of War</title>
 <meta name="description" content="La Chronique des Braises : l'histoire complète d'Age of War, de Bren-Bon-à-Rien au Roi-Sans-Âge.">
 <link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
 .barre{background:#120c08;border-bottom:1px solid var(--trait)}
 /* ===== page Histoire : carte fixe à gauche, chapitres qui défilent à droite ===== */
 .chro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;padding-top:64px}
-.carte{position:sticky;top:64px;height:calc(100svh - 64px);padding:18px 0 18px 18px}
+.carte{position:sticky;top:var(--barre-h,64px);height:calc(100svh - var(--barre-h,64px));padding:18px 0 18px 18px;transition:top .35s,height .35s}
 .carte .cadre{position:relative;height:100%;border-radius:18px;overflow:hidden;border:1px solid #f0a63a44;box-shadow:0 20px 60px #000c;background:#c9d6d4}
 .carte svg{width:100%;height:100%;display:block}
 .carte .lieu-nom{position:absolute;left:16px;bottom:14px;padding:8px 14px;border-radius:10px;background:#120c08dd;border:1px solid var(--trait);font:700 15px Cinzel,serif;color:var(--braise2);transition:opacity .4s}
@@ -46,12 +46,28 @@
 .note-noms{margin-top:22px;font-size:15px;color:var(--sable);font-style:italic}
 @media(max-width:900px){
  .chro{grid-template-columns:1fr}
- .carte{top:56px;height:38svh;padding:10px 12px 0;z-index:5;background:var(--nuit)}
+ .carte{top:var(--barre-h,56px);height:38svh;padding:10px 12px 0;z-index:5;background:var(--nuit)}
  .texte header.tete{min-height:auto;padding-top:20px}
  .ch{min-height:auto}
  .ch .portrait{height:96px}
  .persos{grid-template-columns:1fr}
 }
+/* téléphone à l'horizontale : carte à gauche, texte à droite (comme sur ordinateur) */
+@media (orientation:landscape) and (max-height:520px){
+ .chro{grid-template-columns:minmax(0,.95fr) minmax(0,1fr);padding-top:var(--barre-h,48px);transition:padding .35s}
+ .carte{top:var(--barre-h,48px);height:calc(100svh - var(--barre-h,48px));padding:8px 0 8px 8px;background:none;transition:top .35s,height .35s}
+ .carte .lieu-nom{font-size:13px;padding:5px 10px;bottom:8px;left:8px}
+ .carte .livre-nom{font-size:11px;top:8px;right:8px}
+ .texte{padding:14px 16px 30vh}
+ .texte header.tete{min-height:auto;padding-top:8px}
+ .texte h1{font-size:34px}
+ .texte .chapeau{font-size:17px}
+ .ch{min-height:auto;padding:18px 0}
+ .ch p{font-size:16px;line-height:1.6}
+ .ch .portrait{height:80px}
+ .persos{grid-template-columns:1fr}
+}
+.ch p.dit .qui{display:block;margin-top:6px;font:700 13px "Alegreya Sans",sans-serif;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--braise)}
 </style>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#120c08">
 </head>
@@ -150,13 +166,13 @@
 
 <article class="ch" data-lieu="monde" data-route="0"><div class="n">Prologue · I</div><h3>Le Premier Feu</h3>
 <p>Au commencement, Ondrhal n'avait pas d'âge. Le temps ne coulait pas : il dormait, comme une eau prise dans la glace. Les hommes ne naissaient ni ne mouraient vraiment ; ils attendaient, dans le froid, sans savoir quoi.</p>
-<p>Puis quelqu'un frotta deux pierres. On ne sait plus qui. Une étincelle tomba sur des herbes sèches, et de ce premier feu jaillit le <b>Cœur des Âges</b> : une braise vivante, rouge comme une forge, qui faisait battre le temps. Avec lui vinrent les saisons, les naissances, les récoltes — et la mort, qui est le prix de tout le reste.</p>
-<p>Le Cœur battit mille ans, et quatre peuples grandirent à sa chaleur. Les <b>Colosses</b> — les <i>Awaghzen</i>, comme les appellent encore les vieilles conteuses —, nés les premiers, si grands que les nuages s'accrochaient à leurs épaules. Les <b>elfes</b>, qui chantaient au temps de battre plus doucement. Les <b>orcs</b>, rudes et fiers, qui vivaient en clans dans les grandes herbes. Et les <b>humains</b>, les derniers venus, petits, têtus, et toujours en train de construire quelque chose.</p>
+<p>Puis quelqu'un frotta deux pierres. On ne sait plus qui. Une étincelle tomba sur des herbes sèches, et de ce premier feu jaillit le <b>Cœur des Âges</b> : une braise vivante, rouge comme une forge, qui faisait battre le temps. Avec lui vinrent les saisons, les naissances, les récoltes. Et la mort, qui est le prix de tout le reste.</p>
+<p>Le Cœur battit mille ans, et quatre peuples grandirent à sa chaleur. Les <b>Colosses</b>, que les vieilles conteuses appellent encore les <i>Awaghzen</i>, nés les premiers, si grands que les nuages s'accrochaient à leurs épaules. Les <b>elfes</b>, qui chantaient au temps de battre plus doucement. Les <b>orcs</b>, rudes et fiers, qui vivaient en clans dans les grandes herbes. Et les <b>humains</b>, les derniers venus, petits, têtus, et toujours en train de construire quelque chose.</p>
 <p>Les peuples apprirent à tailler la pierre, puis à couler le fer, puis à rêver du ciel. Chaque fois que l'un d'eux franchissait un âge, le Cœur brûlait un peu plus fort.</p></article>
 
 <article class="ch" data-lieu="citadelle" data-route="0"><div class="n">Prologue · II</div><h3>Le Roi-Sans-Âge</h3>
-<p>Le premier des chefs s'appelait <b>Tillamor</b> — « la Nuit noire », un nom où la vieille langue des montagnes et celle des elfes disent deux fois la même chose, mais à l'époque on l'appelait simplement le Premier. Il avait vu naître le feu, et il avait vu mourir ses enfants, ses amis, ses petits-enfants. Il ne supportait pas l'idée que le temps l'emporte à son tour.</p>
-<p>Alors une nuit, il plongea la main dans le Cœur des Âges et l'arracha. La braise se brisa en quatre <b>Éclats</b> : l'Éclat de Pierre, l'Éclat des Remparts, l'Éclat du Ciel — et le plus noir, l'Éclat du Temps, que Tillamor serra contre sa poitrine et qui cessa de le faire vieillir.</p>
+<p>Le premier des chefs s'appelait <b>Tillamor</b>, « la Nuit noire ». Dans ce nom, la vieille langue des montagnes et celle des elfes disent deux fois la même chose, mais à l'époque on l'appelait simplement le Premier. Il avait vu naître le feu, et il avait vu mourir ses enfants, ses amis, ses petits-enfants. Il ne supportait pas l'idée que le temps l'emporte à son tour.</p>
+<p>Alors une nuit, il plongea la main dans le Cœur des Âges et l'arracha. La braise se brisa en quatre <b>Éclats</b> : l'Éclat de Pierre, l'Éclat des Remparts, l'Éclat du Ciel, et le plus noir de tous, l'Éclat du Temps, que Tillamor serra contre sa poitrine et qui cessa de le faire vieillir.</p>
 <p>La Brisure fit trembler le monde entier. Les Colosses, frappés en plein pas, s'endormirent là où ils se tenaient, couchés sur le flanc, et le temps les recouvrit de terre, de forêts et de neige : ce sont eux, les <b>monts de Mikdrazil</b>. Les elfes arrachèrent leurs cités au sol et s'enfuirent dans le ciel. Les orcs se replièrent sur les <b>plaines de Mirodir</b>. Les humains, eux, ne comprirent rien et continuèrent à construire.</p>
 <p>Les trois autres Éclats s'éparpillèrent aux quatre vents d'Ondrhal. Le pays où Tillamor s'était tenu fondit en un désert de verre, et il y bâtit une forteresse où rien ne bouge jamais : la <b>Citadelle Immobile</b>. Depuis, il attend. Il cherche. Le jour où il réunira les quatre Éclats, le temps s'arrêtera pour toujours. Plus personne ne mourra. Plus personne ne vivra non plus.</p>
 <p class="dit">Les anciens disent qu'on reconnaît qu'il s'approche à ceci : chaque hiver, la nuit dure un peu plus longtemps.</p></article>
@@ -168,11 +184,11 @@
 <p>Dans le Val-de-Brume vivait une tribu sans nom, au pied du Mont-Creux, la plus basse des montagnes de Mikdrazil. Les vieux disaient que si on collait l'oreille contre la roche, on l'entendait respirer, très lentement, une fois par siècle. On y abattait du bois, on y cultivait des racines, on y dormait serré autour d'un grand feu, et on y racontait des histoires.</p>
 <p>La plupart de ces histoires parlaient de <b>Bren</b>. Bren qui s'était endormi pendant la cueillette. Bren qui avait perdu trois haches dans la rivière. Bren qui avait « emprunté » la bière de miel du chaman et l'avait bue entière, debout sur le toit de la hutte du chef, en chantant faux. Les enfants l'appelaient Bren-Bon-à-Rien, et Bren, qui ne se fâchait jamais, trouvait que c'était un beau nom.</p>
 <p>Sa mère était morte l'hiver de ses dix ans ; son père charbonnier ne parlait plus beaucoup depuis. Bren, lui, parlait trop, travaillait peu, et passait ses nuits avec <b>Thalizem</b>, un vieux lutteur aux mains énormes, au nom de lion que les enfants du village rugissaient en le voyant passer, qui avait fait toutes les guerres dont personne ne se souvenait, et qui jurait que la meilleure arme d'un homme, c'est une bonne sieste.</p>
-<p class="dit">« Les héros meurent jeunes, petit. Nous, on vieillit. C'est ça, le vrai courage. » — Thalizem</p></article>
+<p class="dit">« Les héros meurent jeunes, petit. Nous, on vieillit. C'est ça, le vrai courage. »<span class="qui">Thalizem</span></p></article>
 
 <article class="ch" data-lieu="valbrume" data-route="0"><div class="n">Chapitre 2</div><h3>La nuit qui grandit</h3>
 <p>Cette année-là, les nuits devinrent longues. Trop longues. Les mineurs rentraient du Mont-Creux à la lueur de leurs lampes alors que le soleil aurait dû être haut. Les bûcherons, épuisés, s'endormaient à même le sol. Les vieux comptaient sur leurs doigts et secouaient la tête.</p>
-<p>La cheffe de la tribu, <b>Hralda la Vieille</b>, fit construire des maisons — de vraies maisons de torchis et de chaume, où l'on dormait mieux qu'autour du feu. « Un peuple reposé est un peuple qui tient », disait-elle. Son conseiller passait ses soirées à lui réciter les réserves : <i>« Cheffe, le grenier baisse. Cheffe, le peuple a froid. Cheffe, il nous faut plus de bois. »</i></p>
+<p>La cheffe de la tribu, <b>Hralda la Vieille</b>, fit construire des maisons, de vraies maisons de torchis et de chaume, où l'on dormait mieux qu'autour du feu. « Un peuple reposé est un peuple qui tient », disait-elle. Son conseiller passait ses soirées à lui réciter les réserves : <i>« Cheffe, le grenier baisse. Cheffe, le peuple a froid. Cheffe, il nous faut plus de bois. »</i></p>
 <p>Et <b>Amusnalith</b>, le chaman, un vieillard aux yeux couleur de cendre que personne n'avait jamais vu rire, jetait ses osselets chaque soir près du feu. Chaque soir, ils tombaient sur la même face. Chaque soir, il les ramassait sans rien dire.</p></article>
 
 <article class="ch" data-lieu="valbrume" data-route="0"><div class="n">Chapitre 3</div><h3>La trahison d'Osric</h3>
@@ -182,15 +198,15 @@
 <p>Hralda tomba en défendant sa maison. Le conseil des anciens tomba avec elle. Osric, lui, disparut dans la brume, à cheval derrière le cavalier de pierre.</p></article>
 
 <article class="ch" data-lieu="valbrume" data-route="0"><div class="n">Chapitre 4</div><h3>Celui qui tient la torche</h3>
-<p>Ce soir-là, Bren était — évidemment — en retard. Il revenait de la rivière avec une cruche de bière volée quand il vit le village en flammes. Il lâcha la cruche. Il ramassa la seule chose qu'il trouva par terre : la grande torche de cérémonie, celle que le chef porte au Solstice. Et il se mit à crier, à courir, à pousser les gens vers la seule sortie qu'il connaissait par cœur, celle qu'il prenait pour fuir les corvées : le vieux tunnel de la mine.</p>
+<p>Ce soir-là, Bren était en retard, évidemment. Il revenait de la rivière avec une cruche de bière volée quand il vit le village en flammes. Il lâcha la cruche. Il ramassa la seule chose qu'il trouva par terre : la grande torche de cérémonie, celle que le chef porte au Solstice. Et il se mit à crier, à courir, à pousser les gens vers la seule sortie qu'il connaissait par cœur, celle qu'il prenait pour fuir les corvées : le vieux tunnel de la mine.</p>
 <p>Au matin, cent trente survivants grelottaient dans la galerie du Mont-Creux. Ils regardaient tous la même chose : Bren, couvert de suie, qui tenait encore la torche du chef.</p>
 <p>Or la coutume de la tribu était ancienne et très simple : <b>celui qui tient la torche commande</b>. Personne ne l'avait jamais remise en question, parce que d'habitude, c'était le chef qui la tenait.</p>
-<p class="dit">« Attendez, attendez… Je l'ai juste ramassée, moi. » — Bren</p>
-<p>Amusnalith s'approcha, le regarda longtemps, puis jeta ses osselets sur la pierre. Pour la première fois depuis des mois, ils tombèrent sur une autre face. Le vieux chaman sourit — et ce fut, de mémoire de tribu, la chose la plus effrayante de cette nuit-là.</p></article>
+<p class="dit">« Attendez, attendez… Je l'ai juste ramassée, moi. »<span class="qui">Bren</span></p>
+<p>Amusnalith s'approcha, le regarda longtemps, puis jeta ses osselets sur la pierre. Pour la première fois depuis des mois, ils tombèrent sur une autre face. Le vieux chaman sourit. De mémoire de tribu, ce fut la chose la plus effrayante de cette nuit-là.</p></article>
 
 <article class="ch" data-lieu="montcreux" data-route=".09"><div class="n">Chapitre 5</div><h3>L'Éclat de Pierre</h3>
 <p>Bren ne savait pas commander. Alors il fit ce qu'il savait faire : il demanda aux autres. Aux bûcherons, comment rebâtir. Aux agriculteurs, combien de bouches on pouvait nourrir. À <b>Ysmé</b>, une jeune mineuse qui parlait plus aux machines qu'aux gens, comment remonter le minerai plus vite. Elle inventa un treuil, une poulie, des rails. Il l'écouta. C'était la première fois que quelqu'un l'écoutait.</p>
-<p>Le village repoussa, maison après maison. Le soir, les mineurs rentraient épuisés, et Bren veillait à ce que chacun ait un lit. Il disait que c'était par paresse — qu'un peuple reposé travaillait mieux, et qu'ainsi il pouvait lui-même dormir plus tard. Personne ne le crut tout à fait.</p>
+<p>Le village repoussa, maison après maison. Le soir, les mineurs rentraient épuisés, et Bren veillait à ce que chacun ait un lit. Il disait que c'était par paresse : un peuple reposé travaillait mieux, et lui-même pouvait ainsi dormir plus tard. Personne ne le crut tout à fait.</p>
 <p>Plus la mine descendait, plus elle devenait étrange. Les galeries s'arrondissaient comme des côtes. Les parois étaient tièdes. Un jour, Ysmé remonta pâle comme la craie : « Ce n'est pas une montagne qu'on creuse. C'est quelqu'un. » Le Mont-Creux était un Colosse endormi, et la tribu creusait depuis des générations dans sa poitrine.</p>
 <p>Puis, tout au fond, là où aurait dû battre son cœur, la pioche d'Ysmé heurta quelque chose de chaud. Une pierre rouge, qui battait doucement, comme un cœur. Amusnalith devint blanc. <i>« L'Éclat de Pierre. C'est ça qu'ils cherchaient. Et maintenant qu'il est à l'air libre, Tillamor va le sentir. »</i></p>
 <p>Ce soir-là, Amusnalith raconta tout : le Cœur des Âges, le Roi-Sans-Âge, les nuits qui grandissent. Bren écouta jusqu'au bout. Puis il dit une chose que personne n'attendait de lui :</p>
@@ -200,7 +216,7 @@
 <p>De l'autre côté de la rivière s'étendaient les <b>plaines de Mirodir</b>, où l'herbe brille comme du verre après la pluie. Là vivaient les orcs du <b>clan des Crocs</b>, menés par <b>Teryel</b>, une cheffe à la peau grise, aux défenses cerclées de fer, aussi dure que les cornes de ses bêtes. Pour les orcs, les humains étaient des voleurs de terres ; pour les humains, les orcs étaient des monstres. Depuis des générations, ils se volaient du bétail, se lançaient des pierres et s'insultaient par-dessus l'eau, chacun dans sa langue.</p>
 <p>Les Crocs avaient vu la fumée du Val. Ils avaient vu le village grandir, la mine creuser, les réserves gonfler. Teryel rassembla ses guerriers. La guerre semblait certaine.</p>
 <p>C'est là que Bren forma sa première armée, si on peut appeler ça une armée. <b>Thalizem</b> en tête, qui chargeait comme un rocher qui dévale. <b>Igidir</b>, le cousin de Bren, un gamin insolent qui touchait un corbeau en plein vol avec sa fronde. Et Amusnalith, qui refusait de frapper qui que ce soit mais qui soignait les blessés plus vite qu'ils ne tombaient.</p>
-<p>La première bataille entre le Val et les Crocs dura une matinée. Elle ne fut ni glorieuse ni décisive. Mais au milieu de la mêlée, un guerrier orc chevauchant un <i>lhûg</i> — une de ces bêtes écailleuses des plaines, longues comme trois chevaux — fut renversé et piétiné. Bren, au lieu de l'achever, le tira hors de la mêlée sur son dos. Les orcs l'appelaient <b>Amnalug</b>, « le cavalier du dragon » : un banni de son propre clan, qui ne dormait jamais deux nuits au même endroit. Il ne l'oublierait jamais.</p></article>
+<p>La première bataille entre le Val et les Crocs dura une matinée. Elle ne fut ni glorieuse ni décisive. Mais au milieu de la mêlée, un guerrier orc chevauchant un <i>lhûg</i> (une de ces bêtes écailleuses des plaines, longues comme trois chevaux) fut renversé et piétiné. Bren, au lieu de l'achever, le tira hors de la mêlée sur son dos. Les orcs l'appelaient <b>Amnalug</b>, « le cavalier du dragon » : un banni de son propre clan, qui ne dormait jamais deux nuits au même endroit. Il ne l'oublierait jamais.</p></article>
 
 <article class="ch" data-lieu="murmures" data-route=".3"><div class="n">Chapitre 7</div><h3>Pour le Feu !</h3>
 <p>La nuit suivante, les Figés revinrent. Pas pour le Val, cette fois : pour les Crocs. Tillamor ne faisait pas de différence entre les tribus ; il voulait seulement l'Éclat, et il comptait passer sur tous les corps qu'il faudrait.</p>
@@ -214,31 +230,31 @@
 <section class="livre" data-lieu="murmures" data-livre="Livre II · L'Âge des Remparts"><div class="n">Livre II · Age of War 2</div><h2>L'Âge des Remparts</h2><p>Où l'on apprend que les murs ne protègent pas des sourires.</p></section>
 
 <article class="ch" data-lieu="murmures" data-route=".38"><div class="n">Chapitre 8</div><h3>La route des Murmures</h3>
-<p>Seule, la tribu ne tiendrait pas face à Tillamor. Amusnalith le savait, et il le dit : il fallait rejoindre <b>Hautgarde</b>, la grande cité de pierre de l'est, où les seigneurs gardaient — disait-on — le deuxième fragment, l'<b>Éclat des Remparts</b>.</p>
+<p>Seule, la tribu ne tiendrait pas face à Tillamor. Amusnalith le savait, et il le dit : il fallait rejoindre <b>Hautgarde</b>, la grande cité de pierre de l'est, où les seigneurs gardaient, disait-on, le deuxième fragment, l'<b>Éclat des Remparts</b>.</p>
 <p>Le chemin passait par la Forêt des Murmures, où les arbres répètent à voix basse ce qu'on a dit la veille. La compagnie s'y engagea : Bren, Thalizem, Igidir, Amusnalith, Amnalug et son lhûg, Ysmé et ses outils, et trois orcs prêtés par Teryel. Neuf voyageurs, trois peuples, une pierre rouge dans une bourse de cuir, et un chef qui demandait toutes les heures si on était bientôt arrivés.</p>
 <p>Sous les racines dormaient les ruines d'une ancienne cité elfe, abandonnée lors de la Brisure, quand les elfes s'étaient enfuis dans le ciel. Leurs statues avaient encore les yeux levés vers les nuages.</p>
 <p>Dans la forêt, les arbres répétèrent des choses que personne ne voulait entendre. La voix d'Hralda, appelant son fils. La voix d'Osric, promettant d'ouvrir la porte. Et la voix d'Amusnalith, très ancienne, qui disait : <i>« Oui, maître. »</i> Le vieux chaman pressa le pas, et personne n'osa lui demander.</p></article>
 
 <article class="ch" data-lieu="hautgarde" data-route=".52"><div class="n">Chapitre 9</div><h3>Hautgarde</h3>
 <p>Hautgarde était tout ce que le Val n'était pas : des remparts trois fois plus hauts qu'un arbre, des tours, des fossés, des ponts-levis, des greniers pleins, des impôts. Les seigneurs y passaient leurs journées à construire des murs et leurs soirées à se disputer pour savoir qui avait le plus haut.</p>
-<p>On reçut Bren comme on reçoit un paysan qui se prend pour un roi — et qui arrive avec des orcs : poliment, avec beaucoup de sourires et pas beaucoup d'attention. Le seigneur de la cité, <b>Aldemar le Bâtisseur</b>, écouta l'histoire de l'Éclat, du Roi-Sans-Âge et des nuits qui grandissent, puis bâilla. <i>« Mes murs ont tenu trois cents ans. Ils tiendront bien encore un hiver. »</i></p>
-<p>Ysmé, elle, passa ses journées dans les ateliers de la cité et en revint avec des yeux brillants : poulies, catapultes, engrenages. Elle avait trouvé ce qu'elle cherchait depuis l'enfance — des gens qui parlaient la même langue que les machines.</p></article>
+<p>On reçut Bren comme on reçoit un paysan qui se prend pour un roi et qui arrive avec des orcs : poliment, avec beaucoup de sourires et pas beaucoup d'attention. Le seigneur de la cité, <b>Aldemar le Bâtisseur</b>, écouta l'histoire de l'Éclat, du Roi-Sans-Âge et des nuits qui grandissent, puis bâilla. <i>« Mes murs ont tenu trois cents ans. Ils tiendront bien encore un hiver. »</i></p>
+<p>Ysmé, elle, passa ses journées dans les ateliers de la cité et en revint avec des yeux brillants : poulies, catapultes, engrenages. Elle avait trouvé ce qu'elle cherchait depuis l'enfance : des gens qui parlaient la même langue que les machines.</p></article>
 
 <article class="ch" data-lieu="hautgarde" data-route=".52"><div class="n">Chapitre 10</div><h3>Le Rat de Cour</h3>
 <p>À la cour d'Aldemar vivait un conseiller qu'on appelait par-derrière <b>le Rat de Cour</b> : <b>Ancel Doucelangue</b>. Il avait toujours un compliment, toujours un conseil, toujours une solution. C'est lui qui avait convaincu Aldemar que les murs suffiraient. C'est lui qui proposa à Bren, avec un sourire, de « mettre l'Éclat de Pierre en sécurité » dans la salle forte de la cité, avec l'Éclat des Remparts.</p>
-<p>Bren faillit accepter. Il était fatigué, il était loin de chez lui, et pour une fois quelqu'un semblait savoir mieux que lui. C'est Igidir qui l'arrêta — Igidir, le gamin à la fronde, qui avait passé trois nuits à suivre Ancel dans les ruelles et l'avait vu parler à un cavalier au visage de pierre.</p>
+<p>Bren faillit accepter. Il était fatigué, il était loin de chez lui, et pour une fois quelqu'un semblait savoir mieux que lui. C'est Igidir qui l'arrêta. Igidir, le gamin à la fronde, avait passé trois nuits à suivre Ancel dans les ruelles et l'avait vu parler à un cavalier au visage de pierre.</p>
 <p>Il était trop tard pour l'Éclat des Remparts. Cette nuit-là, Ancel ouvrit la salle forte et s'enfuit avec le fragment. L'Éclat de Pierre, lui, était resté dans la bourse de Bren, contre sa poitrine, où il avait toujours été.</p>
-<p class="dit">« Toi qui dis toujours que tu ne sais rien… Tu as bien fait de ne pas me croire, cette fois. » — Ysmé</p></article>
+<p class="dit">« Toi qui dis toujours que tu ne sais rien… Tu as bien fait de ne pas me croire, cette fois. »<span class="qui">Ysmé</span></p></article>
 
 <article class="ch" data-lieu="hautgarde" data-route=".52"><div class="n">Chapitre 11</div><h3>Le secret d'Amusnalith</h3>
 <p>Il fallut bien qu'on en parle. Un soir, sur les remparts, Bren s'assit à côté du chaman et attendit, sans rien dire, ce qui était chez lui un exploit.</p>
-<p>Amusnalith finit par parler. Il y a très longtemps, plus longtemps qu'aucun homme ne devrait pouvoir s'en souvenir, il avait été l'apprenti de Tillamor. Il l'avait aidé à arracher le Cœur. Il avait reçu, comme récompense, des années en plus — beaucoup d'années. Et il avait passé chacune d'entre elles à essayer de réparer ce qu'il avait fait, en surveillant le feu d'une petite tribu au pied d'une montagne où, il le savait, dormait un des Éclats.</p>
-<p class="dit">« On ne choisit pas l'âge dans lequel on naît, petit. On choisit seulement ce qu'on en fait. J'ai mal choisi, une fois. Toi, tu as encore le temps. » — Amusnalith</p>
+<p>Amusnalith finit par parler. Il y a très longtemps, plus longtemps qu'aucun homme ne devrait pouvoir s'en souvenir, il avait été l'apprenti de Tillamor. Il l'avait aidé à arracher le Cœur. Il avait reçu, comme récompense, des années en plus. Beaucoup d'années. Et il avait passé chacune d'entre elles à essayer de réparer ce qu'il avait fait, en surveillant le feu d'une petite tribu au pied d'une montagne où, il le savait, dormait un des Éclats.</p>
+<p class="dit">« On ne choisit pas l'âge dans lequel on naît, petit. On choisit seulement ce qu'on en fait. J'ai mal choisi, une fois. Toi, tu as encore le temps. »<span class="qui">Amusnalith</span></p>
 <p>Bren aurait pu le chasser. Les Crocs l'exigèrent. Il le garda. « Tout le monde ici a fait une bêtise un jour, dit-il. Moi, j'en fais une par semaine. »</p></article>
 
 <article class="ch" data-lieu="hautgarde" data-route=".52"><div class="n">Chapitre 12</div><h3>Le siège</h3>
-<p>Avec deux Éclats sur trois — le Temps et les Remparts — Tillamor n'avait plus besoin d'attendre. Les nuits doublèrent. Et une armée sortit de la brume : des milliers de Figés, des béliers de pierre, des tours de siège qui avançaient toutes seules, et à leur tête un général en armure noire que Bren reconnut immédiatement. <b>Osric</b>. Il n'avait pas vieilli d'un jour. Il ne souriait plus jamais.</p>
-<p>Le siège de Hautgarde dura quarante nuits. Les remparts d'Aldemar tinrent — un temps. Ysmé fit tirer les catapultes jour et nuit. Teryel arriva avec tout le clan des Crocs et prit l'ennemi à revers dans les champs gelés. Mais à la quarantième nuit, une brèche s'ouvrit, et Aldemar le Bâtisseur mourut sur ses propres murs, en comprenant trop tard qu'un mur ne protège pas de ceux qui ont déjà la clé.</p>
+<p>Avec deux Éclats sur trois, le Temps et les Remparts, Tillamor n'avait plus besoin d'attendre. Les nuits doublèrent. Et une armée sortit de la brume : des milliers de Figés, des béliers de pierre, des tours de siège qui avançaient toutes seules, et à leur tête un général en armure noire que Bren reconnut immédiatement. <b>Osric</b>. Il n'avait pas vieilli d'un jour. Il ne souriait plus jamais.</p>
+<p>Le siège de Hautgarde dura quarante nuits. Les remparts d'Aldemar tinrent. Un temps. Ysmé fit tirer les catapultes jour et nuit. Teryel arriva avec tout le clan des Crocs et prit l'ennemi à revers dans les champs gelés. Mais à la quarantième nuit, une brèche s'ouvrit, et Aldemar le Bâtisseur mourut sur ses propres murs, en comprenant trop tard qu'un mur ne protège pas de ceux qui ont déjà la clé.</p>
 <p>Les seigneurs survivants se tournèrent vers le seul homme qui, depuis le début, avait dit la vérité. Ils tendirent à Bren la couronne d'Aldemar. Il la regarda longtemps.</p>
 <p class="dit">« Je n'en veux pas. Mais je veux bien la porter le temps qu'on gagne. Après, on la fondra pour faire des casseroles. »</p>
 <p>Ce fut ainsi que Bren-Bon-à-Rien devint, sans l'avoir jamais demandé, <b>chef de guerre de tout l'Est d'Ondrhal</b>.</p></article>
@@ -253,32 +269,32 @@
 
 <article class="ch" data-lieu="nuages" data-route=".78"><div class="n">Chapitre 14</div><h3>Les Îles Célestes</h3>
 <p>Sur les îles vivaient les <b>Ath Igenwen</b>, les elfes du vent : ceux qui avaient arraché leurs cités au sol lors de la Brisure et n'étaient jamais redescendus. Ils gardaient l'Éclat du Ciel depuis mille ans. Ils n'aimaient pas les visiteurs. Ils aimaient encore moins les orcs, et quand ils virent Amnalug descendre du navire, cent arcs se tendirent d'un coup.</p>
-<p>Bren se mit devant Amnalug sans réfléchir — ce qui, chez lui, était une habitude. Pour gagner leur confiance, il ne leur promit rien — ni or, ni terres, ni alliance. Il leur raconta simplement l'histoire de son village, des maisons, des mineurs qui rentrent le soir, du vieux Thalizem et de ses siestes. Les Ath Igenwen écoutèrent jusqu'au bout. Puis leur reine, une elfe si vieille qu'elle avait vu naître le premier feu, lui remit l'Éclat, en disant : « Celui qui raconte son village au lieu de sa gloire, on peut lui confier le ciel. »</p>
+<p>Bren se mit devant Amnalug sans réfléchir, ce qui, chez lui, était une habitude. Pour gagner leur confiance, il ne leur promit rien : ni or, ni terres, ni alliance. Il leur raconta simplement l'histoire de son village, des maisons, des mineurs qui rentrent le soir, du vieux Thalizem et de ses siestes. Les Ath Igenwen écoutèrent jusqu'au bout. Puis leur reine, une elfe si vieille qu'elle avait vu naître le premier feu, lui remit l'Éclat, en disant : « Celui qui raconte son village au lieu de sa gloire, on peut lui confier le ciel. »</p>
 <p>Mais Ancel Doucelangue les avait suivis. Il tenta de voler l'Éclat du Ciel comme il avait volé celui des Remparts. Cette fois, Igidir l'attendait. Le Rat de Cour tomba de l'île, et son cri se perdit longtemps dans la brume.</p></article>
 
 <article class="ch" data-lieu="corvel" data-route=".88"><div class="n">Chapitre 15</div><h3>La Boue de Corvel</h3>
 <p>Tillamor comprit qu'il ne pourrait plus attendre que les Éclats viennent à lui. Il lança toute son armée sur le Val-de-Brume. Pour l'arrêter, Bren choisit le seul endroit d'Ondrhal où personne ne voulait se battre : le <b>Marais de Corvel</b>, après trois jours de pluie.</p>
 <p>Ses capitaines protestèrent. Les Figés étaient cinq fois plus nombreux, plus lourds, cuirassés de pierre de la tête aux pieds. Et derrière eux marchait une chose que personne n'avait vue bouger depuis mille ans : un <b>Colosse de Mikdrazil</b>, arraché à son sommeil par l'Éclat des Remparts, les yeux vides, des forêts entières encore accrochées à ses épaules. Chacun de ses pas faisait trembler le Val. Bren répondit : « Justement. Plus c'est lourd, plus ça s'enfonce. »</p>
 <p>À l'aube, l'armée de Tillamor chargea à travers la boue. Les Figés s'enfoncèrent jusqu'aux genoux, puis jusqu'à la taille. Ils avançaient au ralenti, écrasés par leur propre poids, pendant que les frondeurs d'Igidir, légers et à l'abri sur les buttes, les criblaient de pierres. Amnalug et les Crocs fondirent sur leurs flancs. Les navires d'Ysmé et les archers Ath Igenwen, venus pour la première fois sur la terre ferme, tiraient depuis le ciel.</p>
-<p>Le Colosse entra dans le marais. La boue de Corvel, qui n'avait jamais rien rendu, l'avala jusqu'à la taille. Il tendit vers le ciel une main grande comme un village — puis s'immobilisa, et se rendormit, debout, au milieu du marais. On l'appelle aujourd'hui le Mont-Debout.</p>
-<p>Au milieu de la boue, Bren se retrouva face à Osric. Le fils de Hralda, prisonnier de son armure noire, s'enfonçait lentement. Bren lui tendit la main. Osric la regarda — et refusa. Il disparut sous la boue de Corvel, toujours jeune, comme il l'avait voulu.</p>
-<p>Et c'est là, à la fin de la bataille, que <b>Thalizem</b> tomba, en tenant seul un gué contre trente Figés pour couvrir la retraite des blessés — fidèle jusqu'au bout à son nom, « le lion intrépide ». Bren le trouva assis contre un arbre, souriant, la hache sur les genoux.</p>
-<p class="dit">« Tu vois, petit… Finalement, je n'aurai pas vieilli. Fais une sieste pour moi. » — Thalizem</p></article>
+<p>Le Colosse entra dans le marais. La boue de Corvel, qui n'avait jamais rien rendu, l'avala jusqu'à la taille. Il tendit vers le ciel une main grande comme un village, puis s'immobilisa, et se rendormit, debout, au milieu du marais. On l'appelle aujourd'hui le Mont-Debout.</p>
+<p>Au milieu de la boue, Bren se retrouva face à Osric. Le fils de Hralda, prisonnier de son armure noire, s'enfonçait lentement. Bren lui tendit la main. Osric la regarda, puis refusa. Il disparut sous la boue de Corvel, toujours jeune, comme il l'avait voulu.</p>
+<p>Et c'est là, à la fin de la bataille, que <b>Thalizem</b> tomba, en tenant seul un gué contre trente Figés pour couvrir la retraite des blessés. Il resta fidèle jusqu'au bout à son nom, « le lion intrépide ». Bren le trouva assis contre un arbre, souriant, la hache sur les genoux.</p>
+<p class="dit">« Tu vois, petit… Finalement, je n'aurai pas vieilli. Fais une sieste pour moi. »<span class="qui">Thalizem</span></p></article>
 
 <article class="ch" data-lieu="citadelle" data-route=".96"><div class="n">Chapitre 16</div><h3>La Citadelle Immobile</h3>
 <p>Les navires d'Ysmé traversèrent le Désert de Verre sous une nuit qui ne finissait plus. Dans la Citadelle Immobile, rien ne bougeait : ni la poussière, ni la flamme des torches, ni les gardes figés au milieu d'un pas depuis mille ans.</p>
 <p>Au sommet, sur un trône de verre noir, attendait <b>Tillamor</b>. Il n'avait pas l'air d'un monstre. Il avait l'air d'un vieil homme très fatigué, qui serrait contre lui deux braises : le Temps et les Remparts.</p>
 <p class="dit">« Donne-moi les deux autres, paysan. Plus personne ne mourra. Ni ta mère, ni ton vieil ami, ni toi. Je t'offre ce que personne n'a jamais eu : que rien ne change plus jamais. »</p>
-<p>Bren eut envie de dire oui. Il pensa à Thalizem sous son arbre. À sa mère, l'hiver de ses dix ans. Il hésita longtemps — le plus longtemps qu'il ait jamais hésité.</p>
+<p>Bren eut envie de dire oui. Il pensa à Thalizem sous son arbre. À sa mère, l'hiver de ses dix ans. Il hésita longtemps, plus longtemps qu'il n'avait jamais hésité de sa vie.</p>
 <p>Puis il pensa au feu du Val. À ce que ça voulait dire, un feu : du bois qui brûle, qui se consume, qui disparaît pour donner de la chaleur. Rien n'est éternel dans un feu. C'est justement pour ça qu'il réchauffe.</p>
 <p>Il sortit de sa ceinture la vieille pioche d'Ysmé, celle qui avait trouvé l'Éclat de Pierre au fond de la mine. Et d'un seul coup, maladroit, pas très héroïque, il brisa l'Éclat du Temps.</p></article>
 
 <article class="ch" data-lieu="valbrume" data-route="1"><div class="n">Chapitre 17</div><h3>Le Premier Feu</h3>
 <p>Le temps se remit à couler d'un seul coup, comme une rivière qui rompt la glace. Dans la Citadelle, la poussière retomba, les torches dansèrent, les gardes figés terminèrent leur pas et tombèrent à genoux, redevenus des hommes. Tillamor vieillit de mille ans en un souffle, et il n'en resta qu'un petit tas de cendre grise, que le vent du désert emporta.</p>
 <p>Les trois Éclats restants brillèrent une dernière fois, puis s'éteignirent doucement. Ils n'avaient plus besoin d'exister. Le temps n'appartenait plus à personne.</p>
-<p>Et loin à l'ouest, tout le long des monts de Mikdrazil, la terre trembla doucement : les Colosses venaient de pousser un soupir, le premier depuis mille ans. Ils se retournèrent dans leur sommeil — et continuèrent de dormir. Pour l'instant.</p>
+<p>Et loin à l'ouest, tout le long des monts de Mikdrazil, la terre trembla doucement : les Colosses venaient de pousser un soupir, le premier depuis mille ans. Ils se retournèrent dans leur sommeil, puis continuèrent de dormir. Pour l'instant.</p>
 <p>Ce matin-là, partout en Ondrhal, le soleil se leva exactement à l'heure.</p>
-<p>Bren rentra au Val-de-Brume. On lui proposa d'être roi de l'Est, puis roi de tout Ondrhal. Il refusa les deux. Il fit fondre la couronne d'Aldemar, et on en fit, comme promis, des casseroles. Teryel garda les plaines de Mirodir, et pour la première fois les orcs et les humains y commercèrent au lieu de s'y battre. Ysmé ouvrit la première école des machines, où des élèves elfes venaient du ciel apprendre les engrenages. Igidir devint capitaine, Amnalug rentra chez les Crocs en héros — et, pour la première fois de sa vie, dormit plusieurs nuits au même endroit, et Amusnalith, qui recommençait enfin à vieillir, passa ses dernières années à apprendre aux enfants à jeter les osselets.</p></article>
+<p>Bren rentra au Val-de-Brume. On lui proposa d'être roi de l'Est, puis roi de tout Ondrhal. Il refusa les deux. Il fit fondre la couronne d'Aldemar, et on en fit, comme promis, des casseroles. Teryel garda les plaines de Mirodir, et pour la première fois les orcs et les humains y commercèrent au lieu de s'y battre. Ysmé ouvrit la première école des machines, où des élèves elfes venaient du ciel apprendre les engrenages. Igidir devint capitaine, Amnalug rentra chez les Crocs en héros et, pour la première fois de sa vie, dormit plusieurs nuits au même endroit. Amusnalith, qui recommençait enfin à vieillir, passa ses dernières années à apprendre aux enfants à jeter les osselets.</p></article>
 
 <article class="ch" data-lieu="valbrume" data-route="1"><div class="n">Épilogue</div><h3>Surveiller le feu</h3>
 <p>On dit qu'aujourd'hui encore, au Val-de-Brume, il y a un vieux bonhomme qui dort plus que de raison près du grand feu de camp, et que les enfants appellent Bren-Bon-à-Rien. Il ne se fâche jamais. Il trouve que c'est un beau nom.</p>
@@ -299,13 +315,13 @@
  <div class="perso"><i>Le seigneur · humain</i><b>Aldemar le Bâtisseur</b><p>Seigneur de Hautgarde, qui croyait que les murs suffisaient. Meurt sur ses remparts.</p></div>
  <div class="perso mechant"><i>Le traître · humain</i><b>Osric</b><p>Fils de la cheffe, l'héritier parfait. Vend son village contre la promesse de ne jamais vieillir.</p></div>
  <div class="perso mechant"><i>Le traître · humain</i><b>Ancel Doucelangue, le Rat de Cour</b><p>Conseiller de Hautgarde aux mille sourires. Livre l'Éclat des Remparts à Tillamor.</p></div>
- <div class="perso mechant" style="grid-column:1/-1"><i>Le grand méchant</i><b>Tillamor, le Roi-Sans-Âge</b><p><span class="ety">kab. tillas « ténèbres » + sind. mor « noir »</span>« La Nuit noire » — les ténèbres dites dans deux langues. Le tout premier chef d'Ondrhal. Pour ne jamais mourir, il a brisé le Cœur des Âges et veut arrêter le temps pour toujours. Ses guerriers, les Figés, sont des hommes pris dans le temps arrêté. Chaque fois qu'il se renforce, les nuits s'allongent.</p></div>
+ <div class="perso mechant" style="grid-column:1/-1"><i>Le grand méchant</i><b>Tillamor, le Roi-Sans-Âge</b><p><span class="ety">kab. tillas « ténèbres » + sind. mor « noir »</span>« La Nuit noire » : les ténèbres dites dans deux langues. Le tout premier chef d'Ondrhal. Pour ne jamais mourir, il a brisé le Cœur des Âges et veut arrêter le temps pour toujours. Ses guerriers, les Figés, sont des hommes pris dans le temps arrêté. Chaque fois qu'il se renforce, les nuits s'allongent.</p></div>
 </div>
 <h2 style="font-size:clamp(26px,3.4vw,38px);margin:54px 0 6px">Les peuples d'Ondrhal</h2>
 <div class="persos">
  <div class="perso"><i>Les premiers-nés</i><b>Les Colosses de Mikdrazil · Awaghzen</b><p><span class="ety">kab. awaɣzen « l’ogre des contes »</span>Des géants grands comme des montagnes, endormis en plein pas lors de la Brisure. Couchés sur le flanc depuis mille ans, ils sont devenus les monts de Mikdrazil. Le Mont-Creux est l'un d'eux : la tribu creuse dans sa poitrine.</p></div>
  <div class="perso"><i>Les elfes du vent</i><b>Les Ath Igenwen</b><p><span class="ety">kab. Ath « les gens de » + igenni « ciel » + sind. -wen (Arwen, Éowyn)</span>« Les gens du ciel ». Elfes qui ont arraché leurs cités au sol pour fuir la Brisure. Ils vivent sur les Îles Célestes et gardent l'Éclat du Ciel.</p></div>
- <div class="perso"><i>Les clans des plaines</i><b>Les orcs de Mirodir</b><p><span class="ety">clan des Crocs : Ath Tughmâsh — kab. tuɣmas « dents » + la dureté du noir-parler du Mordor</span>Peuple fier vivant en clans dans les grandes herbes, montés sur des lhûgs. Ennemis des humains depuis toujours… jusqu'à Bren.</p></div>
+ <div class="perso"><i>Les clans des plaines</i><b>Les orcs de Mirodir</b><p><span class="ety">clan des Crocs, Ath Tughmâsh : kab. tuɣmas « dents » + la dureté du noir-parler du Mordor</span>Peuple fier vivant en clans dans les grandes herbes, montés sur des lhûgs. Ennemis des humains depuis toujours… jusqu'à Bren.</p></div>
  <div class="perso"><i>Les derniers venus</i><b>Les humains</b><p>Petits, têtus, toujours en train de construire quelque chose. Du Val-de-Brume aux remparts de Hautgarde.</p></div>
 </div>
 <p class="note-noms">La langue d’Ondrhal mêle deux sources : le kabyle (tamazight), langue des montagnes, des contes d’ogres et des villages perchés, et les langues elfiques de J.R.R. Tolkien (le sindarin surtout). Chaque nom assemble une racine de chaque, choisie pour le rôle du personnage.</p>
@@ -314,7 +330,7 @@
 </main>
 </div>
 
-<footer><div class="conteneur"><span>© HAINERVEX · NRVX — La Chronique des Braises</span><a href="index.html">Retour à l'accueil</a></div></footer>
+<footer><div class="conteneur"><span>© HAINERVEX · NRVX · La Chronique des Braises</span><a href="index.html">Retour à l'accueil</a></div></footer>
 
 <script>
 // ===== la carte suit la lecture : à chaque chapitre, elle glisse et zoome sur le lieu, et la route de Bren se dessine =====
@@ -335,5 +351,6 @@ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)va(e.t
 blocs.forEach(b=>io.observe(b));vue(cur);
 </script>
 <script src="js/plateforme.js"></script>
+<script src="js/barre.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// ===== Age of War – téléchargement selon l'appareil (Windows, Mac/Linux, Android, iPhone/iPad) =====
+// ===== Age of War : téléchargement selon l'appareil (Windows, Mac/Linux, Android, iPhone/iPad) =====
 // Chaque bouton .telecharger s'adapte à l'appareil du visiteur ; un clic ouvre le guide d'installation de sa plateforme.
 (()=>{
 const ua=navigator.userAgent,

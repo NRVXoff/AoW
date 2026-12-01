@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bande-annonce — Age of War</title>
+<title>Bande-annonce · Age of War</title>
 <link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;0,800;1,400&family=Cinzel:wght@700;800&display=swap" rel="stylesheet">
@@ -28,7 +28,7 @@
   <div class="guide-inst"></div>
  </div>
 </main>
-<footer><div class="conteneur"><span>© HAINERVEX · NRVX — Jeu. Fun. Partage.</span><a href="index.html">Retour à l'accueil</a></div></footer>
+<footer><div class="conteneur"><span>© HAINERVEX · NRVX · Jeu. Fun. Partage.</span><a href="index.html">Retour à l'accueil</a></div></footer>
 <script>
 const YOUTUBE=''; // identifiant d'une vidéo YouTube (laisse vide pour utiliser video/bande-annonce.mp4)
 const V=document.getElementById('video'),ba=document.getElementById('ba');
@@ -36,5 +36,6 @@ if(YOUTUBE){V.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+Y
 else{const sans=()=>{ba.remove();document.getElementById('vide').hidden=false};ba.querySelector('source').addEventListener('error',sans);ba.addEventListener('error',sans)}
 </script>
 <script src="js/plateforme.js"></script>
+<script src="js/barre.js"></script>
 </body>
 </html>

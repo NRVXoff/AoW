@@ -9,7 +9,7 @@ const PISTES={trailer:'assets/musique-bande-annonce.mp3',menu:'assets/musique-me
 const auHasard=()=>{const L=PISTES.jeu.filter(x=>x!=dern);return dern=L[Math.floor(Math.random()*L.length)]}; // en partie : 3 musiques tirées au hasard, jamais deux fois la même de suite
 MUS.onended=()=>{if(pist=='jeu'&&!cb){MUS.src=auHasard();MUS.play().catch(()=>{})}};
 const AC=new(window.AudioContext||window.webkitAudioContext)();
-const route=el=>{if(MOB&&location.protocol.startsWith('http')){const g=AC.createGain();AC.createMediaElementSource(el).connect(g).connect(AC.destination);return g}return null}; // iOS ignore audio.volume : on passe par WebAudio
+const route=el=>{if(MOB&&!location.protocol.startsWith('file')){const g=AC.createGain();AC.createMediaElementSource(el).connect(g).connect(AC.destination);return g}return null}; // iOS ignore audio.volume : on passe par WebAudio
 vg=route(MUS);const vgc=route(COM),vgb=route(CLOCHE);
 // cloche d'alerte : son réglage à elle (Options > Cloche, .3 par défaut ; avant : Effets x 1,2 = 72 %, trop fort) ; sur iOS elle passe par WebAudio comme la musique
 const volCloche=()=>{const v=Math.max(0,Math.min(1,OPT.clo));if(vgb)vgb.gain.value=v;else CLOCHE.volume=v};
@@ -124,11 +124,15 @@ const ASSETS=[...Object.values(PNJ).flatMap(o=>Object.values(o).map(x=>x.f)),...
 function loading(){setMode('load');$('ld').hidden=false;const A=ASSETS.map(n=>Spr.img(n)),t0=performance.now();applyOpt();
  (function w(){const v=Math.min(A.filter(i=>i.complete).length/A.length,(performance.now()-t0)/2500);$('pbi').style.width=v*100+'%';if(v>=1||performance.now()-t0>10000)fini();else requestAnimationFrame(w)})()}
 function fini(){setTrack('menu').then(ok=>{if(ok)versMenu();else{$('tap').hidden=false;$('tap').onclick=()=>{music();versMenu()}}})}
-function versMenu(){$('ld').hidden=true;go('main');aideInstall()}
+function versMenu(){$('ld').hidden=true;go('main');window.ecranMaj?.();aideInstall()}
 // sur téléphone, dans le navigateur (pas encore installé) : petit rappel pour ajouter le jeu à l'écran d'accueil
 function aideInstall(){if(!location.protocol.startsWith('http')||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone||sessionStorage.aow_ainst)return;
  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/i.test(ua);if(!ios&&!and)return;
- sessionStorage.aow_ainst=1;$('ainst-t').innerHTML=ios?'Installe le jeu : touche <b>Partager</b> (le carré avec une flèche) puis <b>Sur l’écran d’accueil</b>.':'Installe le jeu : menu <b>⋮</b> puis <b>Installer l’application</b>.';$('ainst').hidden=false;setTimeout(()=>$('ainst').hidden=true,14000)}
+ if(ios&&!$('plein').hidden)return; // l'écran « Glisse vers le haut » propose déjà l'installation
+ sessionStorage.aow_ainst=1;
+ $('ainst-t').innerHTML=ios?'Pour jouer en plein écran, installe le jeu sur ton écran d’accueil. <button type="button" id="ainst-voir">Comment ?</button>':'Pour jouer en plein écran : menu <b>⋮</b> puis <b>Installer l’application</b>.';
+ if(ios)$('ainst-voir').onclick=()=>{$('ainst').hidden=true;window.guideIOS?.()};
+ $('ainst').hidden=false;setTimeout(()=>$('ainst').hidden=true,14000)}
 // ---------- intro Haine-Gine : le H naît en maillage, la braise s'allume, le rendu le remplit (sons : souffle, impact, suspens) ----------
 // minutage (ms) calé sur les sons : pic du souffle ≈ 1,39 s (braise), frappe de l'impact ≈ 0,39 s après son départ (fin du rendu à 2,15 s), pic du suspens ≈ 1 s (le nom)
 const IT={braise:1350,impact:1760,choc:2150,suspens:2500,sortie:6200,fin:6900};let introT=[],introE=null,introOn=0,introS=null,introGo=0;

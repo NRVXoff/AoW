@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Les Fresques d'Ondrhal — Age of War</title>
+<title>Les Fresques d'Ondrhal · Age of War</title>
 <meta name="description" content="Les fresques d'Ondrhal : les légendes du monde d'Age of War, peintes comme sur les murs d'un temple oublié.">
 <link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,7 +40,7 @@
 
 <div class="visionneuse" id="vis" hidden><button class="vis-x" type="button" aria-label="Fermer">×</button><img id="vis-img" alt=""><p id="vis-t"></p></div>
 
-<footer><div class="conteneur"><span>© HAINERVEX · NRVX — Jeu. Fun. Partage.</span><a href="index.html">Retour à l'accueil</a></div></footer>
+<footer><div class="conteneur"><span>© HAINERVEX · NRVX · Jeu. Fun. Partage.</span><a href="index.html">Retour à l'accueil</a></div></footer>
 <script>
 // clic sur une fresque : on l'ouvre en grand, avec son titre
 const V=document.getElementById('vis'),VI=document.getElementById('vis-img'),VT=document.getElementById('vis-t');
@@ -48,5 +48,6 @@ document.querySelectorAll('.fr-img').forEach(b=>b.onclick=()=>{const f=b.closest
 const ferme=()=>{V.hidden=true;document.body.classList.remove('bloque')};
 V.onclick=e=>{if(e.target!=VI)ferme()};addEventListener('keydown',e=>{if(e.key=='Escape')ferme()});
 </script>
+<script src="js/barre.js"></script>
 </body>
 </html>

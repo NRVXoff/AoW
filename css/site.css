@@ -1,4 +1,4 @@
-/* Age of War — site officiel (HAINERVEX). Couleurs : nuit au coin du feu. */
+/* Age of War, site officiel (HAINERVEX). Couleurs : nuit au coin du feu. */
 :root{--nuit:#120c08;--nuit2:#1c130d;--bois:#2a1c12;--parchemin:#f1e4c8;--sable:#cdb894;--braise:#f0a63a;--braise2:#ffcf6e;--sang:#a33a1f;--trait:rgba(241,228,200,.14)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -151,3 +151,20 @@ body.bloque{overflow:hidden}
 .visionneuse img{max-width:100%;max-height:calc(100vh - 80px);object-fit:contain;border-radius:8px;cursor:default}
 .visionneuse p{font:700 18px Cinzel,serif;color:var(--parchemin);margin:0}
 .vis-x{position:absolute;top:14px;right:16px;width:40px;height:40px;border:0;border-radius:50%;background:#fff2;color:#fff;font-size:26px;cursor:pointer}
+/* ===== barre du haut qui se cache en descendant (js/barre.js) ===== */
+.barre{transition:transform .35s ease,background .35s}
+.barre.cachee{transform:translateY(-110%)}
+.barre.pleine{background:#120c08f2;box-shadow:0 1px 0 var(--trait),0 8px 24px #0008}
+/* ===== téléphone à l'horizontale : tout est plus compact pour garder l'écran libre ===== */
+@media (orientation:landscape) and (max-height:520px){
+ .barre{padding-top:6px;padding-bottom:6px;flex-wrap:nowrap}
+ .barre nav{width:auto;gap:16px}
+ .barre nav a{font-size:14px}
+ .marque{font-size:16px}.marque img{width:26px;height:26px}
+ .hero{padding:58px 0 30px}
+ .hero .logo{width:86px;height:86px;border-radius:18px;margin-bottom:8px}
+ .hero h1{font-size:clamp(34px,13svh,64px)}
+ .hero .sous{font-size:17px;margin:0 0 14px}
+ .fresques{padding:70px 0 50px}
+ .visionneuse img{max-height:calc(100svh - 60px)}
+}

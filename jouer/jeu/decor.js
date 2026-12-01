@@ -388,18 +388,18 @@ const cout=(o,n,b)=>[o?o+'💰':'',n?n+'🌾':'',b?b+'🪵':''].filter(Boolean).
 let onglet=0;const BTN=[];
 const bouton=(tab,act,lib,dis,pr)=>{const b=document.createElement('button');b.onclick=act;$('bar').appendChild(b);BTN.push({b,tab,lib,dis,pr})};
 {const tabs=document.createElement('span');tabs.id='tabs';['👷','⚔️','🔨'].forEach((e,i)=>{const b=document.createElement('button');b.textContent=e+L(' '+['Villageois','Armée','Construire'][i],'');b.onclick=()=>{onglet=i;hud()};b.className='tab';tabs.appendChild(b)});$('bar').appendChild(tabs);
- const s=S[0],vl=(e,n,j)=>bouton(0,()=>buy('vill',j),()=>j=='nour'&&!bati(0,'ferme')?L('🔒 '+n+' (Ferme)','🔒'+e):L(`${e} ${n} – 25 💰`,`${e} 25💰`),()=>!peut(0,'vill',j));
+ const s=S[0],vl=(e,n,j)=>bouton(0,()=>buy('vill',j),()=>j=='nour'&&!bati(0,'ferme')?L('🔒 '+n+' (Ferme)','🔒'+e):L(`${e} ${n} · 25 💰`,`${e} 25💰`),()=>!peut(0,'vill',j));
  vl('🪓','Bûcheron','bois');vl('⛏','Mineur','or');vl('🌾','Agriculteur','nour');
- ['guer','fron','sham','dino'].forEach(ty=>{const D=TY[ty];bouton(1,()=>buy(ty),()=>!bati(0,D.bat)?L(`🔒 ${D.n} (${BAT[D.bat].n})`,'🔒'+EMO[ty]):L(`${EMO[ty]} ${D.n} – ${cout(D.c,D.nr)}`,`${EMO[ty]} ${cout(D.c,D.nr)}`),()=>!peut(0,ty))});
+ ['guer','fron','sham','dino'].forEach(ty=>{const D=TY[ty];bouton(1,()=>buy(ty),()=>!bati(0,D.bat)?L(`🔒 ${D.n} (${BAT[D.bat].n})`,'🔒'+EMO[ty]):L(`${EMO[ty]} ${D.n} · ${cout(D.c,D.nr)}`,`${EMO[ty]} ${cout(D.c,D.nr)}`),()=>!peut(0,ty))});
  if(SOLO)bouton(1,lanceSalve,()=>SV.n<SV.liste.length?L(`🌫 Appeler la salve ${SV.n+1} maintenant`,'🌫 Salve'):L('🌫 Toutes les salves lancées','🌫 ✔'),()=>!!SV.file.length||SV.n>=SV.liste.length);
  bouton(1,vague,()=>L('🚩 Envoyer la vague','🚩 Vague'),()=>!un.some(u=>u.s==0&&u.hp>0&&u.ty!='vill'&&u.ty!='sham'&&!u.ordre));
- bouton(2,()=>choixMaison(),()=>L(`🏠 Placer une maison – dès ${COUT_MAISON} 🪵`,`🏠 ${COUT_MAISON}🪵`),()=>s.mais.length>=MAISONS_MAX||s.bois<COUT_MAISON);
- bouton(2,bFeu,()=>L(`🔥 Feu de camp – ${FEU.bois} 🪵`,`🔥 ${FEU.bois}🪵`),()=>s.feux.length>=FEU.max||s.bois<FEU.bois);
+ bouton(2,()=>choixMaison(),()=>L(`🏠 Placer une maison · dès ${COUT_MAISON} 🪵`,`🏠 ${COUT_MAISON}🪵`),()=>s.mais.length>=MAISONS_MAX||s.bois<COUT_MAISON);
+ bouton(2,bFeu,()=>L(`🔥 Feu de camp · ${FEU.bois} 🪵`,`🔥 ${FEU.bois}🪵`),()=>s.feux.length>=FEU.max||s.bois<FEU.bois);
  bouton(2,()=>ouvreForge(),()=>bati(0,'forge')?L('⚒️ Ouvrir la forge','⚒️ Forge'):L('🔒 Forge (à construire)','🔒⚒️'),()=>!bati(0,'forge'));
- Object.keys(BAT).forEach(k=>{const B=BAT[k];bouton(2,()=>bBat(k),()=>s.bat[k]?L(`✔ ${B.n}`,'✔'+B.e):s.t<B.req?L(`🔒 ${B.n} (${NOMS[B.req]})`,'🔒'+B.e):L(`${B.e} ${B.n} – ${cout(B.or,0,B.bois)}`,`${B.e} ${cout(B.or,0,B.bois)}`),()=>!!s.bat[k]||s.t<B.req||s.bois<B.bois||s.or<B.or)});
- bouton(2,bMur,()=>{const m=s.mur,R=MUR[m.lv+1];return m.ch?L('🧱 Barricade en chantier…','🧱…'):R?L(`🧱 ${R.n} – ${cout(R.or,0,R.bois)}`,`🧱 ${cout(R.or,0,R.bois)}`):L('🧱 Barricade max','🧱 MAX')},()=>{const m=s.mur,R=MUR[m.lv+1];return!R||!!m.ch||s.bois<R.bois||s.or<R.or});
- bouton(2,bUp,()=>{const c=COUT_UP[s.t];return c?L(`🏰 Améliorer – ${cout(COUT_UP_OR[s.t],0,c)}`,`🏰 ${cout(COUT_UP_OR[s.t],0,c)}`):L('🏰 Niveau max','🏰 MAX')},()=>!COUT_UP[s.t]||s.bois<COUT_UP[s.t]||s.or<COUT_UP_OR[s.t]);
- bouton(-1,boule,()=>s.fc>=1?L('🔥 Boule de feu – PRÊTE','🔥 PRÊT'):L(`🔥 Boule de feu ${Math.floor(s.fc*100)} %`,`🔥 ${Math.floor(s.fc*100)}%`),()=>s.fc<1,()=>s.fc)}
+ Object.keys(BAT).forEach(k=>{const B=BAT[k];bouton(2,()=>bBat(k),()=>s.bat[k]?L(`✔ ${B.n}`,'✔'+B.e):s.t<B.req?L(`🔒 ${B.n} (${NOMS[B.req]})`,'🔒'+B.e):L(`${B.e} ${B.n} · ${cout(B.or,0,B.bois)}`,`${B.e} ${cout(B.or,0,B.bois)}`),()=>!!s.bat[k]||s.t<B.req||s.bois<B.bois||s.or<B.or)});
+ bouton(2,bMur,()=>{const m=s.mur,R=MUR[m.lv+1];return m.ch?L('🧱 Barricade en chantier…','🧱…'):R?L(`🧱 ${R.n} · ${cout(R.or,0,R.bois)}`,`🧱 ${cout(R.or,0,R.bois)}`):L('🧱 Barricade max','🧱 MAX')},()=>{const m=s.mur,R=MUR[m.lv+1];return!R||!!m.ch||s.bois<R.bois||s.or<R.or});
+ bouton(2,bUp,()=>{const c=COUT_UP[s.t];return c?L(`🏰 Améliorer · ${cout(COUT_UP_OR[s.t],0,c)}`,`🏰 ${cout(COUT_UP_OR[s.t],0,c)}`):L('🏰 Niveau max','🏰 MAX')},()=>!COUT_UP[s.t]||s.bois<COUT_UP[s.t]||s.or<COUT_UP_OR[s.t]);
+ bouton(-1,boule,()=>s.fc>=1?L('🔥 Boule de feu · PRÊTE','🔥 PRÊT'):L(`🔥 Boule de feu ${Math.floor(s.fc*100)} %`,`🔥 ${Math.floor(s.fc*100)}%`),()=>s.fc<1,()=>s.fc)}
 function hud(){const s=S[0];$('g').textContent=Math.floor(s.or);$('w').textContent=Math.floor(s.bois);$('n').textContent=Math.floor(s.nour);$('fe').textContent=Math.floor(s.fer);$('ag').textContent=Math.floor(s.argent);const mt_=bati(0,'forge')||s.fer>0||s.argent>0;$('pfe').hidden=!mt_;$('tr').textContent=NOMS[s.t];if(SOLO){const mm=Math.max(0,Math.ceil(SV.t)),tt=Math.floor(mm/60)+':'+String(mm%60).padStart(2,'0');$('sv').textContent=SV.n+'/'+SV.liste.length+(SV.file.length||SV.enc?' ⚔':SV.n<SV.liste.length?' · '+tt:' ✔')}$('hr').textContent=(nuit()?'🌙 Nuit ':'☀️ Jour ')+jourN();$('pp').textContent=pop(0)+'/'+cap(0);$('ng').textContent=un.filter(u=>u.s==0&&u.hp>0&&u.ty!='vill').length;
  [...$('tabs').children].forEach((b,i)=>b.classList.toggle('on',i==onglet));
  for(const q of BTN){const v=q.tab<0||q.tab==onglet;q.b.hidden=!v;if(!v)continue;const t=q.lib();if(q.b.textContent!==t)q.b.textContent=t;q.b.disabled=!!q.dis();q.b.style.setProperty('--p',(q.pr?q.pr()*100:0)+'%')}}

@@ -2,7 +2,7 @@
  "id": "jouer/",
  "name": "Age of War",
  "short_name": "Age of War",
- "description": "Age of War – remake édité par HAINERVEX · moteur Haine-Gine",
+ "description": "Age of War, le remake de HAINERVEX sur le moteur Haine-Gine",
  "start_url": "jouer/index.html",
  "scope": "./",
  "display": "fullscreen",

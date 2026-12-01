@@ -16,7 +16,7 @@ let SV={n:0,t:0,file:[],tg:0,enc:0,liste:SALVES,k:1,boss:'guer',bossMort:0};
 const salveReset=()=>{const Z=vaguesZone(ZC);SV={n:0,t:T_PREMIERE/OPT.dif,file:[],tg:0,enc:0,liste:Z.liste,k:Z.k,boss:Z.boss,bossMort:0}};
 const lanceSalve=()=>{if(!SOLO||SV.file.length||SV.n>=SV.liste.length)return;const c=SV.liste[SV.n];SV.n++;SV.enc=1;SV.t=T_ENTRE[OPT.dif<1?'facile':OPT.dif>1.2?'difficile':'normal'];SV.tg=0;
  SV.file=c.flatMap(([ty,n])=>Array(n).fill(ty));if(SV.n==SV.liste.length)SV.file.push('BOSS:'+SV.boss); // le boss sort en dernier // Thalizem devant, puis Igidir, Amusnalith et les cavaliers derrière
- cineVague();tx.push({x:cx0(),y:GY-190,t:'🔔 Salve '+SV.n+(SV.n==SV.liste.length?' — le boss arrive !':' — ils arrivent !'),l:2.8})}; // la cloche et la musique de combat sont gérées par le mélangeur (ui.js)
+ cineVague();tx.push({x:cx0(),y:GY-190,t:'🔔 Salve '+SV.n+(SV.n==SV.liste.length?' : le boss arrive !':' : ils arrivent !'),l:2.8})}; // la cloche et la musique de combat sont gérées par le mélangeur (ui.js)
 // ---- plan caméra à l'arrivée d'une salve : la caméra file vers le nuage, zoome sur les ennemis qui sortent (VAGUE_CAM.tient s), puis revient là où tu étais.
 // Un glissement, une molette ou une flèche pendant le plan rend aussitôt la main au joueur. ----
 const CIN={ph:0,t:0,x0:0,z0:1,x1:0,z1:1,xc:0,xs:0,zs:1,pan:1},cinE=k=>k*k*(3-2*k),cx0=()=>CIN.ph?NUAGE-60:M.cam+M.vw/2; // cx0 : où écrire les messages d'alerte (au nuage pendant le plan)

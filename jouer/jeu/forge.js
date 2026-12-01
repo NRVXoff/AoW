@@ -10,7 +10,7 @@ function rendForge(){if($('forge').hidden)return;const s=S[0],sig=JSON.stringify
  $('fres').innerHTML=['or','bois','fer','argent'].map(r=>`<span>${r=='fer'||r=='argent'?`<img class="mi" src="assets/chariot/ic_${r=='fer'?'fer':'ag'}.webp" alt="${r}">`:MIN_ICO[r]} ${Math.floor(s[r])}</span>`).join('');
  $('fl').innerHTML=Object.keys(UPG).map(k=>{const c=UPG[k],n=c.l.reduce((a,u)=>a+lv(0,u.k),0),m=c.l.reduce((a,u)=>a+u.max,0);return`<button class="${k==fSel?'on':''}" onclick="fChoix('${k}')">${c.img?`<img src="${c.img}" alt="">`:`<span class="ic">${c.ico}</span>`}${c.n}<small>${n}/${m}</small></button>`}).join('');
  $('fd').innerHTML=UPG[fSel].l.map(u=>{const l=lv(0,u.k),c=coutUp(0,u.k),ok=assez(0,c);
-  return`<div class="up"><b>${u.n} — ${nomNiv(u,l)}</b><span class="pip">${'●'.repeat(l)}${'○'.repeat(u.max-l)}</span><span>${u.d}${c&&u.niv?` Suivant : <b>${nomNiv(u,l+1)}</b>.`:''}</span>${c?`<button ${ok?'':'disabled'} onclick="fAmeliore('${u.k}')">Améliorer<br><small>${coutT(c)}</small></button>`:'<button disabled>Niveau max</button>'}</div>`}).join('')}
+  return`<div class="up"><b>${u.n} · ${nomNiv(u,l)}</b><span class="pip">${'●'.repeat(l)}${'○'.repeat(u.max-l)}</span><span>${u.d}${c&&u.niv?` Suivant : <b>${nomNiv(u,l+1)}</b>.`:''}</span>${c?`<button ${ok?'':'disabled'} onclick="fAmeliore('${u.k}')">Améliorer<br><small>${coutT(c)}</small></button>`:'<button disabled>Niveau max</button>'}</div>`}).join('')}
 setInterval(rendForge,300);
 // ---------- pose des bâtiments : bouton -> (pour les maisons : choix du modèle) -> clic sur l'emplacement voulu ----------
 const PL={on:0,k:'maison',v:1};

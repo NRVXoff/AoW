@@ -1,7 +1,7 @@
 {
  "name": "AoW",
  "short_name": "AoW",
- "description": "AoW – édité par HAINERVEX · moteur Haine-Gine",
+ "description": "Age of War, le remake de HAINERVEX sur le moteur Haine-Gine",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
