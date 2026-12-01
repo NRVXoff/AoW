@@ -1,6 +1,6 @@
 // ===== DONNÉES DU JEU : modifie ici pour équilibrer ou ajouter des unités =====
 const MOB=matchMedia('(pointer:coarse)').matches;if(MOB)document.documentElement.classList.add('mob');const L=(a,b)=>MOB?b:a;
-const EDIT={nom:'HAINERVEX',alias:'NRVX',slogan:'Jeu. Fun. Partage.',plateformes:'TikTok et Twitch',version:'1.09'};
+const EDIT={nom:'HAINERVEX',alias:'NRVX',slogan:'Jeu. Fun. Partage.',plateformes:'TikTok et Twitch',version:'1.10'};
 const W=14192,H=540,GY=340,YT=478; // largeur du monde, hauteur de vue, ligne du sol, plancher de la mine
 const NOMS=['Campement','Village fortifié','Bastion de pierre','Fort','Forteresse','Grand château'],COUT_UP=[60,140,260,420,700],COUT_UP_OR=[0,40,90,160,260]; // 6 étapes de base : bois + or pour passer à l'étape suivante (identique pour les deux camps)
 const KB=1.15,BASE_IMG=[{"f": "assets/base/etape1.webp", "w": 476, "h": 201}, {"f": "assets/base/etape2.webp", "w": 492, "h": 315}, {"f": "assets/base/etape3.webp", "w": 501, "h": 356}, {"f": "assets/base/etape4.webp", "w": 518, "h": 353}, {"f": "assets/base/etape5.webp", "w": 520, "h": 360}, {"f": "assets/base/etape6.webp", "w": 517, "h": 367}]; // images des 6 étapes (w,h = taille d'origine), KB = échelle à l'écran

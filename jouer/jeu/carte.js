@@ -1,17 +1,22 @@
 // ===== ÉCRAN DE LA CARTE : dessin, chemins, marqueurs et animations (la logique est dans jeu/zones.js) =====
 const CW=2463,CH_=879,cx=v=>v/CW*100+'%',cy=v=>v/CH_*100+'%';
 let zSel=0,aValider=-1;
-// chemin complet d'une zone à la suivante : courbe lisse passant par les points de passage
-const trace=i=>{const a=ZONES[i-1],b=ZONES[i],P=[[a.x,a.y],...(b.via||[]),[b.x,b.y]];let d=`M${P[0][0]} ${P[0][1]}`;
+// chemin d'un îlot au suivant : courbe en S (ou courbe lisse par les points "via" si une zone en a)
+const trace=i=>{const a=ZONES[i-1],b=ZONES[i];if(!b.via){const m=(a.x+b.x)/2;return`M${a.x} ${a.y} C${m} ${a.y} ${m} ${b.y} ${b.x} ${b.y}`}
+ const P=[[a.x,a.y],...b.via,[b.x,b.y]];let d=`M${P[0][0]} ${P[0][1]}`;
  for(let k=0;k<P.length-1;k++){const p0=P[k-1]||P[k],p1=P[k],p2=P[k+1],p3=P[k+2]||p2;d+=` C${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6} ${p2[0]} ${p2[1]}`}return d};
-const etat=i=>zoneFaite(i)?'fait':zoneDispo(i)?'dispo':'verrou';
-function rendCarte(){const svg=ZONES.slice(1).map((z,k)=>{const i=k+1,e=zoneFaite(i)?'fait':zoneDispo(i)?'dispo':'verrou';
+// couleur de la brume : dorée à gauche (soleil), violette à droite (Osric)
+const brumeC=x=>{const t=x/CW,m=(u,v)=>Math.round(u+(v-u)*t);return`rgb(${m(232,150)},${m(220,128)},${m(196,196)})`};
+let revele=-1; // îlot qui sort de la brume (animation après une victoire)
+const etat=i=>aValider>=0&&i===aValider+1?'verrou':zoneFaite(i)?'fait':zoneDispo(i)?'dispo':'verrou'; // pendant la validation, la zone suivante reste dans la brume jusqu'à l'animation
+function rendCarte(){const svg=ZONES.slice(1).map((z,k)=>{const i=k+1,e=etat(i);
   return`<path class="ch ch-${e}" id="ch${i}" d="${trace(i)}"/>`}).join('');
  $('cpath').innerHTML=`<svg viewBox="0 0 ${CW} ${CH_}" preserveAspectRatio="none">${svg}</svg>`;
- $('cmark').innerHTML=ZONES.map((z,i)=>{const e=etat(i),fait=e=='fait'&&i!==aValider;
-  return`<button class="zm zm-${e}${i==zSel?' sel':''}" id="zm${i}" style="left:${cx(z.x)};top:${cy(z.y)}" onclick="choisitZone(${i})" title="${z.n}">
-   <span class="zi">${fait?'<img src="assets/carte/embleme.webp" alt="Zone conquise">':e=='dispo'?'<img src="assets/carte/losange.webp" alt="Prochaine zone">':'<img src="assets/carte/crane.webp" alt="Zone verrouillée">'}</span>
-   <span class="zn">${i+1}. ${z.n}</span></button>`}).join('');
+ $('cmark').innerHTML=ZONES.map((z,i)=>{const e=etat(i),fait=e=='fait'&&i!==aValider,rv=i===revele,brume=e=='verrou'||rv,bas=z.y>CH_/2;
+  const zi=`<span class="zi">${fait?'<img src="assets/carte/embleme.webp" alt="Zone conquise">':e=='dispo'?'<img src="assets/carte/losange.webp" alt="Prochaine zone">':'<img src="assets/carte/crane.webp" alt="Zone verrouillée">'}</span>`;
+  return`<button class="zm zm-${e} ${bas?'bas':'haut'}${i==zSel?' sel':''}" id="zm${i}" style="left:${cx(z.x)};top:${cy(z.y)};width:${z.w/CW*100}%" onclick="choisitZone(${i})" title="${z.n}">
+   <img class="ile${rv?' eveil':''}" src="assets/carte/iles/${i+1}.webp" alt="">${brume?`<i class="brume${rv?' part':''}" style="--b:${brumeC(z.x)}"></i>`:''}
+   ${bas?'':zi}<span class="zl">${bas?zi:''}<span class="zn">${i+1}. ${z.n}</span></span></button>`}).join('');
  const n=ZONES.filter((z,i)=>zoneFaite(i)).length;$('cprog').textContent=`${n} / ${ZONES.length} zones conquises`;fiche()}
 function fiche(){const z=ZONES[zSel],e=etat(zSel),V=vaguesZone(zSel),ty={nature:'Zone naturelle',camp:'Camp ennemi',chateau:'Zone finale'}[z.t];
  $('cfiche').innerHTML=`<div><b class="gold">${zSel+1}. ${z.n}</b><small>${ty} · ${V.liste.length} salves · boss : ${TY[z.boss].n} géant</small><p>${z.d}</p></div>`+
@@ -30,8 +35,8 @@ function animeValidation(i){const b=$('zm'+i),zi=b.querySelector('.zi');zi.inner
  setTimeout(()=>{$('cbox').animate([{transform:'translate(0,0)'},{transform:'translate(-6px,4px)'},{transform:'translate(5px,-3px)'},{transform:'translate(-3px,2px)'},{transform:'translate(0,0)'}],{duration:280});snd('hit');poussiere(b)},520); // impact
  trait(x1,16,12,86,88,800);trait(x2,86,12,16,88,1180);setTimeout(()=>snd('hit'),820);setTimeout(()=>snd('hit'),1200); // la croix se trace
  setTimeout(()=>{snd('win');eclats(b);b.animate([{filter:'brightness(1)'},{filter:'brightness(1.8) drop-shadow(0 0 14px #ffcf5a)'},{filter:'brightness(1)'}],{duration:700})},1550);
- setTimeout(()=>{aValider=-1;const n=i+1;if(n<ZONES.length){zSel=n;rendCarte();const c=$('ch'+n);if(c){const L=c.getTotalLength();c.style.strokeDasharray=L;c.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:1100,easing:'ease-in-out'}).onfinish=()=>{c.style.strokeDasharray=''}}
-  $('zm'+n).animate([{transform:'translate(-50%,-50%) scale(0)'},{transform:'translate(-50%,-50%) scale(1.3)',offset:.7},{transform:'translate(-50%,-50%) scale(1)'}],{duration:600,delay:900,fill:'backwards'});setTimeout(()=>snd('evolve'),900)}
+ setTimeout(()=>{aValider=-1;const n=i+1;if(n<ZONES.length){zSel=n;revele=n;rendCarte();const c=$('ch'+n);if(c){const L=c.getTotalLength();c.style.strokeDasharray=L;c.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:1100,easing:'ease-in-out'}).onfinish=()=>{c.style.strokeDasharray=''}}
+  setTimeout(()=>snd('evolve'),700);setTimeout(()=>{revele=-1},2400)}
   else{rendCarte();$('cfiche').insertAdjacentHTML('afterbegin','<b class="gold" style="font-size:2rem">Le royaume est à toi !</b>')}},2450)}
 const poussiere=b=>{for(let k=0;k<10;k++){const s=document.createElement('i');s.className='pf';b.appendChild(s);const a=k/10*6.28;s.animate([{transform:'translate(-50%,-50%)',opacity:.9},{transform:`translate(calc(-50% + ${Math.cos(a)*60}px),calc(-50% + ${Math.sin(a)*24+10}px)) scale(2)`,opacity:0}],{duration:600,easing:'ease-out'}).onfinish=()=>s.remove()}};
 const eclats=b=>{for(let k=0;k<16;k++){const s=document.createElement('i');s.className='pe';b.appendChild(s);const a=Math.random()*6.28,r=50+Math.random()*60;s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r-30}px)) scale(.3)`,opacity:0}],{duration:900+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove()}};

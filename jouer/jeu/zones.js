@@ -1,16 +1,17 @@
 // ===== ZONES DE LA CARTE : données et logique de progression (aucun dessin ici, voir jeu/carte.js) =====
-// x,y = position sur l'image de la carte (assets/carte/carte.webp, 2463×879). via = points de passage du chemin qui ARRIVE à la zone.
+// x,y = centre de l'îlot sur le fond de carte (assets/carte/fond.webp, 2463×879). w = largeur de l'îlot (même unité). img = assets/carte/iles/<n°>.webp
+// Les îlots sortent de la brume au fur et à mesure : verrouillé = sous la brume, prochain = révélé, conquis = bannière de la tribu.
 const ZONES=[
- {n:'Plaine herbeuse',t:'nature',x:232,y:585,d:'Ton point de départ. De l’herbe, quelques arbres… et les premiers éclaireurs sortis du nuage.',boss:'guer'},
- {n:'Forêt',t:'nature',x:690,y:540,via:[[380,560],[520,535]],d:'Les sous-bois sont denses : l’ennemi s’y cache en nombre.',boss:'guer'},
- {n:'Région rocheuse',t:'nature',x:875,y:445,via:[[800,520]],d:'Rochers et reliefs. Les frondeurs ennemis y ont trouvé de bons postes de tir.',boss:'fron'},
- {n:'Vallée',t:'nature',x:1135,y:556,via:[[980,520]],d:'La rivière et son petit pont : le passage que tout le monde veut tenir.',boss:'guer'},
- {n:'Collines',t:'nature',x:1600,y:430,via:[[1300,560],[1440,500]],d:'Des reliefs marqués aux portes des camps ennemis.',boss:'dino'},
- {n:'Petit camp ennemi',t:'camp',x:1560,y:585,via:[[1690,500]],d:'Leur première installation militaire. Quelques palissades, beaucoup de colère.',boss:'guer'},
- {n:'Camp fortifié',t:'camp',x:1770,y:270,via:[[1700,420],[1640,340]],d:'Plus de palissades, plus de défenseurs. Les salves s’enchaînent vite.',boss:'dino'},
- {n:'Camp militaire',t:'camp',x:300,y:360,via:[[1480,320],[1250,330],[880,315],[580,272],[440,310]],d:'Une vraie garnison, avec chamans et cavaliers.',boss:'dino'},
- {n:'Grand camp ennemi',t:'camp',x:450,y:170,via:[[400,270]],d:'Fortement fortifié. Il annonce le combat final.',boss:'dino'},
- {n:'Grand château',t:'chateau',x:992,y:190,via:[[560,250],[760,285],[930,300],[990,260]],d:'La forteresse ennemie. Ton but ultime.',boss:'dino'}];
+ {n:'Val-de-Brume',t:'nature',x:205,y:640,w:300,d:'Ton village, au bord de la grande brume. Les premiers éclaireurs ennemis en sortent déjà.',boss:'guer'},
+ {n:'Gué des Saules',t:'nature',x:440,y:345,w:250,d:'Le seul passage à gué de la rivière. Qui tient les saules tient la route du nord.',boss:'guer'},
+ {n:'Mine du Mont-Creux',t:'nature',x:665,y:610,w:265,d:'Les galeries sont pleines de frondeurs embusqués. Le fer de la mine forgera tes armes.',boss:'fron'},
+ {n:'Stèle des Telemghir',t:'nature',x:900,y:300,w:195,d:'Une pierre gravée dans une langue oubliée. Les braises à son pied ne s’éteignent jamais.',boss:'guer'},
+ {n:'Pont des Crocs',t:'nature',x:1125,y:625,w:255,d:'Les orcs ont planté leurs tours sur le vieux pont de pierre. Il faut passer coûte que coûte.',boss:'dino'},
+ {n:'Plaines de Mirodir',t:'nature',x:1350,y:360,w:258,d:'Du blé à perte de vue et une ferme qui résiste encore. L’ennemi veut brûler les récoltes.',boss:'guer'},
+ {n:'Cercle des Crocs',t:'camp',x:1585,y:650,w:260,d:'Le village des orcs : huttes de rondins, crânes et pieux. Toute la tribu t’attend.',boss:'dino'},
+ {n:'Forêt des Murmures',t:'nature',x:1810,y:320,w:245,d:'Les arbres morts chuchotent et la brume devient violette. Ne t’y perds pas.',boss:'dino'},
+ {n:'Clairière des Figés',t:'camp',x:2035,y:615,w:252,d:'L’armée d’Osric campe parmi des guerriers changés en pierre, figés en plein combat.',boss:'dino'},
+ {n:'Fort d’Osric',t:'chateau',x:2270,y:335,w:280,d:'La forteresse noire d’Osric, au cœur de la brume violette. Ton but ultime.',boss:'dino'}];
 // salves d'une zone : de plus en plus nombreuses et dures ; la dernière contient le boss
 const vaguesZone=z=>{const N=[5,6,6,7,7,8,8,9,9,10][z],mx=4+Math.floor(z*5/9),liste=[];for(let i=0;i<N;i++)liste.push(SALVES[Math.round(i*mx/(N-1))]);return{liste,k:1+.12*z,boss:ZONES[z].boss}};
 // ---- progression, enregistrée dans le profil (emplacement de sauvegarde) ----
