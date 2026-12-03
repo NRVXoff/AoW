@@ -2,9 +2,16 @@
 class Moteur{
  constructor(cv,{W=4000,H=540}={}){this.cv=cv;this.X=cv.getContext('2d');this.W=W;this.H=H;this.cam=0;this.pcam=0;this.z=.7;this.zmin=.3;this.zmax=1.6;this.sol=340;this.al=1;this.rdt=0;this.t=0;this.vit=1;this.keys={};this.onUpdate=()=>{};this.onDraw=()=>{};this.onCam=()=>{};this.tel=40;
   this.resize();addEventListener('resize',()=>this.resize());
-  let dx=null,d0=0,mv=0;this.onClic=()=>0;this.souris=null;cv.addEventListener('pointerdown',e=>{dx=d0=e.clientX;mv=0;cv.setPointerCapture(e.pointerId)});
-  cv.addEventListener('pointermove',e=>{this.souris=this.monde(e);if(dx!=null){if(Math.abs(e.clientX-d0)>6)mv=1;if(!mv)return;this.onCam();this.cam-=(e.clientX-dx)/this.k*(this.cv.width/this.cv.clientWidth);dx=e.clientX;this.clamp();this.pcam=this.cam}});
-  cv.addEventListener('pointerup',e=>{if(dx!=null&&!mv)this.onClic(...this.monde(e));dx=null}); // un clic sans glisser = action dans le monde
+  // un doigt (ou la souris) : glisser = défiler, toucher sans glisser = action. DEUX doigts : écarter / pincer = zoom (centré entre les doigts), et on défile en même temps.
+  let dx=null,d0=0,mv=0,pz=null;const P=new Map();this.onClic=()=>0;this.souris=null;
+  const pinc=()=>{const[a,b]=[...P.values()],r=cv.getBoundingClientRect();return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,fx:((a.x+b.x)/2-r.left)/r.width}};
+  cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId);if(P.size==2){pz=pinc();mv=1;dx=null}else if(P.size==1){dx=d0=e.clientX;mv=0}});
+  cv.addEventListener('pointermove',e=>{this.souris=this.monde(e);if(P.has(e.pointerId))P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(pz&&P.size>=2){const n=pinc();this.onCam();const wx=this.cam+pz.fx*this.vw;this.zoom(this.z*n.d/pz.d,pz.fx);this.cam=wx-n.fx*this.vw;this.clamp();this.pcam=this.cam;pz=n;return}
+   if(dx!=null){if(Math.abs(e.clientX-d0)>6)mv=1;if(!mv)return;this.onCam();this.cam-=(e.clientX-dx)/this.k*(this.cv.width/this.cv.clientWidth);dx=e.clientX;this.clamp();this.pcam=this.cam}});
+  const leve=e=>{const ok=P.has(e.pointerId);P.delete(e.pointerId);if(!ok)return;if(P.size<2)pz=null;if(P.size==1){dx=[...P.values()][0].x;return} // il reste un doigt : il continue de faire défiler (pas d'action)
+   if(e.type=='pointerup'&&dx!=null&&!mv)this.onClic(...this.monde(e));dx=null};
+  cv.addEventListener('pointerup',leve);cv.addEventListener('pointercancel',leve); // un clic sans glisser = action dans le monde
   cv.addEventListener('pointerleave',()=>this.souris=null);
   cv.addEventListener('wheel',e=>{e.preventDefault();this.onCam();const r=cv.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width;this.zoom(this.z*Math.exp(-e.deltaY*.0012),fx)},{passive:false}); // molette : zoom centré sur le curseur
   addEventListener('keydown',e=>this.keys[e.key]=1);addEventListener('keyup',e=>this.keys[e.key]=0);

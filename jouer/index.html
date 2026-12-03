@@ -115,6 +115,32 @@ input[type=range]{accent-color:#e09a3a;width:12rem}input[type=checkbox]{accent-c
 #rot{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;background:#0c0a10;font-size:1.6rem;text-align:center;padding:2rem;line-height:1.6}
 .mob{font-size:12px}.mob button,.mob select{font-size:13px}.mob h1{font-size:2.6rem}.mob .ov{padding:.5rem}.mob .box{gap:.45rem}.mob .card{width:10.5rem}.mob .card img{height:5rem}.mob .ov button{min-width:11rem;font-size:14px}.mob #fsb,.mob #hint{display:none}.mob h2{font-size:1.4rem}
 @media (orientation:portrait){.mob #rot{display:flex}}
+/* ===== HUD COMPACT TÉLÉPHONE (kit assets/ui/hud_*.webp, ChatGPT) : bande fine en haut, raccourcis rangés derrière ☰, barre d'actions fine et repliable ===== */
+#hmenu,#hbar{display:none}#tnav{display:contents}
+@media (pointer:coarse) and (max-height:600px){
+ #top{flex-wrap:nowrap;gap:0;height:30px;padding:0 .2rem;border:5px solid transparent;border-image:url(assets/ui/hud_bande.webp) 22 62 fill stretch;filter:drop-shadow(0 2px 3px #0009)}
+ #top .p{border:0;background:none;filter:none;padding:0 .32rem;font-size:11px;line-height:18px}#top .p+.p{border-left:1px solid #0007}
+ #top .p img,#top .mi{height:14px;vertical-align:-3px}
+ #top>button,#hmenu{width:26px;height:26px;min-width:0;padding:0;margin-left:3px;border:0;border-image:none;background:url(assets/ui/hud_rond.webp) center/100% 100% no-repeat;font-size:12px;line-height:26px;filter:drop-shadow(0 1px 2px #000a)}
+ #hmenu{display:block}
+ #tnav{display:none;position:fixed;top:calc(max(.4rem,env(safe-area-inset-top,0px)) + 36px);right:calc(.5rem + env(safe-area-inset-right,0px));flex-direction:column;gap:3px;padding:3px;border:7px solid transparent;border-image:url(assets/ui/hud_bac.webp) 28 40 fill stretch;z-index:5;filter:drop-shadow(0 4px 6px #000a)}
+ #top.ouv #tnav{display:flex}#top.ouv #hmenu{filter:brightness(1.35)}
+ #tnav button{min-width:40px;height:32px;padding:0 6px;font-size:13px;border:5px solid transparent;border-image:url(assets/ui/hud_case.webp) 36 stretch;background:#3a2412;background-clip:padding-box}
+ #bar{right:calc(.5rem + 54px + env(safe-area-inset-right,0px));flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;gap:3px;padding:1px 3px;border:6px solid transparent;border-image:url(assets/ui/hud_bac.webp) 28 40 fill stretch;background:none;filter:drop-shadow(0 3px 4px #000a)}
+ #bar::-webkit-scrollbar{display:none}#bar>*{flex:0 0 auto}
+ #bar button{min-height:30px;padding:0 5px;font-size:11px;border:4px solid transparent;border-image:url(assets/ui/hud_case.webp) 36 stretch;background:linear-gradient(90deg,#d9732a var(--p,0%),transparent var(--p,0%)),#3a2412;background-clip:padding-box}
+ #bar button img,#bar .mi{height:18px}
+ #bar .tab.on{border-image:url(assets/ui/hud_case_on.webp) 36 stretch;background:#8a5a22;background-clip:padding-box}
+ #hbar{position:fixed;z-index:3;right:calc(.5rem + env(safe-area-inset-right,0px));bottom:max(.3rem,env(safe-area-inset-bottom,0px));width:50px;height:24px;padding:0 0 4px;border:0;border-image:none;background:url(assets/ui/hud_onglet.webp) center/100% 100% no-repeat;font-size:13px;line-height:18px;color:#ffe7a6}
+ body[data-m=play] #hbar,body[data-m=pause] #hbar{display:block}
+ body.barf #bar{display:none!important}body.barf #hbar{transform:rotate(180deg)}
+ #choix{bottom:3.4rem;border:6px solid transparent;border-image:url(assets/ui/hud_bac.webp) 28 40 fill stretch;background:none}
+ #choix img{height:2.4rem}
+ #tri{top:2.6rem;border:8px solid transparent;border-image:url(assets/ui/hud_bac.webp) 28 40 fill stretch;background:none}
+ #aide{top:2.6rem;font-size:11px}
+ #tri button{min-height:28px;padding:0 6px;font-size:11px;border:4px solid transparent;border-image:url(assets/ui/hud_case.webp) 36 stretch;background:#3a2412;background-clip:padding-box}#tri button.on{background:#2f6b38;background-clip:padding-box}#tri{max-height:calc(100% - 7.5rem);touch-action:pan-y;-webkit-overflow-scrolling:touch}
+}
+
 .mi{height:20px;width:auto;vertical-align:-5px}
 
 /* ===== iPhone dans Safari : la page peut défiler pour que Safari replie ses barres ; le jeu reste fixé ===== */
@@ -145,10 +171,10 @@ html.ios-barres,html.ios-barres body{touch-action:pan-y}
 #defmenu{position:fixed;inset:0;display:grid;place-items:center;background:#0008;z-index:60}#defmenu[hidden]{display:none}#defmenu .dbox{background:#2a1a0e;border:2px solid #8a5a2b;border-radius:12px;padding:14px 16px;max-width:min(92vw,520px);color:#fbe9c6;font-family:Fredoka,sans-serif}#defmenu h3{margin:0 0 10px}#defmenu .dl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}#defmenu .dl b{min-width:62px}#defmenu button{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #8a5a2b;background:#4a2e17;color:#fbe9c6;cursor:pointer}#defmenu button:disabled{opacity:.45;cursor:default}#defmenu .dst{font-size:.85em;opacity:.85;margin:8px 0}
 </style></head><body data-m="intro">
 <canvas id="c"></canvas>
-<div id="top"><span class="p" title="Or">💰 <b id="g"></b></span><span class="p" title="Bois">🪵 <b id="w"></b></span><span class="p" title="Nourriture">🌾 <b id="n"></b></span><span class="p" id="pfe" title="Fer et argent" hidden><img class="mi" src="assets/chariot/ic_fer.webp" alt="Fer"> <b id="fe"></b> <img class="mi" src="assets/chariot/ic_ag.webp" alt="Argent"> <b id="ag"></b></span><span class="p" title="Population">🏠 <b id="pp"></b></span><span class="p" title="Base">🏰 <b id="tr"></b></span><span class="p" title="Salves d'ennemis">🌫 <b id="sv"></b></span><span class="p" id="hr" title="Jour / nuit"></span><span class="p" title="Soldats">⚔ <b id="ng"></b></span><span class="sp"></span>
+<div id="top"><span class="p" title="Or">💰 <b id="g"></b></span><span class="p" title="Bois">🪵 <b id="w"></b></span><span class="p" title="Nourriture">🌾 <b id="n"></b></span><span class="p" id="pfe" title="Fer et argent" hidden><img class="mi" src="assets/chariot/ic_fer.webp" alt="Fer"> <b id="fe"></b> <img class="mi" src="assets/chariot/ic_ag.webp" alt="Argent"> <b id="ag"></b></span><span class="p" title="Population">🏠 <b id="pp"></b></span><span class="p" title="Base">🏰 <b id="tr"></b></span><span class="p" title="Salves d'ennemis">🌫 <b id="sv"></b></span><span class="p" id="hr" title="Jour / nuit"></span><span class="p" title="Soldats">⚔ <b id="ng"></b></span><span class="sp"></span><span id="tnav">
 <button onclick="M.vers(f(0,P.mine)+140)" title="Mine">⛏</button><button onclick="M.vers(f(0,P.maisons[2]))" title="Mon royaume">🏘</button><button onclick="M.vers(S[0].bx+150)" title="Ma base">🏰</button><button onclick="M.vers(W/2)" title="Front">⚔</button><button onclick="M.vers(S[1].bx-150)" title="Base ennemie">👹</button>
-<button id="spd">×1</button><button id="pz" title="Pause (P)">⏸</button><button id="fsb" title="Plein écran (F)">⛶</button><button id="mu" title="Son (M)">🔊</button></div>
-<div id="bar"></div>
+<button id="spd">×1</button><button id="fsb" title="Plein écran (F)">⛶</button><button id="mu" title="Son (M)">🔊</button></span><button id="pz" title="Pause (P)">⏸</button><button id="hmenu" title="Menu">☰</button></div>
+<div id="bar"></div><button id="hbar" title="Barre d’actions">▾</button>
 <div id="carte" hidden><div id="ctop"><h2>Carte du royaume</h2><span id="cprog"></span><span class="sp"></span><button onclick="go('main')">◀ Menu</button></div><div id="cbox"><div id="cpath"></div><div id="cmark"></div></div><div id="cfiche"></div></div>
 <div id="tri" hidden></div>
 <div id="armu" hidden><h2>Armurerie</h2><div id="astock"></div><button onclick="fermeArmu()">✖ Fermer</button></div>

@@ -36,20 +36,21 @@ function ouvreArmuInt(){if(AI.on||mode!='play'&&mode!='pause')return;if(!bati(0,
 function montreAI(){const r=M.cv.getBoundingClientRect(),d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:30;touch-action:none';
  const f=document.createElement('canvas');f.width=Math.max(1,Math.round(M.cv.width/3));f.height=Math.max(1,Math.round(M.cv.height/3));f.getContext('2d').drawImage(M.cv,0,0,f.width,f.height);
  f.style.cssText=`position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;filter:blur(5px) brightness(.6);transform:scale(1.03)`;d.appendChild(f);
- const cw=Math.min(r.width*.96,(r.height*.8)*AIA.W/AIA.H,1250),ch=cw*AIA.H/AIA.W,dpr=Math.min(devicePixelRatio||1,M.dprMax||2),L=r.left+(r.width-cw)/2,T=r.top+(r.height-ch)/2-10;
+ const cpt=r.height<600,hT=cpt?20:32,hB=cpt?44:60;
+ const cw=Math.min(r.width*.96,(r.height-hT-hB-6)*AIA.W/AIA.H,1250),ch=cw*AIA.H/AIA.W,dpr=Math.min(devicePixelRatio||1,M.dprMax||2),L=r.left+(r.width-cw)/2,T=r.top+hT+Math.max(0,(r.height-hT-hB-ch)/2);
  const c=document.createElement('canvas');c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);c.style.cssText=`position:absolute;left:${L}px;top:${T}px;width:${cw}px;height:${ch}px;border:3px solid #1d130b;border-radius:6px;box-shadow:0 8px 30px #000c`;d.appendChild(c);
- const t=document.createElement('div');t.style.cssText=`position:absolute;left:${L}px;top:${T-27}px;width:${cw}px;display:flex;justify-content:space-between;color:#fff;font:600 15px system-ui,sans-serif;text-shadow:0 1px 3px #000;pointer-events:none`;d.appendChild(t);
+ const t=document.createElement('div');t.style.cssText=`position:absolute;left:${L}px;top:${T-(cpt?17:27)}px;width:${cw}px;display:flex;justify-content:space-between;color:#fff;white-space:nowrap;overflow:hidden;font:600 ${cpt?11:15}px system-ui,sans-serif;text-shadow:0 1px 3px #000;pointer-events:none`;d.appendChild(t);
  // le stock, en bas : icône + nombre / 8
- const bar=document.createElement('div');bar.style.cssText=`position:absolute;left:${L}px;top:${T+ch+8}px;width:${cw}px;display:flex;gap:10px;justify-content:center;font:700 14px system-ui,sans-serif;color:#ffe7a6;pointer-events:none`;d.appendChild(bar);
+ const bar=document.createElement('div');bar.style.cssText=`position:absolute;left:${L}px;top:${T+ch+(cpt?5:8)}px;width:${cw}px;display:flex;gap:${cpt?5:10}px;justify-content:center;font:700 ${cpt?12:14}px system-ui,sans-serif;color:#ffe7a6;pointer-events:none`;d.appendChild(bar);
  c.addEventListener('pointerdown',e=>e.stopPropagation());d.addEventListener('pointerdown',e=>{e.preventDefault();fermeArmuInt()});document.body.appendChild(d);
- Object.assign(AI,{vue:1,d,c,X:c.getContext('2d'),s:c.width/AIA.W,t,bar,lt:performance.now(),tt:0,P:null,sig:''});AI.raf=requestAnimationFrame(boucleAI)}
+ Object.assign(AI,{vue:1,cpt,d,c,X:c.getContext('2d'),s:c.width/AIA.W,t,bar,lt:performance.now(),tt:0,P:null,sig:''});AI.raf=requestAnimationFrame(boucleAI)}
 function fermeArmuInt(){if(!AI.on)return;cancelAnimationFrame(AI.raf);if(AI.d)AI.d.remove();Object.assign(AI,{on:0,vue:0,d:null,c:null,X:null,t:null,bar:null})}
 addEventListener('keydown',e=>{if(AI.on&&e.key=='Escape'){e.stopImmediatePropagation();e.preventDefault();fermeArmuInt()}},true);
 {const od=M.onDraw;M.onDraw=(X,cam,vw)=>{if(AI.vue)return;od(X,cam,vw)}}
 
 function boucleAI(n){if(!AI.vue)return;const dt=Math.max(0,Math.min(.1,(n-AI.lt)/1000))*(mode=='play'?1:0);AI.lt=n;AI.tt+=dt;
  const fu=un.find(u=>!u.s&&u.job=='forge'&&u.ty=='vill'&&u.hp>0),st=V(S[0]).stock;aiDessine(fu,st);
- const sig=JSON.stringify(AI_ITEMS.map(k=>st[k]||0));if(sig!=AI.sig){AI.sig=sig;AI.bar.innerHTML=AI_ITEMS.map(k=>`<span style="display:flex;align-items:center;gap:5px;padding:3px 8px;background:#2a1d12cc;border:1px solid #e7c27a66;border-radius:6px"><img src="assets/icones/forge_${k}.webp" style="height:30px;border-radius:3px">${Math.min(ARMU.max,st[k]||0)} / ${ARMU.max}</span>`).join('')}
+ const sig=JSON.stringify(AI_ITEMS.map(k=>st[k]||0));if(sig!=AI.sig){AI.sig=sig;AI.bar.innerHTML=AI_ITEMS.map(k=>`<span style="display:flex;align-items:center;gap:5px;padding:3px 8px;background:#2a1d12cc;border:1px solid #e7c27a66;border-radius:6px"><img src="assets/icones/forge_${k}.webp" style="height:${AI.cpt?24:30}px;border-radius:3px">${Math.min(ARMU.max,st[k]||0)} / ${ARMU.max}</span>`).join('')}
  if(AI.tt-(AI.tl||-1)>.4){AI.tl=AI.tt;const tot=AI_ITEMS.reduce((a,k)=>a+(st[k]||0),0);AI.t.innerHTML=`<span>🛡️ Armurerie · ${tot} pièce${tot>1?'s':''} rangée${tot>1?'s':''}${fu&&fu.dansA&&fu.port?' · le forgeron apporte : '+(ARMES[fu.pk]?.n||''):''}</span><span>touche à côté pour sortir</span>`}
  AI.raf=requestAnimationFrame(boucleAI)}
 function aiDessine(fu,st){const X=AI.X,t=AI.tt,ob=typeof obsc=='function'?obsc():0;
