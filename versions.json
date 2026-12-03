@@ -4,11 +4,11 @@
   {
    "id": "aow1",
    "nom": "Age of War",
-   "version": "1.11",
+   "version": "1.12",
    "dispo": true,
    "fichier": "telechargements/AgeOfWar.zip",
-   "taille": 17364061,
-   "sha256": "da1feae7b659e600b35eddb0f5c010672c7c8dd053ff729aeba1be991f9541cf"
+   "taille": 58439777,
+   "sha256": "f95917f70d27972f8f2a9391128ddfcdbd26e40085f8951b9f7cd7ca8bb77ea4"
   },
   {
    "id": "aow2",

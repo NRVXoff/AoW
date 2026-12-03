@@ -6,7 +6,7 @@ const ua=navigator.userAgent,
  AND=/Android/i.test(ua),WIN=/Windows/i.test(ua),
  PLAT=IOS?'ios':AND?'android':WIN?'windows':'ordi',
  SAFARI_IOS=IOS&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua),
- ZIP='telechargements/AgeOfWar.zip?v=1.11',JEU='jouer/index.html';
+ ZIP='telechargements/AgeOfWar.zip?v=1.12',JEU='jouer/index.html';
 let installe=null; // l'invite d'installation native d'Android (Chrome), quand elle est disponible
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installe=e;majAndroid()});
 

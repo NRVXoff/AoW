@@ -1,0 +1,86 @@
+// ============ SAISONS, MÉTÉO (neige, pluie + éclaboussures), TEINTE DES ARBRES ============
+// Données (durées, rendements, cultures) : SAIS dans donnees.js. Ici : l'état de la saison, la météo, et les fonctions utilisées par les fermiers et le décor.
+// FORCE : réglages du mode admin/testeur (null = automatique). sais : 0 à 3 ; pluie et neige : 1 forcé, 0 coupé
+const FORCE={sais:null,pluie:null,neige:null,nuages:null,chaleur:null,lucioles:null};
+const saisonI=()=>FORCE.sais!=null?FORCE.sais:Math.floor((jourN()-1)/SAIS_JOURS)%4,saison=()=>SAIS[saisonI()],
+ saisonProg=()=>(((jourN()-1)%SAIS_JOURS)+heure()/CYC)/SAIS_JOURS; // 0 à 1 dans la saison en cours
+const cultureDe=(s,i)=>{const L=saison().cultures;return L.length?L[i%L.length]:null}; // culture de la parcelle i (alternance sur les cultures de la saison)
+const rendement=()=>{const[a,b]=saison().rend;return a+(b-a)*Math.random()}; // printemps : tirage dans [a,b] ; été : fixe et faible
+// ---- météo : piscines de particules fixes (aucune allocation pendant le jeu) ----
+const NF=220,NP=240,NS=90,flo={x:new Float32Array(NF),y:new Float32Array(NF),v:new Float32Array(NF),p:new Float32Array(NF)},
+ gou={x:new Float32Array(NP),y:new Float32Array(NP),v:new Float32Array(NP),g:new Float32Array(NP)},
+ spl=Array.from({length:NS},()=>({t:9,x:0,y:0,k:1}));let sn=0,pl_=0,iSpl=0;
+const hh=x=>{x=Math.sin(x*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+for(let i=0;i<NF;i++){flo.x[i]=Math.random();flo.y[i]=Math.random()*600-300;flo.v[i]=22+Math.random()*30;flo.p[i]=Math.random()*6}
+for(let i=0;i<NP;i++){gou.x[i]=Math.random();gou.y[i]=Math.random()*600-300;gou.v[i]=520+Math.random()*180;gou.g[i]=GY-9+Math.random()*10}
+const pluieCible=()=>{if(FORCE.pluie!=null)return FORCE.pluie;const s=saison();if(!s.pluie)return 0;return hh(Math.floor((T+TO)/55)*3.7+saisonI()*50+jourN())<s.pluie?1:0}; // fenêtres de pluie de 55 s, tirées au hasard mais identiques à chaque partie
+const neigeCible=()=>FORCE.neige!=null?FORCE.neige:saison().neige?1:0;
+const meteoMaj=dt=>{gelMaj();sn+=(neigeCible()-sn)*Math.min(1,dt*.6);pl_+=(pluieCible()-pl_)*Math.min(1,dt*.5);if(!neigeCible()&&sn<.02)sn=0;if(!pluieCible()&&pl_<.02)pl_=0;
+ for(const a of spl)if(a.t<.5)a.t+=dt;
+ const y0=M.y0||-200,n=Math.floor(pl_*NP);
+ for(let i=0;i<NP;i++){if(i>=n){if(gou.y[i]>=gou.g[i])continue}gou.y[i]+=gou.v[i]*dt;if(gou.y[i]>=gou.g[i]){if(i<n){const a=spl[iSpl++%NS];a.t=0;a.x=gou.x[i];a.y=gou.g[i];a.k=.7+Math.random()*.6}gou.y[i]=i<n?y0-Math.random()*60:gou.g[i];gou.x[i]=Math.random()}}  // impact : la goutte est recyclée et une éclaboussure naît au point d'impact
+ const m=Math.floor(sn*NF);for(let i=0;i<m;i++){flo.y[i]+=flo.v[i]*dt;flo.x[i]+=Math.sin(M.t*.8+flo.p[i])*.012*dt*10;if(flo.y[i]>GY-9+Math.random()*10){flo.y[i]=y0-Math.random()*40;flo.x[i]=Math.random()}}};
+const meteoDraw=(X,cam,vw,y0,y1)=>{if(sn<=0&&pl_<=0&&!spl.some(a=>a.t<.5))return;X.save();
+ if(sn>0){X.fillStyle='rgba(205,225,255,'+.10*sn+')';X.fillRect(cam,y0,vw,GY-y0+30);X.fillStyle='#fff';const m=Math.floor(sn*NF);for(let i=0;i<m;i++){if(flo.y[i]<y0)continue;X.globalAlpha=.55+.4*((i*7)%5)/5;const r=1.6+(i%3)*.8;X.fillRect(cam+flo.x[i]*vw,flo.y[i],r,r)}X.globalAlpha=1}
+ if(pl_>0||spl.some(a=>a.t<.5)){X.fillStyle='rgba(30,45,70,'+.16*pl_+')';X.fillRect(cam,y0,vw,GY-y0+30);const n=Math.floor(pl_*NP);X.strokeStyle='rgba(200,222,255,.8)';X.lineWidth=1;X.beginPath();for(let i=0;i<n;i++){if(gou.y[i]<y0)continue;const x=cam+gou.x[i]*vw;X.moveTo(x,gou.y[i]);X.lineTo(x-3,gou.y[i]-14)}X.stroke();
+  for(const a of spl){if(a.t>=.5)continue;const x=cam+a.x*vw,k=a.t/.5;X.globalAlpha=(1-k)*.8;X.strokeStyle='#cfe4ff';X.lineWidth=1;X.beginPath();X.ellipse(x,a.y,2+8*k*a.k,1+2.6*k*a.k,0,0,7);X.stroke(); // anneau qui s'élargit
+   X.fillStyle='#e6f1ff';for(let j=-1;j<=1;j+=2){const t=a.t,dx=j*(10+6*a.k)*t,dy=-(70*a.k*t-260*t*t);X.fillRect(x+dx,a.y+dy,1.6,1.6)}X.globalAlpha=1} // 2 gouttelettes qui rebondissent
+ }X.restore()};
+// ---- teinte des arbres : l'image teintée est fabriquée UNE fois par saison puis gardée (aucun filtre pendant le dessin) ----
+const TEI={};
+const teinte=(im,cle)=>{if(!im||!im.width)return im;const s=saisonI(),k=cle+s,f=saison().filtre;if(!f)return im;if(TEI[k])return TEI[k];if(typeof OffscreenCanvas=='undefined'&&!document.createElement)return im;
+ const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');if(!('filter' in x))return im;x.filter=f;x.drawImage(im,0,0);x.filter='none';
+ if(saison().neige){x.globalCompositeOperation='source-atop';const g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'rgba(245,250,255,.62)');g.addColorStop(.55,'rgba(245,250,255,.28)');g.addColorStop(1,'rgba(245,250,255,0)');x.fillStyle=g;x.fillRect(0,0,c.width,c.height)} // neige sur la cime
+ TEI[k]=c;return c};
+
+// ---- infos de test (mode admin) : petit encart en haut à gauche ----
+let DBG=0;const dbgMaj=()=>{let d=document.getElementById('dbg');if(!DBG){if(d)d.hidden=true;return}if(!d){d=document.createElement('div');d.id='dbg';d.style.cssText='position:fixed;z-index:8;left:.5rem;top:4.2rem;background:#000b;color:#9f9;font:11px monospace;padding:4px 6px;border-radius:4px;pointer-events:none;white-space:pre';document.body.appendChild(d)}d.hidden=false;
+ const P=S[0].bat.ferme?parcs(0):[],F=un.filter(u=>u.s==0&&u.job=='nour'&&u.hp>0);d.textContent='saison '+saison().n+(FORCE.sais!=null?' (forcée)':'')+' | jour '+jourN()+' | '+Math.round(heure())+'/'+CYC+'s '+(nuit()?'nuit':'jour')+' | x'+M.vit+'\npluie '+pl_.toFixed(2)+(FORCE.pluie!=null?'*':'')+' neige '+sn.toFixed(2)+(FORCE.neige!=null?'*':'')+'\nparcelles '+P.map(p=>p.c[0]+Math.round(p.g*100)).join(' ')+'\nfermiers '+F.map(u=>u.st[0]+(u.pcn??'-')).join(' ')};
+
+// ---- hiver : NEIGE SUR TOUS LES ASSETS. Chaque image du décor (bâtiments, sol, herbes, décor, base, mine) reçoit un capuchon de neige qui suit sa silhouette. L'image est fabriquée UNE fois (cache NEI), le reste du jeu ne voit rien : Spr.img rend l'image enneigée tant que c'est l'hiver. ----
+const NEI={},NEIGE_RE=/^assets\/(bat|deco|sol|base|mine\/entree|mine\/pont|mine\/cadre)/;
+const gel=()=>!!saison().gel;
+const neiger=(im,n)=>{const w=im.width,h=im.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');c.complete=true;if('filter' in x)x.filter='saturate(.6) brightness(1.07)';x.drawImage(im,0,0);x.filter='none';
+ let d;try{d=x.getImageData(0,0,w,h)}catch(e){return c}
+ const D=d.data,prof=Math.max(3,Math.min(26,h*.05)),sd=n.length*1.7;
+ for(let i=0;i<w;i++){let y=0;while(y<h&&D[(y*w+i)*4+3]<140)y++;if(y>=h)continue;
+  const k=prof*(.55+.45*Math.sin(i*.11+sd)+.35*hh(Math.floor(i/5)+sd)); // épaisseur qui varie : monticules
+  for(let j=0;j<k&&y+j<h;j++){const q=((y+j)*w+i)*4;if(D[q+3]<140)continue;const t=j/k,a=.94-.45*t,r=248-43*t,g=251-29*t,b=255-10*t;D[q]=D[q]*(1-a)+r*a;D[q+1]=D[q+1]*(1-a)+g*a;D[q+2]=D[q+2]*(1-a)+b*a}}
+ x.putImageData(d,0,0);return c};
+// verdir : change la teinte des seuls pixels VERTS (buissons, mousse, herbe) selon la saison ; baies, fleurs, roche et terre ne bougent pas
+const VERT_RE=/^assets\/(deco\/[bfr]\d|sol\.webp)/;
+const verdir=(im)=>{const[hu,sa,li]=saison().veg,w=im.width,h=im.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');c.complete=true;x.drawImage(im,0,0);let d;try{d=x.getImageData(0,0,w,h)}catch(e){return c}const D=d.data;
+ for(let q=0;q<D.length;q+=4){if(D[q+3]<8)continue;const r=D[q]/255,g=D[q+1]/255,b=D[q+2]/255,k=Math.min(1,Math.max(0,(g-r-.02)/.12))*(g>=b?1:0);if(k<=0)continue;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),L=(mx+mn)/2,dl=mx-mn;let S=dl?dl/(1-Math.abs(2*L-1)):0,H=hu<0?(((b-r)/dl+2)*60):hu; // H de départ : vert
+  S=Math.min(1,S*(1+(sa-1)*k));const L2=Math.min(1,L+li*k),Hn=hu<0?H:(((b-r)/dl+2)*60)*(1-k)+hu*k;
+  const C=(1-Math.abs(2*L2-1))*S,X_=C*(1-Math.abs((Hn/60)%2-1)),m=L2-C/2;let R=0,G=0,B=0;if(Hn<60){R=C;G=X_}else if(Hn<120){R=X_;G=C}else if(Hn<180){G=C;B=X_}else if(Hn<240){G=X_;B=C}else if(Hn<300){R=X_;B=C}else{R=C;B=X_}
+  D[q]=(R+m)*255;D[q+1]=(G+m)*255;D[q+2]=(B+m)*255}
+ x.putImageData(d,0,0);return c};
+const VC={};
+{const o=Spr.img.bind(Spr);Spr.img=n=>{const i=o(n);if(!i.complete||!i.width)return i;const v=VERT_RE.test(n),ng=gel()&&NEIGE_RE.test(n);if(!v&&!ng)return i;const k=n+saisonI();if(VC[k])return VC[k];let r=v?verdir(i):i;if(ng)r=neiger(r,n);return VC[k]=r}}
+let gelAvant=null;const gelMaj=()=>{const g=saisonI();if(g===gelAvant)return;gelAvant=g;Spr.mc={};if(typeof SOL!='undefined')SOL=null}; // les caches du moteur (copies réduites, tuile du sol) repartent de zéro au changement de saison
+// ---- lac gelé : la glace remplace l'eau animée et les poissons (voir dMare) ----
+const gelMare=(X,x0,y0,w,h,F,cx,cy,rx,ry)=>{X.save();X.fillStyle='rgba(205,228,245,.94)';X.fillRect(F.x,F.y,F.w,F.h);X.strokeStyle='rgba(255,255,255,.7)';X.lineWidth=1;X.beginPath();for(let i=0;i<7;i++){const a=F.x+F.w*hh(i*3.1),b=F.y+F.h*hh(i*5.3);X.moveTo(a,b);X.lineTo(a+F.w*.12*(hh(i)-.5)*2,b+F.h*.25);X.lineTo(a+F.w*.2*(hh(i+9)-.5),b+F.h*.5)}X.stroke();
+ X.beginPath();X.ellipse(cx,cy,w*rx,h*ry,0,0,7);X.fillStyle='rgba(222,240,252,.97)';X.fill();X.strokeStyle='rgba(120,165,205,.8)';X.lineWidth=1.2;X.stroke();X.strokeStyle='rgba(255,255,255,.8)';X.lineWidth=.8;X.beginPath();for(let i=0;i<4;i++){const a=cx+w*rx*(hh(i*2.3)*1.4-.7),b=cy+h*ry*(hh(i*4.1)*1.2-.6);X.moveTo(a,b);X.lineTo(a+w*rx*.3*(hh(i)-.5)*2,b+h*ry*.3)}X.stroke();X.restore()};
+// ---- ciel nuageux : l'hiver de jour, et l'automne quand il pleut. Nuages en dérive lente, déjà fabriqués en gris (cache). ----
+let cl_=0;const NCL=[['n4',.05,.30,0],['n5',.07,.12,1],['n6',.04,.55,2],['n4',.06,.78,3],['n5',.05,.92,4],['n6',.08,.35,5]],NCC={};
+const nuagesCible=()=>FORCE.nuages!=null?FORCE.nuages:(gel()&&!nuit())||(saisonI()==2&&pluieCible()>0)?1:0;
+const nuageImg=n=>{const i=Spr.img('assets/nuages/'+n+'.webp');if(!i.complete||!i.width)return null;const k=n+(gel()?'w':'a');if(NCC[k])return NCC[k];const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');if('filter' in x)x.filter=gel()?'brightness(1.75) saturate(.3)':'brightness(.62) saturate(.5)';x.drawImage(i,0,0);return NCC[k]=c};
+const ciel=(X,cam,vw,y0)=>{cl_+=(nuagesCible()-cl_)*.02;if(cl_<.02)return;X.save();X.globalAlpha=Math.min(.85,cl_);const t=M.t;for(const[n,v,py,i]of NCL){const im=nuageImg(n);if(!im)continue;const w=im.width*.72,h=im.height*.72,L=vw+w*2,x=((i*.29*L+t*v*60)%L)-w,y=y0+22+py*130;X.drawImage(im,cam+x,y,w,h)}X.restore()};
+// ---- été : effet de chaleur (ondulation thermique près de l'horizon + voile chaud) ----
+let ch_=0;const chaleurCible=()=>FORCE.chaleur!=null?FORCE.chaleur:saison().chaleur&&!nuit()?1:0;
+const chaleur=(X,cam,vw,y0)=>{ch_+=(chaleurCible()-ch_)*.02;if(ch_<.02)return;const cv=X.canvas,m=X.getTransform(),t=M.t,sx=m.a,top=GY-230,bot=GY-2,sl=5;
+ X.save();X.fillStyle='rgba(255,170,60,'+.07*ch_+')';X.fillRect(cam,y0,vw,bot-y0);X.restore();
+ X.save();X.setTransform(1,0,0,1,0,0);const px0=Math.max(0,Math.floor((cam*m.a+m.e))),pw=Math.min(cv.width-px0,Math.ceil(vw*m.a));if(pw>0)for(let y=top;y<bot;y+=sl){const sy=Math.round((y*m.d+m.f)),sh=Math.max(1,Math.round(sl*m.d));if(sy<0||sy+sh>cv.height)continue;const o=Math.round(Math.sin(t*2.6+y*.21)*1.6*ch_*sx*((y-top)/(bot-top)+.25));X.drawImage(cv,px0,sy,pw,sh,px0+o,sy,pw,sh)}X.restore()};
+
+// ---- automne : lucioles autour de la mare, le soir et la nuit. 10 insectes par mare, trajectoires douces (sinus), clignotement lent, halo additif. Aucun tableau alloué : tout est calculé à partir de l'indice. ----
+const NLUC=10,LUCI=Float32Array.from({length:NLUC*4},(_,i)=>hh(i*1.37+.5));
+let lu_=0;const luciolesCible=()=>FORCE.lucioles!=null?FORCE.lucioles:saisonI()==2?Math.min(1,obsc()*1.4):0;
+const lucioles=(X,cam,vw)=>{lu_+=(luciolesCible()-lu_)*.03;if(lu_<.02)return;const t=M.t;X.save();X.globalCompositeOperation='lighter';
+ for(const b of S){const P=b.bat&&b.bat.mare;if(!P||!P.done||P.x<cam-300||P.x>cam+vw+300)continue;const W=BIMG_W('mare');
+  for(let i=0;i<NLUC;i++){const a=LUCI[i*4],c=LUCI[i*4+1],d=LUCI[i*4+2],e=LUCI[i*4+3],
+   x=P.x+(a-.5)*W*1.5+Math.sin(t*(.25+d*.3)+i*2.1)*26+Math.sin(t*.9+e*9)*5,y=GY-12-c*85+Math.sin(t*(.35+e*.3)+i*1.3)*14+Math.cos(t*.8+d*7)*4,
+   k=.5+.5*Math.sin(t*(1.1+d*1.3)+i*3.7),al=lu_*(.25+.75*k*k);if(al<.03)continue;
+   const g=X.createRadialGradient(x,y,0,x,y,13);g.addColorStop(0,'rgba(235,255,120,'+al+')');g.addColorStop(.35,'rgba(190,240,90,'+al*.45+')');g.addColorStop(1,'rgba(160,220,60,0)');X.fillStyle=g;X.fillRect(x-13,y-13,26,26);
+   X.fillStyle='rgba(255,255,210,'+Math.min(1,al*1.3)+')';X.fillRect(x-1,y-1,2,2)}}
+ X.restore()};

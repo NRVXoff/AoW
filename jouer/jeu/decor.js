@@ -59,11 +59,11 @@ const ART={
 const DIM={mine:[160,62,60]}; // largeur, hauteur de l'image dessinée, hauteur d'un PNG de remplacement
 const pose=(X,k,x,fl)=>{X.save();X.translate(x,GY+3);X.scale(1.5,1.5);put(X,k,0,0,fl,DIM[k][0],DIM[k][1],ART[k](),DIM[k][2]);X.restore()}; // entrée de mine à l'échelle des personnages
 // bâtiments illustrés (assets/bat/) : hauteur à l'écran. Un PNG du même nom dans a-remplacer/decor/ les remplace.
-const BIMG={hutte:['hutte',303],maison1:['maison1',316],maison2:['maison2',326],caserne:['tour',362],ferme:['ferme',309],forge:['forge',320],ecurie:['ecurie',158],mur:['barricade',230]}; // hauteurs à l'échelle des personnages (72 px) ; la largeur suit toujours les proportions de l'image
+const BIMG={hutte:['hutte',303],maison1:['maison1',316],maison2:['maison2',326],caserne:['caserne',215],armurerie:['armurerie',195],grenier:['grenier',230],mare:['mare',125],ferme:['ferme',309],forge:['forge',205],ecurie:['ecurie',158],mur:['barricade',230]}; // hauteurs à l'échelle des personnages (72 px) ; la largeur suit toujours les proportions de l'image
 const BIMG_W=k=>{const key=typeof k=='number'?'maison'+k:k,im=bimg(key),h=BIMG[key][1];return im.width?im.width*h/im.height:h*.95};
 const bimg=k=>deco(k)||Spr.img('assets/bat/'+BIMG[k][0]+'.webp');
 // dessine un bâtiment ; p<1 = en chantier : fondations, puis il monte par paliers à chaque coup de marteau, derrière un échafaudage
-const batiment=(X,k,x,fl,p=1,sc=1)=>{const im=bimg(k);if(!im.width)return[0,0];const h=BIMG[k][1]*sc,w=im.width*h/im.height,y=GY+5;X.save();X.translate(x,y);if(fl)X.scale(-1,1);
+const batiment=(X,k,x,fl,p=1,sc=1,py=PIED_K[k]??PIED)=>{const im=bimg(k);if(!im.width)return[0,0];const h=BIMG[k][1]*sc,w=im.width*h/im.height,y=GY+py;X.save();X.translate(x,y);if(fl)X.scale(-1,1);
  if(p>=1)X.drawImage(im,-w/2,-h,w,h);else{const q=Math.max(.1,Math.round(p*10)/10),hh=h*q;
   X.fillStyle='#5d4027';X.strokeStyle=O;X.lineWidth=1.5;X.beginPath();X.ellipse(0,-2,w*.46,5,0,0,7);X.fill();X.stroke(); // terre retournée
   X.save();X.beginPath();X.rect(-w/2,-hh,w,hh);X.clip();X.drawImage(im,-w/2,-h,w,h);X.restore();
@@ -78,7 +78,7 @@ const AY=GY-13,SOUCHE_K=.6; // AY : ligne où les arbres sont plantés (rang du 
 const ENF=.1,VENT=5,TRANCHES=10; // ENF : part du bas de l'image enterrée (les racines passent SOUS le sol) ; VENT : déplacement de la cime en px ; TRANCHES : l'arbre est dessiné en tranches horizontales pour plier (le pied ne bouge pas, la cime oui)
 const TK=.5; // TAILLE DES ARBRES : pixels d'écran par pixel d'image (monte-le pour des arbres plus grands, baisse-le pour des plus petits)
 // par type d'arbre : [arbre, arbre nu, souche+tronc, souche+tronc nu (sans feuilles), échelle de la souche, échelle de la souche nue]
-const ARB=[['t1','n1','s1','sn1',1.194,1.265],['t2','n2','s2','sn2',1.311,1.354],['t3','n1','s3','sn1',1.215,1.265],['t4','n2','s4','sn2',1.341,1.354],['t5','n1','s5','sn1',1.248,1.265],['t6','n2','s6','sn2',1.380,1.354]],aimg=i=>Spr.img('assets/arbres/'+i+'.webp');
+const ARB=[['t1','n1','s1','sn1',1.194,1.265],['t2','n2','s2','sn2',1.311,1.354],['t3','n1','s3','sn1',1.215,1.265],['t4','n2','s4','sn2',1.341,1.354],['t5','n1','s5','sn1',1.248,1.265],['t6','n2','s6','sn2',1.380,1.354]],aimg=i=>teinte(Spr.img('assets/arbres/'+i+'.webp'),'a'+i);
 const arbre=(X,n)=>{const A=ARB[n.v%6],I=aimg(A[0]),B=aimg(A[1]);if(!I.width||!B.width)return;const t=M.t,r=n.q/n.mq,fl=n.v%2?-1:1,hI=I.height*TK*(n.e||1),hB=B.height*TK*(n.e||1),
   des=(im,h,rot,a,sc=1,pl=0)=>{const w=im.width*h/im.height,hv=h*(1-ENF);X.save();X.translate(n.x,AY);X.rotate(rot);X.scale(fl*sc,sc);X.globalAlpha=a;
    if(!pl){X.beginPath();X.rect(-w,-h,2*w,h);X.clip();X.drawImage(im,-w/2,-hv,w,h)} // d'un bloc (chute, repousse) : tout ce qui est sous le sol est coupé
@@ -89,12 +89,13 @@ const arbre=(X,n)=>{const A=ARB[n.v%6],I=aimg(A[0]),B=aimg(A[1]);if(!I.width||!B
  if(r<=0){const tb=n.tb||0;if(!n.nosouche)reste(n.reg>=14?Math.min(1,Math.max(0,(tb-.9)/.4)):Math.max(0,1-(1-n.reg/14)*2)); // la souche apparaît quand l'arbre touche le sol, et s'efface pendant la repousse
   if(tb<1.25){const k=Math.min(1,tb/1.05),a=k*k*1.5*(n.sd||1)+(tb>1.05?Math.sin((tb-1.05)*30)*.03:0);des(n.nosouche?I:B,n.nosouche?hI:hB,a,tb>.95?Math.max(0,1-(tb-.95)/.3):1)} // l'arbre bascule et tombe (un arbre de décor abattu par une construction garde son feuillage et ne laisse pas de souche)
   else if(n.reg<14){const k=1-n.reg/14;des(I,hI,Math.sin(t*1.3+n.x)*.02,Math.min(1,k*2),.15+.85*k)}return} // repousse
- const rot=0,pl=(Math.sin(t*1.1+n.x*.05)+.35*Math.sin(t*2.7+n.x*.11))*VENT+(n.sh||0)*7*Math.sin(t*42)*(n.sd||1)||.001,f=Math.max(0,Math.min(1,(r-.12)/.38));
+ const rot=0,pl=(Math.sin(t*1.1+n.x*.05)+.35*Math.sin(t*2.7+n.x*.11))*VENT+(n.sh||0)*7*Math.sin(t*42)*(n.sd||1)||.001,f=saison().sansFeuilles?0:Math.max(0,Math.min(1,(r-.12)/.38));
  if(f<1)des(B,hB,rot,1,1,pl);if(f>0)des(I,hI,rot,f,1,pl)}; // moins il reste de bois, plus le feuillage disparaît
 // champ : sillons de terre et blé qui pousse et ondule
-const champ=(X,s)=>{const F=S[s].bat.ferme;if(!F)return;const x=cxf(s);X.save();X.translate(x,GY);X.scale(1.3,1.3);X.translate(-x,-GY);try{champ0(X,s,x,F)}finally{X.restore()}};
+const CHFOND=7; // le champ est reculé de 7 px : au 2e plan, les PNJ passent devant
+const champ=(X,s)=>{const F=S[s].bat.ferme;if(!F)return;const x=cxf(s);X.save();X.translate(0,-CHFOND);X.translate(x,GY);X.scale(1.3,1.3);X.translate(-x,-GY);try{champ0(X,s,x,F)}finally{X.restore()}};
 const champ0=(X,s,x,F)=>{X.beginPath();X.ellipse(x,GY+3,62,7,0,Math.PI,0);X.closePath();X.fillStyle='#5a3a20';X.fill();X.lineWidth=2;X.strokeStyle=O;X.stroke();for(let i=-52;i<=52;i+=13){X.beginPath();X.ellipse(x+i,GY+1,5,2,0,0,7);X.fillStyle='#3d2714';X.fill()}
- if(F.done)for(let i=0;i<17;i++){const g=(T*.07+i*.37)%1,h=6+26*Math.min(1,g*1.6),bx=x-54+i*6.7,sw=Math.sin(T*1.6+i)*2.2*h/30,mur=g>.55;X.strokeStyle=mur?'#d9b23a':'#6fae45';X.lineWidth=1.8;X.beginPath();X.moveTo(bx,GY+1);X.quadraticCurveTo(bx,GY-h*.6,bx+sw,GY-h);X.stroke();if(mur){X.fillStyle='#f0cf5a';X.beginPath();X.ellipse(bx+sw,GY-h-2,2,5,sw*.08,0,7);X.fill();X.lineWidth=.8;X.strokeStyle='#8f6c2a';X.stroke()}}};
+ if(F.done){const P=parcs(s);for(let i=0;i<NPARC;i++){const g=P[i].g,st=g>=1?4:Math.min(3,Math.floor(g*4)),im=Spr.img('assets/champ/'+CULT[P[i].c].img+'_'+(st+1)+'.webp');if(!im.width)continue;const w=40,h=im.height*w/im.width,px=x+(i-(NPARC-1)/2)*PARCW/1.3,sw=st>=2?Math.sin(T*1.6+i*1.7)*.025:0;X.save();X.translate(px,GY+4);X.rotate(sw);X.drawImage(im,-w/2,-h,w,h);X.restore()}}};
 // sol en couches façon bac à sable : herbe, terre, racines, roche et filons
 const TW=640,TH=H-GY+16;let SOL=null,ROC=null;
 const tuile=()=>{const c=document.createElement('canvas');c.width=TW*2;c.height=TH*2;const x=c.getContext('2d'),R=rnd(4242),rep=fn=>[-TW,0,TW].forEach(o=>{x.save();x.translate(o,0);fn();x.restore()});x.scale(2,2);x.lineJoin='round';
@@ -190,13 +191,21 @@ const PRP=[['r1',54],['r2',68],['r3',32],['r4',48],['b1',52],['b2',60],['b1',46]
 // Ils poussent toujours AU PIED d'un arbre (forêts et arbres de décor) : CH_VIDE = part des arbres sans champignon, sinon 1 à 3, serrés à moins de CH_R px du tronc, souvent de la même espèce. Même arbre = mêmes champignons au même endroit.
 // Quand un arbre de décor tombe (construction), ses champignons disparaissent avec lui. CH_Y : ligne du sol (px au-dessus de GY), au pied du tronc.
 const CHAMP7=[[1,18],[2,19],[3,17],[4,15],[5,14],[6,11],[7,13]],CH_VIDE=.3,CH_R=46,CH_Y=-9;
-const champis=(cam,vw)=>{const r=[];for(const L of[DT,nd])for(const n of L){if(n.t=='or'||n.x<cam-90||n.x>cam+vw+90||(n.nosouche&&n.q<=0))continue;const a=hs_(n.x,5);if(a<CH_VIDE)continue;const nb=a<.6?1:a<.85?2:3,k0=Math.floor(hs_(n.x,11)*CHAMP7.length);
+const champis=(cam,vw)=>{const r=[];if(gel())return r; // hiver : plus aucun champignon (ni dessin, ni lueur de nuit)
+ for(const L of[DT,nd])for(const n of L){if(n.t=='or'||n.x<cam-90||n.x>cam+vw+90||(n.nosouche&&n.q<=0))continue;const a=hs_(n.x,5);if(a<CH_VIDE)continue;const nb=a<.6?1:a<.85?2:3,k0=Math.floor(hs_(n.x,11)*CHAMP7.length);
  for(let j=0;j<nb;j++){const k=CHAMP7[hs_(n.x,40+j)<.7?k0:Math.floor(hs_(n.x,50+j)*CHAMP7.length)];r.push({x:n.x+(hs_(n.x,20+j)*2-1)*CH_R,y:GY+CH_Y+(hs_(n.x,60+j)-.5)*5,k:k[0],h:k[1]*(.82+hs_(n.x,13+j)*.4),fl:hs_(n.x,17+j)>.5})}}return r};
 const sol=(X,cam,vw)=>{const ds=deco('sol')||Spr.img('assets/sol.webp');if(ds.width){ // texture de sol : préparée UNE fois (tuile + son miroir = raccord invisible), puis 1 à 3 dessins par image
   if(SOL==null||SOL.src!==ds){const c=document.createElement('canvas'),w=ds.width,h=ds.height;c.width=w*2;c.height=h;const x=c.getContext('2d');x.drawImage(ds,0,0);x.translate(2*w,0);x.scale(-1,1);x.drawImage(ds,0,0);SOL={src:ds,c,r:2*w/h,rg:PLAT.map(p=>{const q=document.createElement('canvas');q.width=2*w;q.height=CORPS;const z=q.getContext('2d');z.drawImage(c,0,0);z.globalCompositeOperation='source-atop';z.fillStyle='rgba(22,40,12,'+p[2]+')';z.fillRect(0,0,2*w,CORPS);return q})}}
   const hh=(H+8-GY)/(1-34/320),w=hh*SOL.r,y=GY-hh*34/320;for(let x=Math.floor(cam/w)*w;x<cam+vw;x+=w)X.drawImage(SOL.c,x,y,w+.5,hh)}
  nd.filter(n=>n.t=='or').forEach(m=>galerie(X,m,cam,vw));
- rangs(X,cam,vw,2);decors(X,cam,vw,2);decors(X,cam,vw,1)}; // rang d'herbe du fond + pierres au dernier plan + décors posés au fond ; les arbres sont dessinés ensuite, puis herbe() referme le sol devant eux
+ rangs(X,cam,vw,2);decors(X,cam,vw,2)};
+const devantBat=x=>S.some(b=>Object.values(b.bat).some(h=>Math.abs(x-h.x)<BIMG_W(h.k)*.5+10)||b.mais.some(h=>Math.abs(x-h.x)<BIMG_W(h.v||1)*.5+10)||Math.abs(x-b.bx)<BASE_IMG[b.t].w*KB*.5+10); // un buisson du fond tomberait devant une porte
+// PIED DÉCORÉ : buissons, rochers et fleurs plantés devant la base de chaque bâtiment (cachés à moitié par l'herbe du milieu) : le bâtiment a l'air posé dans le décor, pas sur un socle
+const PIED_DECO=[['b1',40],['r3',26],['f1',26],['b2',44],['r4',30],['f2',26]],PIED_DECO_Y=-12;
+const piedDeco=(X,x,w)=>{const n=Math.max(2,Math.round(w/70));for(let i=0;i<n;i++){const t=n==1?.5:i/(n-1),h=hs_(Math.round(x)+i*7,41),[k,hh]=PIED_DECO[Math.floor(h*PIED_DECO.length)],im=Spr.img('assets/deco/'+k+'.webp');if(!im.width)continue;
+  const H=hh*(.8+hs_(Math.round(x)+i,43)*.35),W_=im.width*H/im.height,px=x-w*.46+t*w*.92+(hs_(i+Math.round(x),45)-.5)*14;X.save();X.translate(px,GY+PIED_DECO_Y);if(h>.5)X.scale(-1,1);X.drawImage(im,-W_/2,-H,W_,H);X.restore()}};
+const piedsBat=(X,cam,vw)=>S.forEach((b,s)=>{if(SOLO&&s)return;for(const k in b.bat){const h=b.bat[k];if(k=='mare'||k=='ferme')continue;if(h.x<cam-300||h.x>cam+vw+300)continue;piedDeco(X,h.x,BIMG_W(k)*.85)}});
+const planFond=(X,cam,vw)=>{rangs(X,cam,vw,2);decors(X,cam,vw,1);piedsBat(X,cam,vw)}; // plan 2 : le rang d'herbe du fond repasse DEVANT le pied des bâtiments, puis les buissons plantés au fond // rang d'herbe du fond + pierres au dernier plan + décors posés au fond ; les arbres sont dessinés ensuite, puis herbe() referme le sol devant eux
 // ===== PLATEAU EN PROFONDEUR : le sol n'est plus une simple ligne, c'est une bande d'herbe faite de 3 rangs (fond, milieu, devant). =====
 // Les arbres, souches et une partie des décors sont plantés sur le rang du fond : le rang du milieu passe DEVANT leur pied, donc ils sortent de l'herbe au lieu d'être posés dessus.
 // PLAT : pour chaque rang [ligne du sol (px au-dessus de GY), échelle de l'herbe, assombrissement]. Le rang 0 est la texture du sol elle-même.
@@ -217,7 +226,7 @@ const roche=i=>{if(i<0)return ROCS[Math.floor(hs_(i,33)*ROCS.length)];
  while(ROC_SEQ.length<=i){const j=ROC_SEQ.length,d=decorDe(j);let n=null;if(d&&d.k[0][0]=='r'){const o=ROCS.filter(r=>!ROC_VU.slice(-2).includes(r));n=o[Math.floor(hs_(j,33)*o.length)];ROC_VU.push(n)}ROC_SEQ.push(n)}
  return ROC_SEQ[i]};
 const decors=(X,cam,vw,fond)=>{for(let i=Math.floor((cam-120)/DEC_PAS);i*DEC_PAS<cam+vw+120;i++){const d=decorDe(i);if(!d)continue;const x=d.x,roc=d.k[0][0]=='r';
-  if((roc?2:hs_(i,31)<DEC_FOND?1:0)!=fond)continue;const nom=roc?roche(i):d.k[0],im=Spr.img('assets/deco/'+nom+'.webp');
+  if((roc?2:hs_(i,31)<DEC_FOND?1:0)!=fond)continue;if(fond==1&&devantBat(x))continue;const nom=roc?roche(i):d.k[0],im=Spr.img('assets/deco/'+nom+'.webp');
   if(!im.width)continue;const hh=(roc?ROCH[nom]*(d.g?.88:1):d.k[1])*(.85+hs_(i,23)*.3)*(fond==2?ROC_K:fond?.82:1),w=im.width*hh/im.height,y=fond==2?GY+ROC_Y:fond?GY-14:GY+3;ombre(X,x,y-2,w*.5,.2);X.save();X.translate(x,y);if(hs_(i,25)>.5)X.scale(-1,1);X.drawImage(im,-w/2,-hh,w,hh);X.restore()}};
 // herbe() : appelée APRÈS les arbres. Rang du milieu (qui cache le pied des arbres), rang de devant, puis décors et champignons de devant.
 const herbe=(X,cam,vw)=>{rangs(X,cam,vw,1);nd.forEach(n=>{if(n.t=='or')grotte(X,n)});rangs(X,cam,vw,0);decors(X,cam,vw,0);
@@ -271,14 +280,14 @@ const CARPR=3.6,poingTimon=(X,u)=>{const A=ACT.get(u);if(!A||!A.g||!A.cur)return
 // le mineur tire (chariot plein) ou ramène (chariot vide) : le chariot suit à CARDC px derrière lui, le timon rejoint sa main
 const charrette=(X,u,part)=>{const m=u.nd;if(!m)return;const f=u.face||1,rx=u.rx??u.x,ry=u.ry??u.y,c=u.cgo,cs=m.cart||(m.cart={x:null,ang:0,fs:f});let mx=rx-f*3,my=ry-19;const A=ACT.get(u);if(A&&A.g){try{const q=A.g.monde('avbrasG',null,rx,ry,Math.abs(A.fs)<.3?.3*f:A.fs);if(q&&isFinite(q[0])&&isFinite(q[1])){mx=q[0];my=q[1]}}catch(e){}}
  dChar(X,cs,rx-f*CARDC,ry+1,f,u.st=='tire'?3:0,chPal(c),[mx,my],part)}; // passe 1 : caisse et roue derrière le mineur ; passe 2 : le manche (timon sans poignée en T) le long de son corps ; puis son poing est redessiné par-dessus (poingTimon) : la main est AU-DESSUS du manche
-const base=(X,s)=>{const b=S[s],B=BASE_IMG[b.t],im=Spr.img(B.f),w=B.w*KB,h=B.h*KB;X.save();X.translate(b.bx,GY+8);if(s)X.scale(-1,1);if(im.complete&&im.width)X.drawImage(im,-w/2,-h,w,h);X.restore();
- if(b.t>=1)tours(s).forEach(([x,y],k)=>{const w=(ARCH[s]||[])[k]||{},d=b.dir,p=w.ch>0?1-w.ch/TOUR.charge:0,v=w.rel>0?w.rel/.25:0,tg=w.tg&&w.tg.hp>0?w.tg:null,
+const base=(X,s)=>{const b=S[s],B=BASE_IMG[b.t],im=Spr.img(B.f),w=B.w*KB,h=B.h*KB;X.save();X.translate(b.bx,GY+PIED_BASE);if(s)X.scale(-1,1);if(im.complete&&im.width)X.drawImage(im,-w/2,-h,w,h);X.restore();
+ if(b.t>=1)tours(s).forEach(([x,y],k)=>{if(dTour(X,s,k,x,y))return;const w=(ARCH[s]||[])[k]||{},d=b.dir,p=w.ch>0?1-w.ch/TOUR.charge:0,v=w.rel>0?w.rel/.25:0,tg=w.tg&&w.tg.hp>0?w.tg:null,
   ang=tg?Math.max(-.5,Math.min(.9,Math.atan2(tg.y-34-y,Math.abs(tg.x-x))*.8)):0; // p : 0 -> 1 pendant la charge (la corde se tend, la flèche est encochée) ; v : 1 -> 0 juste après le lâcher (la corde vibre) ; le bras se tourne vers la cible
   X.save();X.translate(x,y);X.scale(d,1);X.rotate(ang);X.strokeStyle=O;X.lineWidth=4.5;X.beginPath();X.arc(-4,0,11,-1.15,1.15);X.stroke();X.strokeStyle='#8a5a2b';X.lineWidth=2.5;X.stroke();
   const a=Math.cos(1.15)*11-4,c=Math.sin(1.15)*11,pull=7*Anim.E.io(p)+3*v*Math.sin(v*18);
   if(p>0){X.save();X.translate(a-pull,0);X.scale(.8,.8);fleche(X,22,0,0);X.restore()} // la flèche encochée suit la corde
   X.strokeStyle='#e8e0cf';X.lineWidth=1;X.beginPath();X.moveTo(a,-c);X.lineTo(a-pull,0);X.lineTo(a,c);X.stroke();X.restore()}); // l'arc de chaque tour : la corde se tend pendant la charge, claque au lâcher
- const y=GY+8-h-22;X.fillStyle='#0009';X.fillRect(b.bx-45,y,90,7);X.fillStyle=s?'#ff5d5d':'#4fd18b';X.fillRect(b.bx-45,y,90*Math.max(0,b.hp/b.mx),7);X.fillStyle='#fff';X.font='bold 13px Fredoka,sans-serif';X.textAlign='center';X.lineWidth=3;X.strokeStyle=O;const lb=NOMS[b.t]+(s?' (ennemi)':'');X.strokeText(lb,b.bx,y-6);X.fillText(lb,b.bx,y-6)};
+ const y=GY+PIED_BASE-h-22;X.fillStyle='#0009';X.fillRect(b.bx-45,y,90,7);X.fillStyle=s?'#ff5d5d':'#4fd18b';X.fillRect(b.bx-45,y,90*Math.max(0,b.hp/b.mx),7);X.fillStyle='#fff';X.font='bold 13px Fredoka,sans-serif';X.textAlign='center';X.lineWidth=3;X.strokeStyle=O;const lb=NOMS[b.t]+(s?' (ennemi)':'');X.strokeText(lb,b.bx,y-6);X.fillText(lb,b.bx,y-6)};
 // barricade devant la base : la porte s'ouvre quand les troupes du camp arrivent
 const mur=(X,s)=>{const m=S[s].mur,x=murx(s),c=m.ch;if(!m.lv&&!c)return;const sc=(c?c.lv:m.lv)==2?1.15:1;
  if(c){if(m.lv)batiment(X,'mur',x,!s,1,1);batiment(X,'mur',x,!s,c.p,sc);return}
@@ -315,31 +324,38 @@ const dHalos=(X,cam,vw)=>{if(!LAMP0.length)return;X.save();X.globalCompositeOper
  dLampes=(X,cam,vw)=>{const ob=obsc();X.save();X.globalCompositeOperation='lighter';for(const q of LAMPES){if(q.x<cam-90||q.x>cam+vw+90)continue;const f=fli(q);if(ob>0)lueur(X,q,60*f,.1*ob/Math.max(.01,q.I)*q.I,.05);
   const c=X.createRadialGradient(q.x,q.y,0,q.x,q.y,3.8*f);c.addColorStop(0,'rgba(255,248,200,'+.95*q.I+')');c.addColorStop(.55,'rgba(255,205,90,'+.55*q.I+')');c.addColorStop(1,'rgba(255,160,50,0)');X.fillStyle=c;X.fillRect(q.x-5,q.y-5,10,10)}
   X.restore();LAMP0=LAMPES.slice();LAMPES.length=0};
-const perso=u=>PERSOS[u.ty!='vill'?u.ty:u.job=='or'?'min':u.job=='nour'?'fermier_'+(u.va||'houe'):'buch'];
+const perso=u=>PERSOS[u.ty!='vill'?u.ty:u.job=='or'?'min':u.job=='nour'?'fermier':u.job=='forge'||u.job=='peche'?u.job:'buch'];
 // ---- bûcheron : sprites image par image (assets/bucheron/), machine à états : debout (idle / marche / course / hache) <-> accroupi <-> assis ou allongé (dort) ----
-const BCH=new WeakMap(),bim=(T,n)=>Spr.img(T.dir+n+'.webp'),BVOIS={D:['K'],K:['D','A','T'],A:['K'],T:['K','C'],C:['T']}, // D debout, K accroupi, A assis, T allongé (transition), C couché
+const BCH=new WeakMap(),bim=(T,n)=>Spr.img(T.dir+n+'.webp'),BVOIS={D:['K','S'],K:['D','A','T'],A:['K'],T:['K','C'],C:['T'],S:['D']}, // S : assis sur son tabouret (forgeron) // D debout, K accroupi, A assis, T allongé (transition), C couché
  bsuite=(de,vers)=>{const q=[[de]],vu={[de]:1};while(q.length){const c=q.shift(),l=c[c.length-1];if(l==vers)return c[1]||de;for(const v of BVOIS[l])if(!vu[v]){vu[v]=1;q.push([...c,v])}}return de};
 const BPOSE={K:'accroupi',A:'assis',T:'allonge',C:'dort'};
+// forgeron assis sur son tabouret : 3 images (assets/forgeron/tabouret_1..3, même cadrage, tabouret calé au même endroit), enchaînées en fondu lent
+// TABS = ordre des images, TABD = secondes par image, TABF = durée du fondu
+const TABS=[1,2,3,2],TABD=3.2,TABF=.3;
+function tabouret(X,T,u,x,y,fc,a,B){B.tb=(B.tb||0)+(mode=='play'&&!fin?M.rdt:0);const ph=B.tb/TABD,i=Math.floor(ph)%TABS.length,f=Math.min(1,(ph%1)*TABD/TABF),ua=u.al??1;
+ X.save();X.fillStyle='rgba(0,0,0,.18)';X.beginPath();X.ellipse(x,y+1,22*VH/72,3.5*VH/72,0,0,7);X.globalAlpha=a*ua;X.fill();X.translate(x,y+1);X.scale(fc,1+.012*Math.sin(M.t*1.8+B.ph));
+ for(const[k,al]of[[TABS[(i+TABS.length-1)%TABS.length],Math.min(1,2-2*f)],[TABS[i],Math.min(1,2*f)]])if(al>.01){const im=bim(T,'tabouret_'+k);if(!im.width)continue;const w=im.width*T.k,h=im.height*T.k;X.globalAlpha=a*ua*al;X.drawImage(im,-w*.4,-h,w,h)}
+ X.restore()}
 // bûcheron : debout (repos, marche, coupe, transport, mort) = squelette animé par le moteur, comme le mineur, sur tes nouvelles images ;
 // assis / accroupi / couché = tes images, enchaînées en fondu
-const HUM={bois:{dir:'assets/bucheron/',k:BU.k},or:{dir:'assets/mineur/',k:MK,lampe:{accroupi:[26,100],assis:[47,142]}}}, // les deux : mêmes poses, mêmes transitions ; lampe = position de la lampe à huile dans l'image (poses au sol)
+const HUM={bois:{dir:'assets/bucheron/',k:BU.k},forge:{dir:'assets/forgeron/',k:VH/218},peche:{dir:'assets/bucheron/',k:BU.k},or:{dir:'assets/mineur/',k:MK,lampe:{accroupi:[26,100],assis:[47,142]}},nour:{dir:'assets/fermier/',k:FERK}}, // les deux : mêmes poses, mêmes transitions ; lampe = position de la lampe à huile dans l'image (poses au sol)
  dBuch=(X,u,cam,vw)=>{const T=HUM[u.job],jeu=mode=='play'&&!fin,dt=jeu?M.rdt:mode=='pause'?0:M.rdt;let B=BCH.get(u);if(!B)BCH.set(u,B={n:'D',p:'D',f:1,t:0,fs:u.face||1,ph:Math.random()*6});
- const mort=u.etat=='mort',but=!mort&&u.etat=='dort'?(auFeu(u)?'A':'C'):'D'; // au feu de camp il s'assoit, sinon il s'allonge par terre
+ const mort=u.etat=='mort',but=!mort&&u.etat=='tabouret'?'S':!mort&&u.etat=='dort'?(auFeu(u)?'A':'C'):'D'; // au feu de camp il s'assoit, sinon il s'allonge par terre
  if(B.n!=but&&B.f>=1){B.t+=dt;if(B.t>=(but=='D'?BU.releve:BU.chute)){B.p=B.n;B.n=bsuite(B.n,but);B.t=0;B.f=0}}else if(B.n==but)B.t=0;
  B.f=Math.min(1,B.f+dt/BU.fondu);const e=B.f*B.f*(3-2*B.f),aN=Math.min(1,2*e),aP=B.f>=1?0:Math.min(1,2-2*e);
  dsq(X,u,cam,vw,(B.n=='D'?aN:0)+(B.p=='D'?aP:0)); // le squelette est toujours calculé (pas de saut quand il réapparaît)
  const x=u.rx,y=u.ry;if(x<cam-90||x>cam+vw+90)return;
  B.fs+=(u.face-B.fs)*Math.min(1,dt*10);const fc=Math.abs(B.fs)<.25?.25*(u.face||1):B.fs;
- const pose=(n,a)=>{if(n=='D'||a<=.01)return;const im=bim(T,BPOSE[n]);if(!im.width)return;const w=im.width*T.k,h=im.height*T.k,ua=u.al??1,co=n=='T'||n=='C',
+ const pose=(n,a)=>{if(n=='D'||a<=.01)return;if(n=='S')return tabouret(X,T,u,x,y,fc,a,B);const im=bim(T,BPOSE[n]);if(!im.width)return;const w=im.width*T.k,h=im.height*T.k,ua=u.al??1,co=n=='T'||n=='C',
    sy=n=='A'||n=='C'?1+.015*Math.sin(M.t*(n=='C'?1.3:2)+B.ph):1; // respiration lente
   X.save();X.globalAlpha=a*ua;X.fillStyle='rgba(0,0,0,.18)';X.beginPath();X.ellipse(x,y+1,(co?30:20)*VH/72,Math.max(2.6,(co?4.5:3.5)*VH/72),0,0,7);X.fill();
   X.translate(x,y+1);X.scale(fc,sy);X.drawImage(im,-w/2,-h,w,h);X.restore();
   const L=T.lampe&&T.lampe[BPOSE[n]];if(L)lampe(x+fc*(L[0]-im.width/2)*T.k,y+1+sy*(L[1]-im.height)*T.k,u,a*ua)};
  pose(B.p,aP);pose(B.n,aN)};
-const dsol=(X,u,cam,vw)=>u.ty=='vill'&&(u.job=='bois'||u.job=='or')?dBuch(X,u,cam,vw):dsq(X,u,cam,vw,1);
+const dsol=(X,u,cam,vw)=>u.dedans||u.dansA?0:u.skin&&BOSS_SKIN[u.skin]?dBoss(X,u,cam,vw):u.ty=='vill'&&u.job=='forge'&&u.etat!='tabouret'&&u.etat!='dort'&&u.etat!='mort'?dForge(X,u,cam,vw):u.ty=='vill'&&(u.job=='bois'||u.job=='or'||u.job=='forge'||u.job=='peche'||u.job=='nour')?dBuch(X,u,cam,vw):dsq(X,u,cam,vw,1);
 const dsq=(X,u,cam,vw,ka)=>{const jeu=mode=='play'&&!fin,al=jeu?M.al:1,dt=jeu?M.rdt:mode=='pause'?0:M.rdt;let A=ACT.get(u);if(!A){ACT.set(u,A=new Acteur(perso(u)));A.fs=u.face}
  const x=u.rx=u.ox==null?u.x:u.ox+(u.x-u.ox)*al,y=u.ry=u.oy==null?u.y:u.oy+(u.y-u.oy)*al,at=u.at+(jeu?al/60:0),mort=u.etat=='mort';
- A.ke=u.boss?1.5:1;A.maj(dt,{x,y,etat:u.etat,hp:u.hp,cyc:(at*(u.ty=='vill'?u.cad:TY[u.ty].cad))%1,tm:at,tire:u.st=='tire'||u.st=='cretour'});
+ A.ke=u.boss?1.5:1;A.maj(dt,{x,y,etat:u.etat,pk:u.pk,hp:u.hp,cyc:(at*(u.ty=='vill'?u.cad:TY[u.ty].cad))%1,tm:at,tire:u.st=='tire'||u.st=='cretour'});
  A.fs+=(u.face-A.fs)*Math.min(1,dt*22);const fc=Math.abs(A.fs)<.3?.3*(u.face||1):A.fs; // demi-tour progressif
  if(x<cam-90||x>cam+vw+90||ka<=.01)return;const al2=ka*(mort?Math.max(0,1-Math.max(0,at-.95)/.45):1);
  const ua=u.al??1;X.fillStyle='rgba(0,0,0,'+(.18*ua*ka)+')';X.beginPath();X.ellipse(x,y+1,u.ty=='dino'?26:u.ty=='vill'?13*VH/72:13,u.ty=='dino'?5:u.ty=='vill'?2.8:3.5,0,0,7);X.fill();
@@ -355,20 +371,23 @@ const dsq=(X,u,cam,vw,ka)=>{const jeu=mode=='play'&&!fin,al=jeu?M.al:1,dt=jeu?M.
   X.beginPath();X.ellipse(.6,0,2.6,2.1,0,0,7);X.fill();X.stroke(); // paume
   for(const[o,l]of[[-1.3,2.4],[-.2,2.8],[.9,2.6],[1.8,2]]){X.beginPath();X.moveTo(2.4,o);X.lineTo(2.4+l,o*1.15);X.lineWidth=1.9;X.strokeStyle='#22140d';X.stroke();X.lineWidth=1.05;X.strokeStyle='#93654c';X.stroke()} // doigts
   X.beginPath();X.moveTo(.8,-1.8*fc);X.lineTo(2.2,-3.2*fc);X.lineWidth=1.9;X.strokeStyle='#22140d';X.stroke();X.lineWidth=1.05;X.strokeStyle='#93654c';X.stroke();X.restore()} // pouce
- if(por&&u.job=='nour'){const q=g.monde('torse',null,x,y,fc);X.save();X.translate(q[0]-fc*9*VH/72,q[1]+6*VH/72);X.rotate(-fc*.5+.05*Math.sin(A.ph*TAU*2));X.scale(VH/72,VH/72);for(let i=-3;i<=3;i++){X.strokeStyle=O;X.lineWidth=3;X.beginPath();X.moveTo(0,8);X.lineTo(i*3.2,-16);X.stroke();X.strokeStyle='#e3bd55';X.lineWidth=1.7;X.stroke();X.fillStyle='#f0cf5a';X.beginPath();X.ellipse(i*3.4,-19,2,4.5,i*.12,0,7);X.fill();X.lineWidth=.8;X.strokeStyle='#8f6c2a';X.stroke()}X.fillStyle='#b3261e';X.fillRect(-4,-1,8,3);X.restore()}}; // gerbe de blé sur l'épaule
+};
 M.onDraw=(X,cam,vw)=>{const y0=M.y0,y1=M.y1,BJ=Spr.img('assets/fond-jour.webp'),BN=Spr.img('assets/fond-nuit.webp'),ob=obsc();
  // arrière-plan : plan 1 (gauche) + plan 2 (droite) sur toute la largeur du monde, sans répétition ; la nuit, fondu vers les plans nocturnes
  if(BJ.width){const r=BJ.width/BJ.height;let top=Math.min(-70,y0-2),bh=H-top;if(bh*r<vw*1.05){bh=vw*1.05/r;top=H-bh}const bw=bh*r,p=M.W>vw?(bw-vw)/(M.W-vw):0,x=cam-cam*p;
   if(ob<1)X.drawImage(BJ,x,top,bw,bh);if(ob>0&&BN.width){X.globalAlpha=ob;X.drawImage(BN,x,top,bw,bh);X.globalAlpha=1}}else{X.fillStyle='#2a1d3a';X.fillRect(cam,y0,vw,y1-y0)}
+ ciel(X,cam,vw,y0);
  if(y1>H+8){const ro=Spr.img('assets/roche.webp');X.fillStyle='#2e2823';X.fillRect(cam,H,vw,y1-H+2);if(ro.width){if(!ROC){const q=document.createElement('canvas'),w=ro.width,h=ro.height;q.width=w*2;q.height=h;const x=q.getContext('2d');x.drawImage(ro,0,0);x.translate(2*w,0);x.scale(-1,1);x.drawImage(ro,0,0);ROC=q}
    const hs=(H+8-GY)/(1-34/320),w=hs*2*971/320,rh=w*ROC.height/ROC.width;for(let y=H+7,r=0;y<y1;y+=rh-1,r++)for(let x=Math.floor((cam-r*w*.37)/w)*w+r*w*.37-w;x<cam+vw;x+=w)X.drawImage(ROC,x,y,w+.5,rh)}} // roche profonde : même échelle que le sol, rangées décalées
- sol(X,cam,vw);DT.forEach(n=>{if(n.x>cam-300&&n.x<cam+vw+300)arbre(X,n)});nd.forEach(n=>{if(n.t!='or')arbre(X,n)});herbe(X,cam,vw);nd.forEach(n=>{if(n.t=='or')entree(X,n)});(SOLO?[0]:[0,1]).forEach(s=>{champ(X,s);const b=S[s];b.mais.forEach((h,i)=>{if(h.rang){X.filter='brightness(.8)';batiment(X,'maison'+(h.v||1),h.x,s,h.done?1:h.p,.92);X.filter='none'}});chantiers(b).forEach(h=>{if(!(h.k=='maison'&&h.rang))chantier(X,h,s)})});base(X,0);mur(X,0);if(!SOLO){base(X,1);mur(X,1)}S.forEach(b=>b.feux.forEach(F=>{if(F.x>cam-150&&F.x<cam+vw+150)feuCamp(X,F)})); // maisons sur 2 rangs (effet de profondeur), puis les bases et les barricades
+ sol(X,cam,vw);DT.forEach(n=>{if(n.x>cam-300&&n.x<cam+vw+300)arbre(X,n)});nd.forEach(n=>{if(n.t!='or')arbre(X,n)}); // plan 1 : arbres
+ (SOLO?[0]:[0,1]).forEach(s=>{const b=S[s];b.mais.forEach(h=>{if(h.rang){X.filter='brightness(.8)';batiment(X,'maison'+(h.v||1),h.x,s,h.done?1:h.p,.92,PIED_RANG);X.filter='none'}});chantiers(b).forEach(h=>{if(!(h.k=='maison'&&h.rang)&&!(h.k=='mare'&&h.done))chantier(X,h,s)})});base(X,0);if(!SOLO)base(X,1);planFond(X,cam,vw);(SOLO?[0]:[0,1]).forEach(s=>{const P=S[s].bat.mare;if(P&&P.done&&P.x>cam-400&&P.x<cam+vw+400){X.save();X.beginPath();X.rect(P.x-400,0,800,GY+2);X.clip();batiment(X,'mare',P.x,s,1,1,PIED_MARE);if(typeof dMare=='function')dMare(X,P);X.restore()}}); // la mare : un plan plus près (devant l'herbe du fond, derrière l'herbe du milieu) ; plan 1 : maisons du 2e rang, bâtiments, bases
+ (SOLO?[0]:[0,1]).forEach(s=>champ(X,s));herbe(X,cam,vw);nd.forEach(n=>{if(n.t=='or')entree(X,n)});mur(X,0);if(!SOLO)mur(X,1);S.forEach(b=>b.feux.forEach(F=>{if(F.x>cam-150&&F.x<cam+vw+150)feuCamp(X,F)})); // plan 2 (herbe qui cache leur pied), puis plan 3 : champ, barricades, feux de camp
 
  for(const q of pl)fleche(X,q.x,GY-1,q.r,Math.min(1,q.l));
  const brou=!CH.carte;
  dHalos(X,cam,vw);
  [...un].sort((a,b)=>a.y-b.y).forEach(u=>{if((brou&&u.s&&u.x>VIS+20)||(u.al??1)<.02){u.rx=u.x;u.ry=u.y;return}const chv=(u.st=='tire'||u.st=='cretour')&&u.job=='or'&&u.hp>0&&(u.rx??u.x)>cam-130&&(u.rx??u.x)<cam+vw+130;if(chv)charrette(X,u,1);dsol(X,u,cam,vw);if(chv){charrette(X,u,2);poingTimon(X,u)}if(u.hp>0&&u.rx>cam-40&&u.rx<cam+vw+40){const h=u.ty=='vill'?VH+4:TY[u.ty].h,by=u.ry-h-(u.etat=='dort'?-22:3);X.fillStyle='#0008';X.fillRect(u.rx-12,by,24,2.6);X.fillStyle=u.som>FAT.lent?'#6fb6ff':'#ff9a3c';X.fillRect(u.rx-12,by,24*u.som,2.6); // barre de sommeil
-   if(u.etat=='dort'){const t=(M.t*.6+u.i*.37)%1;X.globalAlpha=1-t;X.fillStyle='#dfeaff';X.font='bold '+(9+t*7)+'px Fredoka,sans-serif';X.fillText('z',u.rx+8+t*10,u.ry-h+30-t*26);X.globalAlpha=1}}if(u.boss&&u.hp>0){const h=TY[u.ty].h*1.5;X.fillStyle='#000a';X.fillRect(u.rx-34,u.ry-h-14,68,7);X.fillStyle='#ff3b3b';X.fillRect(u.rx-34,u.ry-h-14,68*u.hp/u.mx,7);X.font='bold 13px Fredoka,sans-serif';X.textAlign='center';X.lineWidth=3;X.strokeStyle='#1a0d05';X.strokeText('👑 Chef ennemi',u.rx,u.ry-h-20);X.fillStyle='#ffd27a';X.fillText('👑 Chef ennemi',u.rx,u.ry-h-20)}
+   if(u.etat=='dort'){const t=(M.t*.6+u.i*.37)%1;X.globalAlpha=1-t;X.fillStyle='#dfeaff';X.font='bold '+(9+t*7)+'px Fredoka,sans-serif';X.fillText('z',u.rx+8+t*10,u.ry-h+30-t*26);X.globalAlpha=1}}if(u.boss&&u.hp>0){const h=TY[u.ty].h*1.5;X.fillStyle='#000a';X.fillRect(u.rx-34,u.ry-h-14,68,7);X.fillStyle='#ff3b3b';X.fillRect(u.rx-34,u.ry-h-14,68*u.hp/u.mx,7);X.font='bold 13px Fredoka,sans-serif';X.textAlign='center';X.lineWidth=3;X.strokeStyle='#1a0d05';const nb=u.skin&&BOSS_SKIN[u.skin]&&BOSS_SKIN[u.skin].n?'👑 '+BOSS_SKIN[u.skin].n:'👑 Chef ennemi';X.strokeText(nb,u.rx,u.ry-h-20);X.fillStyle='#ffd27a';X.fillText(nb,u.rx,u.ry-h-20)}
   else if(u.hp<u.mx&&u.hp>0){const h=u.ty=='vill'?VH+4:TY[u.ty].h;X.fillStyle='#0009';X.fillRect(u.rx-14,u.ry-h-8,28,4);X.fillStyle=u.s?'#ff5d5d':'#4fd18b';X.fillRect(u.rx-14,u.ry-h-8,28*u.hp/u.mx,4)}});
  for(const q of pj){if(q.k=='fleche')fleche(X,q.x,q.y,Math.atan2(q.vy,q.vx));else{X.fillStyle='#9a9285';X.strokeStyle=O;X.lineWidth=1.6;X.beginPath();X.arc(q.x,q.y,3.6,0,7);X.fill();X.stroke()}}
  for(const a of fx){X.globalAlpha=(a.a||1)*Math.min(1,a.l/.3);const g=X.createRadialGradient(a.x,a.y,0,a.x,a.y,a.r);g.addColorStop(0,a.c);g.addColorStop(.6,a.c);g.addColorStop(1,'#0000');X.fillStyle=g;X.beginPath();X.arc(a.x,a.y,a.r,0,7);X.fill();X.globalAlpha=1}
@@ -379,7 +398,7 @@ M.onDraw=(X,cam,vw)=>{const y0=M.y0,y1=M.y1,BJ=Spr.img('assets/fond-jour.webp'),
   nd.forEach(n=>{if(n.t!='or')return;flammesGrotte(n).forEach(([x,y],i)=>{const f=.92+.06*Math.sin(M.t*8.3+i*2.1+n.x)+.03*Math.sin(M.t*14.7+i*5+n.x);lum(x,y,74*f,.3);lum(x,y,26*f,.34)})}); // la nuit, les deux lanternes de la grotte éclairent la roche et l'herbe
   S.forEach((b,i)=>{b.feux.forEach(F=>lum(F.x,GY-26,190*(F.a||0)*(.93+.07*Math.sin(M.t*9+F.x)+.03*Math.sin(M.t*14.3)),.55));if(i&&(SOLO||brou&&b.bx>S[0].exp))return;lum(b.bx,GY-50,190,.3);chantiers(b).forEach(h=>{if(h.done&&h.k!='maison')lum(h.x,GY-30,70,.22)}) /* maisons : lumière des fenêtres seulement si quelqu'un y est (jeu/maisons.js) */});X.globalCompositeOperation='source-over'}
 
- dLampes(X,cam,vw);
+ chaleur(X,cam,vw,y0);meteoDraw(X,cam,vw,y0,y1);lucioles(X,cam,vw);dLampes(X,cam,vw);
  if(brou){const e=S[0].exp,v=Math.min(VIS,e);if(v<cam+vw){const g=X.createLinearGradient(v-60,0,v+60,0);g.addColorStop(0,'rgba(8,7,14,0)');g.addColorStop(1,'rgba(8,7,14,.5)');X.fillStyle=g;X.fillRect(v-60,y0,Math.max(0,cam+vw-v+60),y1-y0)} // zone déjà explorée mais plus surveillée : grisée, sans les unités ennemies
   nuees(X,cam,vw,y0,y1,e)}
  X.font='bold 18px Fredoka,sans-serif';X.textAlign='center';X.lineWidth=4;X.strokeStyle=O;tx.forEach(a=>{X.globalAlpha=Math.min(1,a.l);if(a.ics){const L=a.ics.map(([n,q])=>{const im=Spr.img('assets/chariot/ic_'+n+'.webp'),h=18,iw=im.width?im.width*h/im.height:h;return[im,'+'+q,X.measureText('+'+q).width,iw,h]}),W=L.reduce((t,q)=>t+q[2]+q[3]+9,-9);let x=a.x-W/2;X.textAlign='left';for(const[im,t,tw,iw,h]of L){X.strokeText(t,x,a.y);X.fillStyle='#ffe08a';X.fillText(t,x,a.y);x+=tw+2;if(im.width)X.drawImage(im,x,a.y-h+3,iw,h);x+=iw+9}X.textAlign='center'}else{X.strokeText(a.t,a.x,a.y);X.fillStyle='#ffe08a';X.fillText(a.t,a.x,a.y)}});X.globalAlpha=1};
@@ -400,7 +419,38 @@ const bouton=(tab,act,lib,dis,pr)=>{const b=document.createElement('button');b.o
  bouton(2,bMur,()=>{const m=s.mur,R=MUR[m.lv+1];return m.ch?L('🧱 Barricade en chantier…','🧱…'):R?L(`🧱 ${R.n} · ${cout(R.or,0,R.bois)}`,`🧱 ${cout(R.or,0,R.bois)}`):L('🧱 Barricade max','🧱 MAX')},()=>{const m=s.mur,R=MUR[m.lv+1];return!R||!!m.ch||s.bois<R.bois||s.or<R.or});
  bouton(2,bUp,()=>{const c=COUT_UP[s.t];return c?L(`🏰 Améliorer · ${cout(COUT_UP_OR[s.t],0,c)}`,`🏰 ${cout(COUT_UP_OR[s.t],0,c)}`):L('🏰 Niveau max','🏰 MAX')},()=>!COUT_UP[s.t]||s.bois<COUT_UP[s.t]||s.or<COUT_UP_OR[s.t]);
  bouton(-1,boule,()=>s.fc>=1?L('🔥 Boule de feu · PRÊTE','🔥 PRÊT'):L(`🔥 Boule de feu ${Math.floor(s.fc*100)} %`,`🔥 ${Math.floor(s.fc*100)}%`),()=>s.fc<1,()=>s.fc)}
-function hud(){const s=S[0];$('g').textContent=Math.floor(s.or);$('w').textContent=Math.floor(s.bois);$('n').textContent=Math.floor(s.nour);$('fe').textContent=Math.floor(s.fer);$('ag').textContent=Math.floor(s.argent);const mt_=bati(0,'forge')||s.fer>0||s.argent>0;$('pfe').hidden=!mt_;$('tr').textContent=NOMS[s.t];if(SOLO){const mm=Math.max(0,Math.ceil(SV.t)),tt=Math.floor(mm/60)+':'+String(mm%60).padStart(2,'0');$('sv').textContent=SV.n+'/'+SV.liste.length+(SV.file.length||SV.enc?' ⚔':SV.n<SV.liste.length?' · '+tt:' ✔')}$('hr').textContent=(nuit()?'🌙 Nuit ':'☀️ Jour ')+jourN();$('pp').textContent=pop(0)+'/'+cap(0);$('ng').textContent=un.filter(u=>u.s==0&&u.hp>0&&u.ty!='vill').length;
+function hud(){const s=S[0];dbgMaj();$('g').textContent=Math.floor(s.or);$('w').textContent=Math.floor(s.bois);$('n').textContent=Math.floor(s.nour);$('fe').textContent=Math.floor(s.fer);$('ag').textContent=Math.floor(s.argent);const mt_=bati(0,'forge')||s.fer>0||s.argent>0;$('pfe').hidden=!mt_;$('tr').textContent=NOMS[s.t];if(SOLO){const mm=Math.max(0,Math.ceil(SV.t)),tt=Math.floor(mm/60)+':'+String(mm%60).padStart(2,'0');$('sv').textContent=SV.n+'/'+SV.liste.length+(SV.file.length||SV.enc?' ⚔':SV.n<SV.liste.length?' · '+tt:' ✔')}$('hr').textContent=(nuit()?'🌙 Nuit ':'☀️ Jour ')+jourN()+' · '+saison().e+' '+saison().n;$('pp').textContent=pop(0)+'/'+cap(0);$('ng').textContent=un.filter(u=>u.s==0&&u.hp>0&&u.ty!='vill').length;
  [...$('tabs').children].forEach((b,i)=>b.classList.toggle('on',i==onglet));
  for(const q of BTN){const v=q.tab<0||q.tab==onglet;q.b.hidden=!v;if(!v)continue;const t=q.lib();if(q.b.textContent!==t)q.b.textContent=t;q.b.disabled=!!q.dis();q.b.style.setProperty('--p',(q.pr?q.pr()*100:0)+'%')}}
 setInterval(hud,150);
+// ===== FORGERON DEHORS : planches HD (assets/forgeron/f_*), comme dans la forge et l'armurerie =====
+// il marche marteau sur l'épaule, ou avec la pièce qu'il vient de forger dans les bras (planche choisie selon la pièce : FPORTE)
+const FPORTE={epee:'porte_epee',maillet:'marche_marteau',arc:'porte_arc',casque:'porte_casque',bouclier:'porte_bouclier',armure:'porte_armure',hache:'porte_epee',lance:'porte_epee',fronde:'marche_marteau'},
+ FDEH={k:VH*1.12/275,pas:8.5}; // taille dehors (le forgeron mesure ~275 px sur ses planches), px de jeu parcourus par image de marche
+const forgeAnim=u=>u.port=='arme'?(FPORTE[u.pk]||'porte_epee'):'marche_marteau';
+const FPAS=new WeakMap();
+function dForge(X,u,cam,vw){const al=mode=='play'&&!fin?M.al:1,x=u.rx=u.ox==null?u.x:u.ox+(u.x-u.ox)*al,y=u.ry=u.oy==null?u.y:u.oy+(u.y-u.oy)*al;if(x<cam-90||x>cam+vw+90)return;let P=FPAS.get(u);if(!P)FPAS.set(u,P={lx:x,d:0});P.d+=Math.abs(x-P.lx);P.lx=x;
+ const n=forgeAnim(u),A=FA[n],marche=u.etat=='marche'||u.etat=='porte',i=marche?Math.floor(P.d/FDEH.pas)%A[0]:0,im=faImg(n,i),k=FDEH.k,f=u.face||1;
+ X.save();X.globalAlpha=u.al??1;X.fillStyle='rgba(0,0,0,.18)';X.beginPath();X.ellipse(x,y+1,20*VH/72,3.5*VH/72,0,0,7);X.fill();
+ if(im.width){X.translate(x,y+1);X.scale(f*k,k);X.drawImage(im,-A[1],-A[2])}X.restore()}
+
+// ===== BOSS AVEC LEUR PROPRE PLANCHE (assets/boss/<skin>_<geste>_NN.webp, dessinés tournés vers la GAUCHE) =====
+// n : nom affiché · h : hauteur à l'écran (px de jeu) · ax, ay : milieu des pieds dans les images · nb : images par geste · pas : px parcourus par image de marche
+const BOSS_SKIN={
+ leg:{h:60,ax:192.5,ay:260,hi:252,nb:{marche:6,attaque:6,touche:3,mort:3},pas:7,fpsMort:5}, // légionnaire d'Osric (niveau 1), pas de nom affiché : soldat anonyme
+ arch:{h:60,ax:167,ay:273,hi:251,nb:{marche:6,attaque:6,touche:3,mort:3},pas:7,fpsMort:5}, // archer d'Osric (niveau 1), tire des flèches
+ col:{n:'Colosse d\'Osric',h:125,ax:181,ay:293,hi:256,nb:{marche:6,attaque:6,touche:3,mort:3},pas:9,fpsMort:4}, // mini-boss de l'armée d'Osric (niveau 1, puis les niveaux contre Osric)
+ azg:{n:'Azghâlmir, le Héraut du Givre',h:125,ax:170,ay:277,hi:257,nb:{marche:6,attaque:6,touche:3,mort:3},pas:9,fpsMort:4}};
+const BOSSV=new WeakMap();
+function dBoss(X,u,cam,vw){const Bk=BOSS_SKIN[u.skin],jeu=mode=='play'&&!fin,al=jeu?M.al:1,dt=jeu?M.rdt:mode=='pause'?0:M.rdt;
+ const x=u.rx=u.ox==null?u.x:u.ox+(u.x-u.ox)*al,y=u.ry=u.oy==null?u.y:u.oy+(u.y-u.oy)*al;if(x<cam-200||x>cam+vw+200)return;
+ let V=BOSSV.get(u);if(!V)BOSSV.set(u,V={lx:x,d:0,hp:u.hp,tt:0,tm:0});V.d+=Math.abs(x-V.lx);const bouge=Math.abs(x-V.lx)>.05;V.lx=x;
+ if(u.hp<V.hp-.5&&u.hp>0)V.tt=.35;V.hp=u.hp;V.tt=Math.max(0,V.tt-dt); // coup reçu : 0,35 s
+ let g='marche',i=0;
+ if(u.etat=='mort'||u.hp<=0){g='mort';V.tm+=dt;i=Math.min(Bk.nb.mort-1,Math.floor(V.tm*Bk.fpsMort))}
+ else if(V.tt>0){g='touche';i=Math.min(2,Math.floor((.35-V.tt)/.35*3))}
+ else if(u.etat=='frappe'){g='attaque';i=Math.floor(((u.at*TY[u.ty].cad)%1)*Bk.nb.attaque)}
+ else if(bouge||u.etat=='marche'){i=Math.floor(V.d/Bk.pas)%Bk.nb.marche}
+ const im=Spr.img('assets/boss/'+u.skin+'_'+g+'_'+String(i+1).padStart(2,'0')+'.webp'),k=Bk.h/Bk.hi,f=u.face||-1;
+ X.save();X.globalAlpha=(u.al??1)*(g=='mort'?Math.max(0,Math.min(1,4-V.tm)):1);X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(x,y+1,Bk.h*.32,Bk.h*.05,0,0,7);X.fill();
+ if(im.width){X.translate(x,y+1);X.scale(-f*k,k);X.drawImage(im,-Bk.ax,-Bk.ay)}X.restore()}

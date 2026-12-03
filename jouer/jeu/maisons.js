@@ -14,7 +14,7 @@ let GLO=null;const glo=()=>{if(GLO)return GLO;const c=document.createElement('ca
 const occN=()=>{for(const b of S)for(const h of b.mais)h.n=0;for(const u of un)if(u.st=='dedans'&&u.hp>0&&u.dom&&u.dom.k=='maison')u.dom.n=(u.dom.n||0)+1};
 const placesM=h=>MAISON[h.v||1].places;
 // point d'une image de maison -> monde (la maison est posée au pied sur GY+5, retournée côté ennemi, réduite à 92 % au rang du fond)
-const ptMaison=(h,s,px,py)=>{const k='maison'+(h.v||1),im=bimg(k);if(!im.width)return null;const sc=h.rang?.92:1,e=BIMG[k][1]*sc/im.height;return[h.x+(px-im.width/2)*e*(s?-1:1),GY+5-(im.height-py)*e]};
+const ptMaison=(h,s,px,py)=>{const k='maison'+(h.v||1),im=bimg(k);if(!im.width)return null;const sc=h.rang?.92:1,e=BIMG[k][1]*sc/im.height;return[h.x+(px-im.width/2)*e*(s?-1:1),GY+(h.rang?PIED_RANG:PIED)-(im.height-py)*e]};
 
 const INT={on:0,vue:0,h:null};
 {const od=M.onDraw;M.onDraw=(X,cam,vw)=>{if(INT.vue)return; // vue intérieure ouverte : on ne dessine pas le plateau (il est caché derrière le fond flou)

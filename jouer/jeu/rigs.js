@@ -5,6 +5,7 @@ const {Rig,Acteur,E,piste,lerp:mix,cl:borne,fr:frac,TAU}=Anim;
 const jambe=(s,z,h,g,c,p,r=6)=>[['cuisse'+s,'bassin',h,g,z,r],['tibia'+s,'cuisse'+s,g,c,z,r],['pied'+s,'tibia'+s,c,p,z,4]];
 const KV=VH/220; // même hauteur que le bûcheron image par image (VH dans donnees.js)
 const MK=VH/238,MN=n=>'assets/mineur/'+n+'.webp',MJ=(s,z,h,g,c,p,r=8)=>[['cuisse'+s,'bassin',h,g,z,r],['tibia'+s,'cuisse'+s,g,c,z,r-1],['pied'+s,'tibia'+s,c,p,z,r+4]]; // mineur : UNE échelle pour toutes ses poses (debout = 238 px d'image -> VH px), jambes épaisses
+const FERK=VH/247,FN=n=>'assets/fermier/'+n+'.webp',FJ=(s,z,h,g,c,p,r=12)=>[['cuisse'+s,'bassin',h,g,z,r],['tibia'+s,'cuisse'+s,g,c,z,r-1],['pied'+s,'tibia'+s,c,p,z,r-2]]; // fermier : UNE échelle pour toutes ses poses (debout = 247 px d'image -> VH px)
 const RIGS={
  bucheron:{idle:new Rig({img:'assets/pnj/bucheron-idle.webp',anc:[56,220],k:KV,mou:{cheveux:.35,tete:.7},os:[
    ['bassin',null,[50,128],[50,112],5,10,[[34,120],[68,120],[62,142],[40,142]]],['torse','bassin',[52,112],[60,50],5,16],['tete','torse',[60,50],[70,10],6,15],['cheveux','tete',[46,26],[14,40],6,6],
@@ -79,30 +80,32 @@ const RIGS={
    ['brasG','torse',[100,62],[145,92],8,13],['avbrasG','brasG',[145,92],[118,122],8,14],['brasD','torse',[112,70],[130,100],7,11],['avbrasD','brasD',[130,100],[150,128],7,12],
    ['outil','avbrasG',[112,128],[205,138],9,10,[[112,128],[205,138],[200,92],[212,138],[200,172]]],
    ...MJ('G',3,[60,125],[40,150],[22,170],[40,184]),...MJ('D',2,[90,130],[115,155],[125,172],[160,184])]})},
- fermier_houe:{idle:new Rig({img:'assets/pnj/fermier-houe-idle.webp',anc:[62,220],k:KV,mou:{tete:.7},os:[
-   ['bassin',null,[62,128],[62,112],5,10,[[45,122],[82,122],[78,138],[48,138]]],['torse','bassin',[62,112],[72,50],5,16],['tete','torse',[72,48],[78,8],6,15],
-   ['brasG','torse',[32,60],[25,95],8,6],['avbrasG','brasG',[25,95],[38,122],8,6],['brasD','torse',[88,62],[98,100],7,5],['avbrasD','brasD',[98,100],[112,120],7,5],['outil','avbrasD',[112,120],[150,113],9,3,[[2,128],[150,113],[160,112],[152,145]]],
-   ...jambe('G',3,[48,140],[35,170],[28,200],[20,216]),...jambe('D',2,[75,140],[85,172],[88,200],[110,214])]}),
-  leve:new Rig({img:'assets/pnj/fermier-houe-leve.webp',anc:[70,233],k:KV,mou:{tete:.7},os:[
-   ['bassin',null,[76,150],[76,134],5,10,[[55,138],[100,138],[96,156],[58,156]]],['torse','bassin',[76,134],[88,86],5,16],['tete','torse',[92,84],[98,45],6,14],
-   ['brasG','torse',[62,78],[45,52],8,7],['avbrasG','brasG',[45,52],[62,15],8,6],['outil','avbrasG',[62,15],[155,36],9,3,[[10,38],[5,5],[155,38]]],
-   ['brasD','torse',[115,80],[132,60],7,7],['avbrasD','brasD',[132,60],[125,28],7,6],
-   ...jambe('G',3,[60,160],[38,187],[15,211],[8,228]),...jambe('D',2,[95,160],[118,174],[106,212],[126,226])]})},
- fermier_pelle:{idle:new Rig({img:'assets/pnj/fermier-pelle-idle.webp',anc:[62,220],k:KV,mou:{tete:.7},os:[
-   ['bassin',null,[62,128],[62,112],5,10,[[45,122],[82,122],[78,138],[48,138]]],['torse','bassin',[62,112],[72,50],5,16],['tete','torse',[72,48],[78,8],6,15],
-   ['brasG','torse',[32,60],[25,95],8,6],['avbrasG','brasG',[25,95],[38,122],8,6],['brasD','torse',[88,62],[98,100],7,5],['avbrasD','brasD',[98,100],[112,120],7,5],['outil','avbrasD',[112,120],[150,113],9,3,[[2,128],[138,117],[133,50],[129,172],[114,182],[128,214],[143,182]]],
-   ...jambe('G',3,[48,140],[35,170],[28,200],[20,216]),...jambe('D',2,[75,140],[85,172],[88,200],[110,214])]}),
-  leve:new Rig({img:'assets/pnj/fermier-pelle-leve.webp',anc:[70,233],k:KV,mou:{tete:.7},os:[
-   ['bassin',null,[76,150],[76,134],5,10,[[55,138],[100,138],[96,156],[58,156]]],['torse','bassin',[76,134],[88,86],5,16],['tete','torse',[92,84],[98,45],6,14],
-   ['brasG','torse',[62,78],[45,52],8,7],['avbrasG','brasG',[45,52],[62,15],8,6],['outil','avbrasG',[62,15],[155,36],9,3,[[20,5],[5,26],[36,14],[155,34]]],
-   ['brasD','torse',[115,80],[132,60],7,7],['avbrasD','brasD',[132,60],[125,28],7,6],
-   ...jambe('G',3,[60,160],[38,187],[15,211],[8,228]),...jambe('D',2,[95,160],[118,174],[106,212],[126,226])]})},
- guer:{idle:new Rig({img:'assets/torak.png',anc:[118,240],k:76/240,cell:14,mou:{cheveux:.35,tete:.7},os:[
+ // fermier (nouvelles images, assets/fermier/) : repos/marche = idle, houe sur l'épaule = leve, coup de houe = coup, gerbe dans les bras = porte
+ fermier:{idle:new Rig({img:FN('idle'),anc:[80,243],k:FERK,cell:6,mou:{tete:.7},os:[
+   ['bassin',null,[72,152],[75,130],5,10,[[42,134],[105,134],[108,170],[48,172]]],['torse','bassin',[75,130],[88,64],5,24],['tete','torse',[92,68],[106,12],6,30],
+   ['outil','torse',[8,172],[45,34],4,5,[[8,172],[45,34],[14,42]]],
+   ['brasG','torse',[52,88],[44,120],8,14],['avbrasG','brasG',[44,120],[50,165],8,14],['brasD','torse',[112,90],[126,120],7,9],['avbrasD','brasD',[126,120],[133,152],7,11],
+   ...FJ('G',3,[62,158],[54,188],[48,214],[70,238]),...FJ('D',2,[92,158],[112,188],[108,214],[142,238])]}),
+  leve:new Rig({img:FN('leve'),anc:[80,243],k:FERK,cell:6,mou:{tete:.7},os:[
+   ['bassin',null,[85,155],[85,133],5,10,[[52,140],[118,140],[120,175],[58,178]]],['torse','bassin',[85,133],[100,62],5,26],['tete','torse',[105,66],[120,10],6,32],
+   ['outil','torse',[16,58],[182,108],4,5,[[16,58],[22,20],[100,60],[182,108]]],
+   ['brasG','torse',[78,68],[66,100],8,15],['avbrasG','brasG',[66,100],[88,50],8,15],['brasD','torse',[128,86],[152,118],7,10],['avbrasD','brasD',[152,118],[160,94],7,12],
+   ...FJ('G',3,[75,165],[52,192],[28,212],[40,238]),...FJ('D',2,[105,165],[127,195],[122,212],[152,236])]}),
+  coup:new Rig({img:FN('coup'),anc:[92,213],k:FERK,cell:6,mou:{tete:.7},os:[
+   ['bassin',null,[85,130],[92,110],5,12,[[60,108],[125,108],[128,145],[66,148]]],['torse','bassin',[92,110],[130,70],5,26],['tete','torse',[136,72],[152,18],6,30],
+   ['brasG','torse',[115,92],[135,118],8,13],['avbrasG','brasG',[135,118],[150,142],8,13],['outil','avbrasG',[105,125],[238,200],9,6,[[105,125],[225,170],[238,200]]],
+   ...FJ('G',3,[75,138],[50,162],[26,184],[46,208]),...FJ('D',2,[110,142],[135,168],[125,190],[165,208])]}),
+  porte:new Rig({img:FN('porte'),anc:[85,222],k:FERK,cell:6,mou:{tete:.7},os:[
+   ['bassin',null,[85,135],[85,115],5,10,[[60,118],[120,118],[122,150],[65,152]]],['torse','bassin',[85,115],[95,62],5,24],['tete','torse',[100,64],[112,15],6,28],
+   ['charge','torse',[110,100],[175,85],6,25,[[70,115],[130,50],[210,55],[210,100],[150,125],[130,165],[80,165]]],
+   ['brasG','torse',[85,85],[92,118],8,14],['avbrasG','brasG',[92,118],[138,112],8,14],['brasD','torse',[100,90],[120,115],7,9],['avbrasD','brasD',[120,115],[148,115],7,10],
+   ...FJ('G',3,[75,140],[52,168],[25,190],[40,216]),...FJ('D',2,[100,140],[118,170],[118,195],[160,214])]})},
+ guer:{idle:new Rig({img:'assets/pnj/bucheron-idle.webp',anc:[118,240],k:76/240,cell:14,mou:{cheveux:.35,tete:.7},os:[
    ['bassin',null,[120,128],[125,110],5,14,[[105,112],[150,105],[150,135],[100,140]]],['torse','bassin',[125,110],[162,55],5,18],['tete','torse',[165,52],[180,10],6,16],['cheveux','tete',[160,25],[125,12],6,5],
    ['brasG','torse',[128,45],[86,45],4,8],['avbrasG','brasG',[86,45],[57,90],4,7],['brasD','torse',[172,78],[181,102],8,5],['avbrasD','brasD',[181,102],[212,107],8,5],['outil','avbrasD',[212,107],[240,62],8,6,[[200,130],[240,62]]],
    ['cuisseG','bassin',[100,148],[62,172],3,10],['tibiaG','cuisseG',[62,172],[25,195],3,7],['piedG','tibiaG',[25,195],[8,232],3,5],
    ['cuisseD','bassin',[138,140],[180,152],6,10],['tibiaD','cuisseD',[180,152],[128,190],6,8],['piedD','tibiaD',[128,190],[128,228],6,5]]})},
- fron:{idle:new Rig({img:'assets/brak.png',anc:[85,236],k:84/240,cell:14,mou:{tete:.7},os:[
+ fron:{idle:new Rig({img:'assets/pnj/bucheron-idle.webp',anc:[85,236],k:84/240,cell:14,mou:{tete:.7},os:[
    ['bassin',null,[78,130],[78,112],5,10,[[58,125],[100,125],[92,150],[66,150]]],['torse','bassin',[78,112],[80,68],5,18],['tete','torse',[80,62],[76,22],6,15],
    ['brasG','torse',[52,64],[15,82],7,6],['avbrasG','brasG',[15,82],[62,68],7,5],['brasD','torse',[105,62],[140,58],8,6],['avbrasD','brasD',[140,58],[168,48],8,5],['outil','avbrasD',[168,48],[168,10],8,4,[[175,68],[168,30],[146,8],[168,30],[172,4]]],
    ...jambe('G',3,[55,140],[40,172],[25,205],[10,230]),...jambe('D',2,[100,140],[125,172],[135,205],[160,228])]})},
@@ -129,7 +132,7 @@ const chute=(g,P,s,t,Q)=>{const a=E.in(borne((t-.12)/.5,0,1)),b=E.out(borne(t/.1
 // personnage humanoïde : Q = réglages (foulée, cadence, attaque...). Tout est paramétrable.
 const humain=Q=>({skins:Q.skins,recul:Q.recul||{torse:-.5,tete:-.4,brasG:.6,brasD:.35,avbrasG:.3,cheveux:.9,cape:.6,outil:.3},Q,
  pose(A,c,dt){const et=c.etat=='frappe'&&Q.etapes?Q.etapes.reduce((a,e)=>c.cyc>=e[0]?e:a,Q.etapes[0]):null, // et : poses enchaînées pendant le geste (mineur : plusieurs images de la planche)
-  tr=!et&&c.etat=='frappe'&&Q.skins.leve,cp=tr&&Q.skins.coup&&c.cyc>.55&&c.cyc<.86,pk=!tr&&!et&&c.etat=='porte'&&Q.skins.porte,sk=et?et[1]:cp?'coup':tr?'leve':pk?'porte':'idle',g=Q.skins[sk],P=g.pose(),s=(n,v)=>{const i=g.ix[n];if(i!=null)P.r[i]+=v},t=A.t,mv=c.etat=='marche'||c.etat=='porte';P.y+=g.d.dy||0;
+  tr=!et&&c.etat=='frappe'&&Q.skins.leve,cp=tr&&Q.skins.coup&&c.cyc>.55&&c.cyc<.86,pk=!tr&&!et&&c.etat=='porte'&&Q.skins.porte,sk=et?et[1]:cp?'coup':tr?'leve':pk?(c.pk&&Q.skins['porte_'+c.pk]?'porte_'+c.pk:'porte'):'idle',g=Q.skins[sk],P=g.pose(),s=(n,v)=>{const i=g.ix[n];if(i!=null)P.r[i]+=v},t=A.t,mv=c.etat=='marche'||c.etat=='porte';P.y+=g.d.dy||0;
   A.w=mix(A.w,mv?1:0,Math.min(1,dt*(mv?10:7)));if(mv)A.ph+=A.d/(Q.L/Q.duty*g.k);
   if(c.etat=='mort'){chute(g,P,s,c.tm,Q);return{skin:sk,pose:P,w:24}}
   const w=A.w,a=TAU*A.ph,r=1-w,por=c.etat=='porte'&&!pk?w:0,ti=(c.tire&&Q.tire)||pk?1:0; // ti : bras quasi figés quand ils tiennent quelque chose (timon, minerai)
@@ -160,8 +163,7 @@ const PERSOS={
   // coup de pioche : 5 images de ta planche enchaînées (prêt -> épaule -> levée -> balancé -> impact), l'impact tombe à 60 % du cycle (le jeu y place la poussière)
   etapes:[[0,'pret'],[.13,'epaule'],[.3,'leve'],[.5,'balance'],[.56,'coup'],[.8,'pret']],frappe:{vif:[.46,.7],x:[[0,0]],y:[[0,0]],os:{}},
   tire:{os:{torse:.12,tete:-.07,brasG:.1,avbrasG:-.2,brasD:.1,avbrasD:.1},x:2}}), // traction : buste penché, le gros bras (G = côté caméra) pend le long du corps, avant-bras légèrement fléchi, son poing serre le manche du timon ; le balancement de marche est presque supprimé (ti)
- fermier_houe:humain({...VILL,bras:.08,brasD:.6,coude:.1,skins:RIGS.fermier_houe,frappe:HOUE}),
- fermier_pelle:humain({...VILL,bras:.08,brasD:.6,coude:.1,skins:RIGS.fermier_pelle,frappe:HOUE}),
+ fermier:humain({...VILL,bras:.1,brasD:.6,coude:.15,skins:RIGS.fermier,frappe:HACHE,coup:COUP,fondu:.09}),
  guer:humain({skins:RIGS.guer,L:84,duty:.4,lift:26,acc:14,bob:4,lean:.04,bras:.3,brasD:.4,coude:.1,ecart:.75,dec:6,portG:[0,0],reposY:14,bas:44,dodo:18,
   repos:{G:[92,226,-1.75],D:[152,224,-1.4]},
   frappe:{vif:[.47,.72],x:[[0,0],[.36,-7,'out'],[.6,13,'in3'],[.72,10],[1,0]],y:[[0,0],[.36,3,'out'],[.6,7,'in3'],[1,0]],
@@ -183,3 +185,27 @@ const PERSOS={
    s('corps',w*.035*Math.sin(2*a));s('cou',-w*.07*Math.cos(2*a));s('tete',w*.08*Math.cos(2*a+.9));s('queue1',w*.1*Math.sin(a+1));s('queue2',w*.16*Math.sin(a));s('bras',w*.15*Math.sin(2*a));s('cav',w*.06*Math.sin(2*a+2));s('cavTete',-w*.07*Math.sin(2*a+2.6));s('lance',w*.08*Math.sin(2*a+3));
    let W=26;if(c.etat=='frappe'){const k=c.cyc;s('cou',piste(K(-.3,.48),k));s('tete',piste(K(-.24,.3),k));s('corps',piste(K(-.07,.1),k));s('queue1',piste(K(-.1,.25),k));s('queue2',piste(K(-.1,.2),k));s('cav',piste(K(-.14,.2),k));s('cavTete',piste(K(.1,-.15),k));s('lance',piste(K(-.3,.5),k));s('bras',piste(K(-.2,.3),k));P.x+=piste(K(-8,16),k);if(k>.47&&k<.72)W=70}
    return{skin:'idle',pose:P,w:W}}}};
+// ---------- forgeron et pêcheur (v1.12) : le corps du bûcheron, avec un marteau (forgeron) ou les mains libres pour la canne à pêche (pêcheur, la canne est dessinée par jeu/village.js) ----------
+{const clone=(sk,f)=>Object.fromEntries(Object.entries(sk).map(([k,r])=>[k,new Rig({...r.d,calques:(r.d.calques||[]).map(c=>({...c,img:f(c.img)})).filter(c=>c.img)})]));
+ RIGS.peche=clone(RIGS.buch,()=>null);
+ // ---- forgeron (planche de Rayan, assets/forgeron/) : marteau sur l'épaule = repos et marche, marteau levé = leve, coup sur l'enclume = coup, pièce livrée dans les mains = porte_<arme> ----
+ const FOK=VH/218,FG=n=>'assets/forgeron/'+n+'.webp',FF=(s,z,h,g,c,p,r=12)=>[['cuisse'+s,'bassin',h,g,z,r],['tibia'+s,'cuisse'+s,g,c,z,r-1],['pied'+s,'tibia'+s,c,p,z,r-2]];
+ // forgeron HD (planche de Rayan, assets/forgeron/) : un squelette simple par pose. n = image, bx = centre du corps (px image), H = hauteur de l'image, hy = hauteur des hanches (fraction de H), fx = écart des pieds
+ const FQ=(n,bx,H,hy=.64,fx=0,kk=FOK)=>new Rig({img:FG(n),anc:[bx,H-3],k:kk,cell:6,mou:{tete:.7},os:[
+   ['bassin',null,[bx,H*hy+10],[bx+2,H*hy-14],5,12,[[bx-36,H*hy-16],[bx+36,H*hy-16],[bx+38,H*hy+16],[bx-34,H*hy+18]]],['torse','bassin',[bx+2,H*hy-14],[bx+8,H*.32],5,36],['tete','torse',[bx+14,H*.3],[bx+14,H*.04],6,30],
+   ...FF('G',3,[bx-16,H*hy+8],[bx-30-fx*.5,H*.8],[bx-44-fx,H*.92],[bx-22-fx,H*.97]),...FF('D',2,[bx+14,H*hy+8],[bx+26+fx*.5,H*.8],[bx+38+fx,H*.92],[bx+64+fx,H*.97])]});
+ RIGS.forge={idle:FQ('idle',91,229),leve:FQ('leve',104,234,.62),coup:FQ('coup',92,188,.6,10),elan:FQ('elan',96,218,.62,6),retour:FQ('retour',96,217,.62,6),
+  porte:FQ('porte_epee',80,198),porte_epee:FQ('porte_epee',80,198),porte_maillet:FQ('porte_maillet',78,204),porte_marteau:FQ('porte_marteau',83,201),porte_arc:FQ('porte_arc',68,203),porte_casque:FQ('porte_casque',64,207),porte_bouclier:FQ('porte_bouclier',68,203)};
+ // coup de marteau sur l'enclume : 14 images de ChatGPT (assets/forgeron/frappe_01..14), toutes calées sur les pieds (ancre 138,321).
+ // FRAP_K : ces images sont dessinées plus grand que la planche (corps de 268 px au lieu de 202) : on les ramène à la même taille que les autres poses
+ const FRAP_K=FOK*202/268;for(let i=1;i<=14;i++)RIGS.forge['f'+i]=FQ('frappe_'+String(i).padStart(2,'0'),138.5,324,.62,0,FRAP_K);
+ RIGS.forge.porte_hache=RIGS.forge.porte_epee;RIGS.forge.porte_lance=RIGS.forge.porte_epee;RIGS.forge.porte_fronde=RIGS.forge.porte_marteau;
+ // forgeron : le coup est une vraie animation image par image (4 images de ta planche), sans déformer le corps, et sans fondu (sinon on voit deux forgerons superposés)
+ // FRAPPE_F = [début du geste (0..1), image] ; l'étincelle part à 0,6 (jeu/village.js)
+ // FRAPPE_F = [début (0..1 du geste), image] : 8 images pour lever et abattre, l'image 9 (impact) tombe à 0,6 (étincelles), puis 5 images de retour
+ const FRAPPE_F=Array.from({length:14},(_,i)=>[i<8?i*.6/8:.6+(i-8)*.4/6,'f'+(i+1)]),FIXE={vif:[.5,.6],x:[[0,0]],y:[[0,0]],os:{}};
+ PERSOS.forge=humain({...VILL,bras:0,brasD:0,coude:0,skins:RIGS.forge,etapes:FRAPPE_F,frappe:FIXE,coup:FIXE,fondu:.001});PERSOS.peche=humain({...VILL,bras:.14,coude:.25,skins:RIGS.peche,frappe:HACHE,coup:COUP,fondu:.09})}
+// ---------- soldats (provisoire, v1.12) : en attendant leur propre squelette, Mennadir et Hadlathen prennent le corps animé du bûcheron (même DA que les mineurs et bûcherons) ----------
+// Mennadir : hache en main. Hadlathen : mains libres (la pierre de fronde est lancée par le jeu).
+PERSOS.guer=humain({...VILL,bras:.14,coude:.25,skins:RIGS.buch,frappe:HACHE,coup:COUP,fondu:.09});
+PERSOS.fron=humain({...VILL,bras:.14,coude:.25,skins:RIGS.peche,frappe:HACHE,coup:COUP,fondu:.09});
