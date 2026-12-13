@@ -343,7 +343,7 @@ const HUM={bois:{dir:'assets/bucheron/',k:BU.k},forge:{dir:'assets/forgeron/',k:
  const mort=u.etat=='mort',but=!mort&&u.etat=='tabouret'?'S':!mort&&u.etat=='dort'?(auFeu(u)?'A':'C'):'D'; // au feu de camp il s'assoit, sinon il s'allonge par terre
  if(B.n!=but&&B.f>=1){B.t+=dt;if(B.t>=(but=='D'?BU.releve:BU.chute)){B.p=B.n;B.n=bsuite(B.n,but);B.t=0;B.f=0}}else if(B.n==but)B.t=0;
  B.f=Math.min(1,B.f+dt/BU.fondu);const e=B.f*B.f*(3-2*B.f),aN=Math.min(1,2*e),aP=B.f>=1?0:Math.min(1,2-2*e);
- dsq(X,u,cam,vw,(B.n=='D'?aN:0)+(B.p=='D'?aP:0)); // le squelette est toujours calculé (pas de saut quand il réapparaît)
+ (TRAV[u.job]?dTrav:dsq)(X,u,cam,vw,(B.n=='D'?aN:0)+(B.p=='D'?aP:0)); // debout : planches ChatGPT (TRAV) si elles existent, sinon le squelette est toujours calculé (pas de saut quand il réapparaît)
  const x=u.rx,y=u.ry;if(x<cam-90||x>cam+vw+90)return;
  B.fs+=(u.face-B.fs)*Math.min(1,dt*10);const fc=Math.abs(B.fs)<.25?.25*(u.face||1):B.fs;
  const pose=(n,a)=>{if(n=='D'||a<=.01)return;if(n=='S')return tabouret(X,T,u,x,y,fc,a,B);const im=bim(T,BPOSE[n]);if(!im.width)return;const w=im.width*T.k,h=im.height*T.k,ua=u.al??1,co=n=='T'||n=='C',
@@ -352,7 +352,43 @@ const HUM={bois:{dir:'assets/bucheron/',k:BU.k},forge:{dir:'assets/forgeron/',k:
   X.translate(x,y+1);X.scale(fc,sy);X.drawImage(im,-w/2,-h,w,h);X.restore();
   const L=T.lampe&&T.lampe[BPOSE[n]];if(L)lampe(x+fc*(L[0]-im.width/2)*T.k,y+1+sy*(L[1]-im.height)*T.k,u,a*ua)};
  pose(B.p,aP);pose(B.n,aN)};
-const dsol=(X,u,cam,vw)=>u.dedans||u.dansA?0:u.skin&&BOSS_SKIN[u.skin]?dBoss(X,u,cam,vw):u.ty=='vill'&&u.job=='forge'&&u.etat!='tabouret'&&u.etat!='dort'&&u.etat!='mort'?dForge(X,u,cam,vw):u.ty=='vill'&&(u.job=='bois'||u.job=='or'||u.job=='forge'||u.job=='peche'||u.job=='nour')?dBuch(X,u,cam,vw):dsq(X,u,cam,vw,1);
+// ===== ANIMATION FLUIDE (système Haine-Gine) =====
+// Les planches ChatGPT (4 à 8 poses par geste) sont complétées par des images intermédiaires (outils-animation/animer.py : 3 à 4 entre chaque pose).
+// Le moteur lit ensuite chaque geste avec un RYTHME PAR PHASES : levée lente, coup rapide, arrêt à l'impact, retour. L'impact tombe à 60 % du cycle (le jeu y déclenche dégâts, poussière, son).
+// Entre deux gestes différents, l'ancienne image s'efface en fondu (la planche posée disparaît des mains, plus de saut brutal de pose).
+const EZO=t=>1-(1-t)*(1-t),EZI=t=>t*t*t,EZIO=t=>t*t*(3-2*t),EZP=[EZO,EZI,EZO,EZIO], // levée freinée, coup qui accélère, arrêt, retour doux
+ PH_A=[1.9,.5,.6,1.0], // durées relatives : levée · coup · impact et suite · retour (l'impact tombe donc à (1,9+0,5)/4 = 60 %)
+ PH_T=[1.5,.9,.45,1.15]; // archer : bande l'arc plus longtemps, tire à 60 %, relâche
+function tlF(w,p,nb){let T=0;for(const v of w)T+=v;let c=Math.max(0,Math.min(.9999,p))*T,i=0;while(i<w.length-1&&c>=w[i]){c-=w[i];i++}return Math.min(nb-1,Math.floor((i+EZP[i%4](Math.min(1,c/w[i])))*nb/w.length))} // phase du cycle (0..1) -> numéro d'image
+const FOND={ramasse:.3,leve:.3},FOND0=.14; // durée du fondu (s) quand le geste change
+function tlFf(w,p,nb){let T=0;for(const v of w)T+=v;let c=Math.max(0,Math.min(.9999,p))*T,i=0;while(i<w.length-1&&c>=w[i]){c-=w[i];i++}return Math.min(nb-1e-4,(i+EZP[i%4](Math.min(1,c/w[i])))*nb/w.length)} // même chose, mais position entre deux images (pour le fondu enchaîné)
+function sprFondu(X,V,im,key,AX,AY,k,f,dt){ // dessine l'image du geste ; l'image du geste précédent s'efface en dessous
+ if(!im.width&&V.li){im=V.li;[AX,AY,k,f]=V.lp} // image pas encore chargée : on garde la précédente (jamais de trou)
+ if(V.key!==undefined&&key!==V.key&&V.li){V.pi=V.li;V.pp=V.lp;V.fd=V.fdu=Math.max(FOND[key]||0,FOND[V.key]||0,FOND0)}V.key=key;
+ if(V.fd>0){V.fd=Math.max(0,V.fd-dt);const P=V.pp;if(V.pi&&V.pi.width){X.save();X.globalAlpha*=V.fd/V.fdu;X.scale(P[3]*P[2],P[2]);X.drawImage(V.pi,-P[0],-P[1]);X.restore()}}
+ if(im.width){X.save();X.scale(f*k,k);X.drawImage(im,-AX,-AY);X.restore();V.li=im;V.lp=[AX,AY,k,f]}}
+const precharge=(dos,pre,nb)=>{for(const g in nb)for(let i=1;i<=nb[g];i++){const im=Spr.img(dos+pre+'_'+g+'_'+String(i).padStart(2,'0')+'.webp');if(im.decode)im.decode().catch(()=>0)}}; // decode() : l'image est décodée tout de suite, pas au premier dessin // charge toutes les images d'un coup (pas de clignotement au premier geste)
+// chantier : il ramasse la planche (levée), la baisse et la pose, puis elle disparaît pendant qu'il frappe à genou
+const seqRamasse=(c,nb)=>{const m=nb-1;let s;if(c<.3)s=EZIO(c/.3);else if(c<.4)s=1;else if(c<.78)s=1-EZIO((c-.4)/.38);else s=0;return Math.round(s*m)};
+// travailleurs debout (marche, travail, transport) dessinés d'après les planches ChatGPT (assets/travailleurs/<n>_<anim>_NN.webp)
+// h = taille à l'écran, ax/ay = point des pieds dans l'image, hi = hauteur du personnage dans l'image, nb = images par geste, nk = poses clés d'origine (marche, porte), pas = pixels parcourus par pose clé de marche, cad = coups par seconde
+const AGH=[130,303,274*1.075],
+ TRAV={bois:{n:'buch',h:66,ax:147,ay:305,hi:278,nb:{marche:28,coupe:16,porte:28,marteau:16,genou:16,ramasse:13,leve:1,arret:1,arretp:1},nk:{marche:7,porte:7},ag:{marteau:AGH,genou:AGH,ramasse:AGH,leve:AGH},pas:8.2,cad:1.1},or:{n:'mine',h:63,ax:126,ay:305,hi:282,nb:{marche:28,coupe:16,porte:28,arret:1,arretp:1},nk:{marche:7,porte:7},pas:7.4,cad:1.1}},TRV=new WeakMap();
+function dTrav(X,u,cam,vw,a){const T=TRAV[u.job],jeu=mode=='play'&&!fin,al=jeu?M.al:1,dt=jeu?M.rdt:mode=='pause'?0:M.rdt;
+ const x=u.rx=u.ox==null?u.x:u.ox+(u.x-u.ox)*al,y=u.ry=u.oy==null?u.y:u.oy+(u.y-u.oy)*al;if(a<=.01||x<cam-150||x>cam+vw+150)return;
+ let V=TRV.get(u);if(!V){TRV.set(u,V={lx:x,d:0});if(!T.ok){T.ok=1;precharge('assets/travailleurs/',T.n,T.nb)}}const bouge=Math.abs(x-V.lx)>.05;V.d+=Math.abs(x-V.lx);V.lx=x;
+ let g=T.nb.arret?'arret':'marche',i=0;const charge=u.port||u.cm&&u.st=='depose'; // arrêt : image debout (pas la 1re du cycle de marche)
+ if(u.etat=='frappe'&&u.st=='chantier'&&T.nb.marteau){const c=u.cc||0;g=u.cph=='genou'?'genou':u.cph=='ramasse'?'ramasse':u.cph=='leve'?'leve':'marteau'; // chantier : marteau debout, pose de la planche, marteau à genou, il se relève
+  i=g=='ramasse'?seqRamasse(c,T.nb.ramasse):g=='leve'?0:tlF(PH_A,c%1,T.nb[g])}
+ else if(u.etat=='frappe'){g=T.nb.coupe?'coupe':'marche';i=tlF(PH_A,(u.at*(u.cad||T.cad))%1,T.nb[g])}
+ else if(bouge||u.etat=='marche'||u.etat=='porte'){g=charge&&T.nb.porte?'porte':'marche';i=Math.floor(V.d/(T.pas*T.nk[g]/T.nb[g]))%T.nb[g]} // une image tous les (pas x poses clés / images) px parcourus : les pieds ne glissent pas
+ else if(charge&&T.nb.porte)g=T.nb.arretp?'arretp':'porte';
+ const im=Spr.img('assets/travailleurs/'+T.n+'_'+g+'_'+String(i+1).padStart(2,'0')+'.webp'),G=T.ag&&T.ag[g],AX=G?G[0]:T.ax,AY=G?G[1]:T.ay,k=T.h/(G?G[2]:T.hi),f=u.face||1;
+ X.save();X.globalAlpha=a*(u.al??1);X.fillStyle='rgba(0,0,0,.2)';X.beginPath();X.ellipse(x,y+1,T.h*.3,T.h*.05,0,0,7);X.fill();
+ X.translate(x,y+1);sprFondu(X,V,im,g,AX,AY,k,f,dt);X.restore()}
+// soldats du joueur : dessinés d'après leur équipement (épée + casque + bouclier = soldat équipé ; arc = archer léger), sinon l'ancien corps animé
+const skinJ=u=>u.s||u.skin?u.skin:u.ty=='guer'&&u.arme&&BOSS_SKIN.sold?'sold':u.ty=='fron'&&u.arme&&BOSS_SKIN.archer?'archer':(u.ty=='guer'||u.ty=='fron')&&!u.arme&&BOSS_SKIN.base?'base':null; // base = recrue sans équipement
+const dsol=(X,u,cam,vw)=>u.dedans||u.dansA?0:(u._sk=skinJ(u))&&BOSS_SKIN[u._sk]?dBoss(X,u,cam,vw):u.ty=='vill'&&u.job=='forge'&&u.etat!='tabouret'&&u.etat!='dort'&&u.etat!='mort'?dForge(X,u,cam,vw):u.ty=='vill'&&(u.job=='bois'||u.job=='or'||u.job=='forge'||u.job=='peche'||u.job=='nour')?dBuch(X,u,cam,vw):dsq(X,u,cam,vw,1);
 const dsq=(X,u,cam,vw,ka)=>{const jeu=mode=='play'&&!fin,al=jeu?M.al:1,dt=jeu?M.rdt:mode=='pause'?0:M.rdt;let A=ACT.get(u);if(!A){ACT.set(u,A=new Acteur(perso(u)));A.fs=u.face}
  const x=u.rx=u.ox==null?u.x:u.ox+(u.x-u.ox)*al,y=u.ry=u.oy==null?u.y:u.oy+(u.y-u.oy)*al,at=u.at+(jeu?al/60:0),mort=u.etat=='mort';
  A.ke=u.boss?1.5:1;A.maj(dt,{x,y,etat:u.etat,pk:u.pk,hp:u.hp,cyc:(at*(u.ty=='vill'?u.cad:TY[u.ty].cad))%1,tm:at,tire:u.st=='tire'||u.st=='cretour'});
@@ -381,7 +417,7 @@ M.onDraw=(X,cam,vw)=>{const y0=M.y0,y1=M.y1,BJ=Spr.img('assets/fond-jour.webp'),
    const hs=(H+8-GY)/(1-34/320),w=hs*2*971/320,rh=w*ROC.height/ROC.width;for(let y=H+7,r=0;y<y1;y+=rh-1,r++)for(let x=Math.floor((cam-r*w*.37)/w)*w+r*w*.37-w;x<cam+vw;x+=w)X.drawImage(ROC,x,y,w+.5,rh)}} // roche profonde : même échelle que le sol, rangées décalées
  sol(X,cam,vw);DT.forEach(n=>{if(n.x>cam-300&&n.x<cam+vw+300)arbre(X,n)});nd.forEach(n=>{if(n.t!='or')arbre(X,n)}); // plan 1 : arbres
  (SOLO?[0]:[0,1]).forEach(s=>{const b=S[s];b.mais.forEach(h=>{if(h.rang){X.filter='brightness(.8)';batiment(X,'maison'+(h.v||1),h.x,s,h.done?1:h.p,.92,PIED_RANG);X.filter='none'}});chantiers(b).forEach(h=>{if(!(h.k=='maison'&&h.rang)&&!(h.k=='mare'&&h.done))chantier(X,h,s)})});base(X,0);if(!SOLO)base(X,1);planFond(X,cam,vw);(SOLO?[0]:[0,1]).forEach(s=>{const P=S[s].bat.mare;if(P&&P.done&&P.x>cam-400&&P.x<cam+vw+400){X.save();X.beginPath();X.rect(P.x-400,0,800,GY+2);X.clip();batiment(X,'mare',P.x,s,1,1,PIED_MARE);if(typeof dMare=='function')dMare(X,P);X.restore()}}); // la mare : un plan plus près (devant l'herbe du fond, derrière l'herbe du milieu) ; plan 1 : maisons du 2e rang, bâtiments, bases
- (SOLO?[0]:[0,1]).forEach(s=>champ(X,s));herbe(X,cam,vw);nd.forEach(n=>{if(n.t=='or')entree(X,n)});mur(X,0);if(!SOLO)mur(X,1);S.forEach(b=>b.feux.forEach(F=>{if(F.x>cam-150&&F.x<cam+vw+150)feuCamp(X,F)})); // plan 2 (herbe qui cache leur pied), puis plan 3 : champ, barricades, feux de camp
+ (SOLO?[0]:[0,1]).forEach(s=>champ(X,s));herbe(X,cam,vw);nd.forEach(n=>{if(n.t=='or')entree(X,n)});mur(X,0);if(!SOLO)mur(X,1);S.forEach(b=>b.feux.forEach(F=>{if(F.x>cam-150&&F.x<cam+vw+150)feuCamp(X,F)}));if(SOLO)drapeau(X,cam,vw); // plan 2 (herbe qui cache leur pied), puis plan 3 : champ, barricades, feux de camp
 
  for(const q of pl)fleche(X,q.x,GY-1,q.r,Math.min(1,q.l));
  const brou=!CH.carte;
@@ -410,8 +446,12 @@ const bouton=(tab,act,lib,dis,pr)=>{const b=document.createElement('button');b.o
  const s=S[0],vl=(e,n,j)=>bouton(0,()=>buy('vill',j),()=>j=='nour'&&!bati(0,'ferme')?L('🔒 '+n+' (Ferme)','🔒'+e):L(`${e} ${n} · 25 💰`,`${e} 25💰`),()=>!peut(0,'vill',j));
  vl('🪓','Bûcheron','bois');vl('⛏','Mineur','or');vl('🌾','Agriculteur','nour');
  ['guer','fron','sham','dino'].forEach(ty=>{const D=TY[ty];bouton(1,()=>buy(ty),()=>!bati(0,D.bat)?L(`🔒 ${D.n} (${BAT[D.bat].n})`,'🔒'+EMO[ty]):L(`${EMO[ty]} ${D.n} · ${cout(D.c,D.nr)}`,`${EMO[ty]} ${cout(D.c,D.nr)}`),()=>!peut(0,ty))});
- if(SOLO)bouton(1,lanceSalve,()=>SV.n<SV.liste.length?L(`🌫 Appeler la salve ${SV.n+1} maintenant`,'🌫 Salve'):L('🌫 Toutes les salves lancées','🌫 ✔'),()=>!!SV.file.length||SV.n>=SV.liste.length);
- bouton(1,vague,()=>L('🚩 Envoyer la vague','🚩 Vague'),()=>!un.some(u=>u.s==0&&u.hp>0&&u.ty!='vill'&&u.ty!='sham'&&!u.ordre));
+ if(SOLO)bouton(1,lanceSalve,()=>SV.n<SV.liste.length?(()=>{const r=typeof etatPrets=='function'?etatPrets():{sans:0};return L(`🌫 Appeler la salve ${SV.n+1} maintenant`+(r.sans?` (⚠ ${r.sans} sans arme)`:''),'🌫 Salve'+(r.sans?' ⚠':''))})():L('🌫 Toutes les salves lancées','🌫 ✔'),()=>!!SV.file.length||SV.n>=SV.liste.length);
+ if(SOLO){const on=o=>GARN.o==o; // ordres de garnison (mode salves)
+  bouton(1,()=>ordre('tenir'),()=>L((on('tenir')?'✔ ':'')+'🚩 Tenir au drapeau',(on('tenir')?'✔':'')+'🚩 Tenir'),()=>0);
+  bouton(1,()=>ordre('avancer'),()=>L('⏩ Avancer le drapeau','⏩ Avancer'),()=>{const mx=NUAGE-160;return GARN.x!=null&&(S[0].dir>0?GARN.x>=mx:GARN.x<=mx)});
+  bouton(1,()=>ordre('repli'),()=>L((on('repli')?'✔ ':'')+'↩ Repli à la base',(on('repli')?'✔':'')+'↩ Repli'),()=>0)}
+ else bouton(1,vague,()=>L('🚩 Envoyer la vague','🚩 Vague'),()=>!un.some(u=>u.s==0&&u.hp>0&&u.ty!='vill'&&u.ty!='sham'&&!u.ordre));
  bouton(2,()=>choixMaison(),()=>L(`🏠 Placer une maison · dès ${COUT_MAISON} 🪵`,`🏠 ${COUT_MAISON}🪵`),()=>s.mais.length>=MAISONS_MAX||s.bois<COUT_MAISON);
  bouton(2,bFeu,()=>L(`🔥 Feu de camp · ${FEU.bois} 🪵`,`🔥 ${FEU.bois}🪵`),()=>s.feux.length>=FEU.max||s.bois<FEU.bois);
  bouton(2,()=>ouvreForge(),()=>bati(0,'forge')?L('⚒️ Ouvrir la forge','⚒️ Forge'):L('🔒 Forge (à construire)','🔒⚒️'),()=>!bati(0,'forge'));
@@ -419,10 +459,17 @@ const bouton=(tab,act,lib,dis,pr)=>{const b=document.createElement('button');b.o
  bouton(2,bMur,()=>{const m=s.mur,R=MUR[m.lv+1];return m.ch?L('🧱 Barricade en chantier…','🧱…'):R?L(`🧱 ${R.n} · ${cout(R.or,0,R.bois)}`,`🧱 ${cout(R.or,0,R.bois)}`):L('🧱 Barricade max','🧱 MAX')},()=>{const m=s.mur,R=MUR[m.lv+1];return!R||!!m.ch||s.bois<R.bois||s.or<R.or});
  bouton(2,bUp,()=>{const c=COUT_UP[s.t];return c?L(`🏰 Améliorer · ${cout(COUT_UP_OR[s.t],0,c)}`,`🏰 ${cout(COUT_UP_OR[s.t],0,c)}`):L('🏰 Niveau max','🏰 MAX')},()=>!COUT_UP[s.t]||s.bois<COUT_UP[s.t]||s.or<COUT_UP_OR[s.t]);
  bouton(-1,boule,()=>s.fc>=1?L('🔥 Boule de feu · PRÊTE','🔥 PRÊT'):L(`🔥 Boule de feu ${Math.floor(s.fc*100)} %`,`🔥 ${Math.floor(s.fc*100)}%`),()=>s.fc<1,()=>s.fc)}
+// drapeau de ralliement de la garnison (dessiné au sol) : mât en bois, étoffe rouge qui ondule ; repli = étoffe baissée
+function drapeau(X,cam,vw){const x=drapeauX();if(x<cam-60||x>cam+vw+60)return;const y=GY+2,h=92,rep=GARN.o=='repli',t=M.t;
+ X.save();X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(x,y,10,2.5,0,0,7);X.fill();
+ X.fillStyle='#5a3a1e';X.fillRect(x-2.5,y-h,5,h);X.fillStyle='#d9b26a';X.beginPath();X.arc(x,y-h,4,0,7);X.fill();
+ const fy=rep?y-h*.45:y-h+6,w=46,hh=28,d=S[0].dir;X.fillStyle='#a8261c';X.strokeStyle='#3b0d08';X.lineWidth=1.5;X.beginPath();X.moveTo(x,fy);
+ for(let i=0;i<=8;i++){const k=i/8;X.lineTo(x+d*w*k,fy+Math.sin(t*5+k*5)*3*k)}for(let i=8;i>=0;i--){const k=i/8;X.lineTo(x+d*w*k,fy+hh+Math.sin(t*5+k*5)*3*k-(rep?0:k*4))}X.closePath();X.fill();X.stroke();
+ X.fillStyle='#f3d27a';X.font='bold 15px Fredoka,sans-serif';X.textAlign='center';X.fillText(rep?'↩':'⚔',x+d*w*.45,fy+hh*.68);X.restore()}
 function hud(){const s=S[0];dbgMaj();$('g').textContent=Math.floor(s.or);$('w').textContent=Math.floor(s.bois);$('n').textContent=Math.floor(s.nour);$('fe').textContent=Math.floor(s.fer);$('ag').textContent=Math.floor(s.argent);const mt_=bati(0,'forge')||s.fer>0||s.argent>0;$('pfe').hidden=!mt_;$('tr').textContent=NOMS[s.t];if(SOLO){const mm=Math.max(0,Math.ceil(SV.t)),tt=Math.floor(mm/60)+':'+String(mm%60).padStart(2,'0');$('sv').textContent=SV.n+'/'+SV.liste.length+(SV.file.length||SV.enc?' ⚔':SV.n<SV.liste.length?' · '+tt:' ✔')}$('hr').textContent=(nuit()?'🌙 Nuit ':'☀️ Jour ')+jourN()+' · '+saison().e+' '+saison().n;$('pp').textContent=pop(0)+'/'+cap(0);$('ng').textContent=un.filter(u=>u.s==0&&u.hp>0&&u.ty!='vill').length;
  [...$('tabs').children].forEach((b,i)=>b.classList.toggle('on',i==onglet));
  for(const q of BTN){const v=q.tab<0||q.tab==onglet;q.b.hidden=!v;if(!v)continue;const t=q.lib();if(q.b.textContent!==t)q.b.textContent=t;q.b.disabled=!!q.dis();q.b.style.setProperty('--p',(q.pr?q.pr()*100:0)+'%')}}
-setInterval(hud,150);
+setInterval(()=>hud(),150); // appel par le nom : les extensions de hud() (village.js) sont prises en compte
 // ===== FORGERON DEHORS : planches HD (assets/forgeron/f_*), comme dans la forge et l'armurerie =====
 // il marche marteau sur l'épaule, ou avec la pièce qu'il vient de forger dans les bras (planche choisie selon la pièce : FPORTE)
 const FPORTE={epee:'porte_epee',maillet:'marche_marteau',arc:'porte_arc',casque:'porte_casque',bouclier:'porte_bouclier',armure:'porte_armure',hache:'porte_epee',lance:'porte_epee',fronde:'marche_marteau'},
@@ -440,17 +487,26 @@ const BOSS_SKIN={
  leg:{h:60,ax:192.5,ay:260,hi:252,nb:{marche:6,attaque:6,touche:3,mort:3},pas:7,fpsMort:5}, // légionnaire d'Osric (niveau 1), pas de nom affiché : soldat anonyme
  arch:{h:60,ax:167,ay:273,hi:251,nb:{marche:6,attaque:6,touche:3,mort:3},pas:7,fpsMort:5}, // archer d'Osric (niveau 1), tire des flèches
  col:{n:'Colosse d\'Osric',h:125,ax:181,ay:293,hi:256,nb:{marche:6,attaque:6,touche:3,mort:3},pas:9,fpsMort:4}, // mini-boss de l'armée d'Osric (niveau 1, puis les niveaux contre Osric)
+ sold:{h:64,ax:172,ay:281,hi:275,nb:{marche:24,attaque:16,touche:5,mort:5},nk:8,w:PH_A,pas:5.5,fpsMort:10,droite:1,dos:'assets/armee/'}, // soldat du Val-de-Brume ÉQUIPÉ (casque, bouclier, épée), planche ChatGPT
+ archer:{h:62,ax:176,ay:287,hi:273,nb:{marche:24,attaque:16,touche:5,mort:5},nk:8,w:PH_T,pas:5.5,fpsMort:10,droite:1,dos:'assets/armee/'}, // archer du Val-de-Brume (arc, sans armure), planche ChatGPT
+ base:{h:62,ax:167,ay:279,hi:274,nb:{marche:24,attaque:16,touche:5,mort:5},nk:8,w:PH_A,pas:5.5,fpsMort:10,droite:1,dos:'assets/armee/'}, // recrue du Val-de-Brume SANS équipement (avant de s'équiper à l'armurerie), planche ChatGPT
  azg:{n:'Azghâlmir, le Héraut du Givre',h:125,ax:170,ay:277,hi:257,nb:{marche:6,attaque:6,touche:3,mort:3},pas:9,fpsMort:4}};
 const BOSSV=new WeakMap();
-function dBoss(X,u,cam,vw){const Bk=BOSS_SKIN[u.skin],jeu=mode=='play'&&!fin,al=jeu?M.al:1,dt=jeu?M.rdt:mode=='pause'?0:M.rdt;
- const x=u.rx=u.ox==null?u.x:u.ox+(u.x-u.ox)*al,y=u.ry=u.oy==null?u.y:u.oy+(u.y-u.oy)*al;if(x<cam-200||x>cam+vw+200)return;
- let V=BOSSV.get(u);if(!V)BOSSV.set(u,V={lx:x,d:0,hp:u.hp,tt:0,tm:0});V.d+=Math.abs(x-V.lx);const bouge=Math.abs(x-V.lx)>.05;V.lx=x;
+// charge d'avance TOUTES les images des soldats et des ennemis (appelé au départ de chaque salve) : plus de saccade au premier contact
+function prechargeArmees(){if(prechargeArmees.ok)return;prechargeArmees.ok=1;const L=[];for(const k in BOSS_SKIN){const B=BOSS_SKIN[k];if(B&&B.nb)for(const g in B.nb)for(let i=1;i<=B.nb[g];i++)L.push((B.dos||'assets/boss/')+k+'_'+g+'_'+String(i).padStart(2,'0')+'.webp')}
+ (async()=>{for(const n of L){const im=Spr.img(n);try{if(im.decode)await im.decode()}catch(e){}await new Promise(r=>setTimeout(r,25))}})()} // une image à la fois, étalé sur quelques secondes : aucune saccade
+function dBoss(X,u,cam,vw){const sk=u._sk||u.skin,Bk=BOSS_SKIN[sk],jeu=mode=='play'&&!fin,al=jeu?M.al:1,dt=jeu?M.rdt:mode=='pause'?0:M.rdt;
+ let x=u.rx=u.ox==null?u.x:u.ox+(u.x-u.ox)*al,y=u.ry=u.oy==null?u.y:u.oy+(u.y-u.oy)*al;if(x<cam-200||x>cam+vw+200)return;
+ if(Bk.droite){const n=u._dec??=(dsol.n=(dsol.n||0)+1)%7;x+=(n-3)*13;y+=(n%2?-4:3)} // soldats du joueur : petit décalage (gauche/droite et profondeur) pour qu'un groupe ne se superpose pas
+ prechargeArmees();let V=BOSSV.get(u);if(!V){BOSSV.set(u,V={lx:x,d:0,hp:u.hp,tt:0,tm:0});if(Bk.w&&!Bk.ok){Bk.ok=1;precharge(Bk.dos,sk,Bk.nb)}}V.d+=Math.abs(x-V.lx);const bouge=Math.abs(x-V.lx)>.05;V.lx=x;
  if(u.hp<V.hp-.5&&u.hp>0)V.tt=.35;V.hp=u.hp;V.tt=Math.max(0,V.tt-dt); // coup reçu : 0,35 s
  let g='marche',i=0;
  if(u.etat=='mort'||u.hp<=0){g='mort';V.tm+=dt;i=Math.min(Bk.nb.mort-1,Math.floor(V.tm*Bk.fpsMort))}
- else if(V.tt>0){g='touche';i=Math.min(2,Math.floor((.35-V.tt)/.35*3))}
- else if(u.etat=='frappe'){g='attaque';i=Math.floor(((u.at*TY[u.ty].cad)%1)*Bk.nb.attaque)}
- else if(bouge||u.etat=='marche'){i=Math.floor(V.d/Bk.pas)%Bk.nb.marche}
- const im=Spr.img('assets/boss/'+u.skin+'_'+g+'_'+String(i+1).padStart(2,'0')+'.webp'),k=Bk.h/Bk.hi,f=u.face||-1;
+ else if(V.tt>0){g='touche';i=Math.min(Bk.nb.touche-1,Math.floor((.35-V.tt)/.35*Bk.nb.touche))}
+ else if(u.etat=='frappe'){g='attaque';const p=(u.at*TY[u.ty].cad)%1;if(Bk.w){const fi=tlFf(Bk.w,p,Bk.nb.attaque);i=Math.floor(fi);V.fr=fi-i}else i=Math.floor(p*Bk.nb.attaque)} // Bk.w : rythme par phases (levée lente, coup rapide, impact à 60 %, retour)
+ else if(bouge||u.etat=='marche'){const nb=Bk.nb.marche;i=Math.floor(V.d/(Bk.pas*(Bk.nk||nb)/nb))%nb}
+ const im=Spr.img((Bk.dos||'assets/boss/')+sk+'_'+g+'_'+String(i+1).padStart(2,'0')+'.webp'),k=Bk.h/Bk.hi,f=u.face||(u.s?-1:1);
  X.save();X.globalAlpha=(u.al??1)*(g=='mort'?Math.max(0,Math.min(1,4-V.tm)):1);X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(x,y+1,Bk.h*.32,Bk.h*.05,0,0,7);X.fill();
- if(im.width){X.translate(x,y+1);X.scale(-f*k,k);X.drawImage(im,-Bk.ax,-Bk.ay)}X.restore()}
+ X.translate(x,y+1);if(Bk.w){sprFondu(X,V,im,g,Bk.ax,Bk.ay,k,Bk.droite?f:-f,dt);
+  // fondu enchaîné entre deux images du tir/coup : l'image suivante apparaît progressivement (plus de saut entre deux poses dessinées)
+  if(g=='attaque'&&V.fr>.02&&im.width){const n2=Spr.img((Bk.dos||'assets/boss/')+sk+'_attaque_'+String((i+1)%Bk.nb.attaque+1).padStart(2,'0')+'.webp');if(n2.width){X.save();X.globalAlpha*=V.fr;X.scale((Bk.droite?f:-f)*k,k);X.drawImage(n2,-Bk.ax,-Bk.ay);X.restore()}}}else if(im.width){X.scale((Bk.droite?f:-f)*k,k);X.drawImage(im,-Bk.ax,-Bk.ay)}X.restore()}

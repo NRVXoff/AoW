@@ -196,9 +196,9 @@ const PERSOS={
    ...FF('G',3,[bx-16,H*hy+8],[bx-30-fx*.5,H*.8],[bx-44-fx,H*.92],[bx-22-fx,H*.97]),...FF('D',2,[bx+14,H*hy+8],[bx+26+fx*.5,H*.8],[bx+38+fx,H*.92],[bx+64+fx,H*.97])]});
  RIGS.forge={idle:FQ('idle',91,229),leve:FQ('leve',104,234,.62),coup:FQ('coup',92,188,.6,10),elan:FQ('elan',96,218,.62,6),retour:FQ('retour',96,217,.62,6),
   porte:FQ('porte_epee',80,198),porte_epee:FQ('porte_epee',80,198),porte_maillet:FQ('porte_maillet',78,204),porte_marteau:FQ('porte_marteau',83,201),porte_arc:FQ('porte_arc',68,203),porte_casque:FQ('porte_casque',64,207),porte_bouclier:FQ('porte_bouclier',68,203)};
- // coup de marteau sur l'enclume : 14 images de ChatGPT (assets/forgeron/frappe_01..14), toutes calées sur les pieds (ancre 138,321).
+ // coup de marteau sur l'enclume : 14 images de ChatGPT (assets/forgeron/f_frappe_01..14), toutes calées sur les pieds (ancre 138,321).
  // FRAP_K : ces images sont dessinées plus grand que la planche (corps de 268 px au lieu de 202) : on les ramène à la même taille que les autres poses
- const FRAP_K=FOK*202/268;for(let i=1;i<=14;i++)RIGS.forge['f'+i]=FQ('frappe_'+String(i).padStart(2,'0'),138.5,324,.62,0,FRAP_K);
+ const FRAP_K=FOK*202/268;for(let i=1;i<=14;i++)RIGS.forge['f'+i]=FQ('f_frappe_'+String(i).padStart(2,'0'),138.5,324,.62,0,FRAP_K);
  RIGS.forge.porte_hache=RIGS.forge.porte_epee;RIGS.forge.porte_lance=RIGS.forge.porte_epee;RIGS.forge.porte_fronde=RIGS.forge.porte_marteau;
  // forgeron : le coup est une vraie animation image par image (4 images de ta planche), sans déformer le corps, et sans fondu (sinon on voit deux forgerons superposés)
  // FRAPPE_F = [début du geste (0..1), image] ; l'étincelle part à 0,6 (jeu/village.js)

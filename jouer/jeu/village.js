@@ -248,3 +248,35 @@ function dRateliers(X,x,st){const ks=Object.keys(ARMES).filter(k=>st[k]>0),W=Mat
  bouton(0,()=>buy('vill','peche'),()=>!bati(0,'mare')?L('🔒 Pêcheur (Mare)','🔒🎣'):L('🎣 Pêcheur · 25 💰','🎣 25💰'),()=>!peut(0,'vill','peche'))}
 // la réserve de nourriture affiche sa limite
 {const oh=hud;hud=function(){oh();const e=$('n');if(e)e.textContent=Math.floor(S[0].nour)+'/'+capNour(0)}}
+
+// ---------- VEILLE (v1.12) : ce qui arrive (prochaine salve) et qui est prêt (bandeau), sous la barre du haut ----------
+// prêt = soldat qui a son arme (ou qui en trouvera une à l'armurerie à l'alarme) ; les chamans et cavaliers sont toujours prêts
+const NOM_SALVE={guer:'fantassin',fron:'tireur',sham:'chaman',dino:'cavalier'};
+function etatPrets(){const b=S[0],sol=un.filter(u=>u.s==0&&u.hp>0&&u.ty!='vill'),arm=sol.filter(u=>u.ty=='guer'||u.ty=='fron'),A=depot(0);
+ const r={n:sol.length,pr:sol.length-arm.length,eq:0,sans:0,cause:'',act:null};
+ if(!A){r.pr=sol.length;return r} // pas d'armurerie ni de forge : les recrues viennent avec leur propre arme
+ const v=V(b),st={...v.stock};
+ for(const u of arm){if(u.st=='equipe'){r.eq++;continue}if(u.arme){r.pr++;continue}
+  const L=SOLD[u.ty].armes,top=L.indexOf(voulue(0,u.ty));let k=null;for(let i=top;i>=0;i--)if(st[L[i]]>0){k=L[i];break}
+  if(k){st[k]--;r.pr++}else r.sans++}
+ if(r.sans){const k=besoin(0),R=k&&ARMES[k];
+  if(!bati(0,'forge')){r.cause='construis une forge';r.act=()=>{onglet=2;hud()}}
+  else if(!un.some(u=>u.s==0&&u.job=='forge'&&u.hp>0)){r.cause='pas de forgeron';r.act=()=>{onglet=0;hud()}}
+  else if(R){const m=[];for(const[c,ic]of[['bois','🪵'],['fer','fer'],['argent','argent']])if(b[c]<R[c])m.push(Math.ceil(R[c]-b[c])+' '+ic);
+   r.cause=m.length?'manque '+m.join(', '):'en forge';r.act=()=>(typeof ouvreForgeInt=='function'?ouvreForgeInt():ouvreForge())}
+  else{r.cause='en forge';r.act=()=>(typeof ouvreForgeInt=='function'?ouvreForgeInt():ouvreForge())}}
+ if(r.eq&&!r.act)r.act=()=>{if(armu(0)&&typeof ouvreArmuInt=='function')ouvreArmuInt()};
+ return r}
+const VEIL={act:null,tS:'',tP:''};
+{const oh=hud;hud=function(){oh();const vS=$('vS'),vP=$('vP');if(!vS)return;
+ // 1) prochaine salve : composition + compte à rebours (clignote dans les 15 dernières secondes)
+ let tS='',al=0;
+ if(SOLO&&SV.n<SV.liste.length&&!SV.file.length&&!SV.enc){const c=SV.liste[SV.n],der=SV.n+1==SV.liste.length,mm=Math.max(0,Math.ceil(SV.t));
+  tS=`🌫 Salve ${SV.n+1}/${SV.liste.length} dans <b>${Math.floor(mm/60)}:${String(mm%60).padStart(2,'0')}</b> : `+c.map(([ty,n])=>`${n} ${EMO[ty]||''} ${NOM_SALVE[ty]||ty}${n>1?'s':''}`).join(' · ')+(der?' · 👑 le chef':'');al=mm<=15}
+ else if(SOLO&&(SV.file.length||SV.enc))tS=`⚔ Salve ${SV.n}/${SV.liste.length} en cours`;
+ if(tS!==VEIL.tS){VEIL.tS=tS;vS.innerHTML=tS}vS.classList.toggle('alerte',!!al);
+ // 2) soldats prêts
+ const r=etatPrets();let tP='';
+ if(r.n){tP=`🛡️ <b class="${r.pr>=r.n?'ok':''}">${r.pr}/${r.n}</b> prêt${r.pr>1?'s':''}`+(SOLO?` · ${GARN.o=='repli'?'↩ repli':'🚩 tenir'}`:'')+(r.eq?` · ${r.eq} à l’armurerie`:'')+(r.sans?` · <span class="ko">${r.sans} sans arme : ${r.cause}</span>`:'')}
+ if(tP!==VEIL.tP){VEIL.tP=tP;vP.innerHTML=tP}VEIL.act=r.act;vP.style.cursor=r.act?'pointer':'default'}}
+{const vP=$('vP');if(vP)vP.onclick=()=>{if(VEIL.act){snd('ui');VEIL.act()}};const vS=$('vS');if(vS)vS.onclick=()=>{onglet=1;hud()}}

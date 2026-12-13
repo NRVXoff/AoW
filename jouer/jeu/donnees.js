@@ -104,6 +104,12 @@ const CHAMP=3000; // distance entre l'avant de ta base et le nuage
 const ARB_DECOR={pas:190,chance:.74,echelle:[.86,1.14],marge:26};
 // salves du niveau 1 : [type, nombre]. guer = Mennadir, fron = Hadlathen, sham = Musnion, dino = Rochamnay (cavalier)
 const SALVES=[[['guer',3]],[['guer',5]],[['guer',3],['fron',1]],[['guer',5],['fron',2]],[['guer',6],['fron',2],['sham',1]],[['guer',6],['fron',3],['dino',1]],[['guer',8],['fron',3],['sham',2]],[['guer',8],['fron',4],['dino',2]],[['guer',10],['fron',4],['sham',2],['dino',2]],[['guer',12],['fron',5],['sham',3],['dino',4]]];
+// RÉPARATION AUTO de la base (v1.12) : entre les vagues, un bûcheron libre répare. Chaque coup de marteau rend pv PV contre bois bois ; jamais sous la réserve de bois.
+const REPAR={pv:20,bois:2,reserve:20,zone:1200}; // zone : un ennemi à moins de zone px de la base = alerte, la réparation s'arrête
+// RENFORTS AUTO (v1.12) : un soldat du joueur meurt -> sa place est remplacée une fois l'alerte passée, si l'or reste au-dessus de la réserve
+const RENF={reserveOr:40,file:[],tc:0};
+// ORDRES DE GARNISON (v1.12, mode salves) : tenir au drapeau, avancer le drapeau, repli à la base. pas = de combien avance le drapeau ; portee = distance du drapeau où ils vont chercher l'ennemi
+const GARN={o:'tenir',x:null,pas:300,portee:300};
 const T_PREMIERE=240,T_ENTRE={facile:300,normal:240,difficile:180},GROUPE=3,ECART=4,PRIME=.35; // 1re salve après T_PREMIERE/difficulté s ; puis T_ENTRE = temps de préparation (en secondes) entre la FIN d'une salve (dernier ennemi mort) et la suivante, selon la difficulté : 5 min, 4 min, 3 min ; les ennemis sortent par groupes de GROUPE toutes les ECART s ; PRIME = part du coût d'un ennemi rendue en or quand il meurt
 
 // ---- saisons : SAIS_JOURS jours de jeu par saison (à régler). Ordre : printemps, été, automne, hiver ----
