@@ -438,7 +438,7 @@ M.onDraw=(X,cam,vw)=>{const y0=M.y0,y1=M.y1,BJ=Spr.img('assets/fond-jour.webp'),
  if(brou){const e=S[0].exp,v=Math.min(VIS,e);if(v<cam+vw){const g=X.createLinearGradient(v-60,0,v+60,0);g.addColorStop(0,'rgba(8,7,14,0)');g.addColorStop(1,'rgba(8,7,14,.5)');X.fillStyle=g;X.fillRect(v-60,y0,Math.max(0,cam+vw-v+60),y1-y0)} // zone déjà explorée mais plus surveillée : grisée, sans les unités ennemies
   nuees(X,cam,vw,y0,y1,e)}
  X.font='bold 18px Fredoka,sans-serif';X.textAlign='center';X.lineWidth=4;X.strokeStyle=O;tx.forEach(a=>{X.globalAlpha=Math.min(1,a.l);if(a.ics){const L=a.ics.map(([n,q])=>{const im=Spr.img('assets/chariot/ic_'+n+'.webp'),h=18,iw=im.width?im.width*h/im.height:h;return[im,'+'+q,X.measureText('+'+q).width,iw,h]}),W=L.reduce((t,q)=>t+q[2]+q[3]+9,-9);let x=a.x-W/2;X.textAlign='left';for(const[im,t,tw,iw,h]of L){X.strokeText(t,x,a.y);X.fillStyle='#ffe08a';X.fillText(t,x,a.y);x+=tw+2;if(im.width)X.drawImage(im,x,a.y-h+3,iw,h);x+=iw+9}X.textAlign='center'}else{X.strokeText(a.t,a.x,a.y);X.fillStyle='#ffe08a';X.fillText(a.t,a.x,a.y)}});X.globalAlpha=1};
-// ---- barre d'actions : 3 onglets (villageois, armée, construire) + boule de feu ----
+// ---- barre d'actions : 3 onglets (villageois, armée, construire) ; la boule de feu n'existe plus en jeu, seulement via le panneau de triche ----
 const cout=(o,n,b)=>[o?o+'💰':'',n?n+'🌾':'',b?b+'🪵':''].filter(Boolean).join(' '),coutT=c=>Object.keys(c).map(r=>c[r]+MIN_ICO[r]).join(' ');
 let onglet=0;const BTN=[];
 const bouton=(tab,act,lib,dis,pr)=>{const b=document.createElement('button');b.onclick=act;$('bar').appendChild(b);BTN.push({b,tab,lib,dis,pr})};
@@ -468,7 +468,7 @@ function drapeau(X,cam,vw){const x=drapeauX();if(x<cam-60||x>cam+vw+60)return;co
  X.fillStyle='#f3d27a';X.font='bold 15px Fredoka,sans-serif';X.textAlign='center';X.fillText(rep?'↩':'⚔',x+d*w*.45,fy+hh*.68);X.restore()}
 function hud(){const s=S[0];dbgMaj();$('g').textContent=Math.floor(s.or);$('w').textContent=Math.floor(s.bois);$('n').textContent=Math.floor(s.nour);$('fe').textContent=Math.floor(s.fer);$('ag').textContent=Math.floor(s.argent);const mt_=bati(0,'forge')||s.fer>0||s.argent>0;$('pfe').hidden=!mt_;$('tr').textContent=NOMS[s.t];if(SOLO){const mm=Math.max(0,Math.ceil(SV.t)),tt=Math.floor(mm/60)+':'+String(mm%60).padStart(2,'0');$('sv').textContent=SV.n+'/'+SV.liste.length+(SV.file.length||SV.enc?' ⚔':SV.n<SV.liste.length?' · '+tt:' ✔')}$('hr').textContent=(nuit()?'🌙 Nuit ':'☀️ Jour ')+jourN()+' · '+saison().e+' '+saison().n;$('pp').textContent=pop(0)+'/'+cap(0);$('ng').textContent=un.filter(u=>u.s==0&&u.hp>0&&u.ty!='vill').length;
  [...$('tabs').children].forEach((b,i)=>b.classList.toggle('on',i==onglet));
- for(const q of BTN){const v=q.tab<0||q.tab==onglet;q.b.hidden=!v;if(!v)continue;const t=q.lib();if(q.b.textContent!==t)q.b.textContent=t;q.b.disabled=!!q.dis();q.b.style.setProperty('--p',(q.pr?q.pr()*100:0)+'%')}}
+ for(const q of BTN){const v=q.tab==-1?!!CH.feu:(q.tab<0||q.tab==onglet);q.b.hidden=!v;if(!v)continue;const t=q.lib();if(q.b.textContent!==t)q.b.textContent=t;q.b.disabled=!!q.dis();q.b.style.setProperty('--p',(q.pr?q.pr()*100:0)+'%')}}
 setInterval(()=>hud(),150); // appel par le nom : les extensions de hud() (village.js) sont prises en compte
 // ===== FORGERON DEHORS : planches HD (assets/forgeron/f_*), comme dans la forge et l'armurerie =====
 // il marche marteau sur l'épaule, ou avec la pièce qu'il vient de forger dans les bras (planche choisie selon la pièce : FPORTE)

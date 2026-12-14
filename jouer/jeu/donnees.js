@@ -105,6 +105,8 @@ const ARB_DECOR={pas:190,chance:.74,echelle:[.86,1.14],marge:26};
 // salves du niveau 1 : [type, nombre]. guer = Mennadir, fron = Hadlathen, sham = Musnion, dino = Rochamnay (cavalier)
 const SALVES=[[['guer',3]],[['guer',5]],[['guer',3],['fron',1]],[['guer',5],['fron',2]],[['guer',6],['fron',2],['sham',1]],[['guer',6],['fron',3],['dino',1]],[['guer',8],['fron',3],['sham',2]],[['guer',8],['fron',4],['dino',2]],[['guer',10],['fron',4],['sham',2],['dino',2]],[['guer',12],['fron',5],['sham',3],['dino',4]]];
 // RÉPARATION AUTO de la base (v1.12) : entre les vagues, un bûcheron libre répare. Chaque coup de marteau rend pv PV contre bois bois ; jamais sous la réserve de bois.
+// BOULE DE FEU : retirée du jeu, seulement dans le panneau de triche (/admin) : recharge en s, dégâts de chaque météore (+ par étape de base), part des dégâts subie par le boss
+const SORT={recharge:120,dg:45,parAge:.15,boss:.3};
 const REPAR={pv:20,bois:2,reserve:20,zone:1200}; // zone : un ennemi à moins de zone px de la base = alerte, la réparation s'arrête
 // RENFORTS AUTO (v1.12) : un soldat du joueur meurt -> sa place est remplacée une fois l'alerte passée, si l'or reste au-dessus de la réserve
 const RENF={reserveOr:40,file:[],tc:0};
