@@ -20,7 +20,8 @@
   <!-- BANDE-ANNONCE : mets ta vidéo dans le dossier video/ sous le nom bande-annonce.mp4 (MP4, H.264).
        Ou bien, si elle est sur YouTube : colle son identifiant dans YOUTUBE ci-dessous (ex. 'dQw4w9WgXcQ'). -->
   <div class="video" id="video">
-   <video id="ba" controls preload="metadata" poster="img/cap-mine.webp"><source src="video/bande-annonce.mp4" type="video/mp4"></video>
+   <video id="ba" autoplay muted playsinline loop controls preload="auto" poster="img/cap-mine.webp"><source src="video/bande-annonce.mp4" type="video/mp4"></video>
+   <button class="son" id="son" type="button">🔊 Activer le son</button>
    <div class="vide" id="vide" hidden><div><b>Bande-annonce bientôt disponible</b>En attendant, le jeu se télécharge.</div></div>
   </div>
 
@@ -32,8 +33,16 @@
 <script>
 const YOUTUBE=''; // identifiant d'une vidéo YouTube (laisse vide pour utiliser video/bande-annonce.mp4)
 const V=document.getElementById('video'),ba=document.getElementById('ba');
-if(YOUTUBE){V.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+YOUTUBE+'?rel=0" title="Bande-annonce Age of War" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'}
-else{const sans=()=>{ba.remove();document.getElementById('vide').hidden=false};ba.querySelector('source').addEventListener('error',sans);ba.addEventListener('error',sans)}
+if(YOUTUBE){V.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+YOUTUBE+'?autoplay=1&mute=1&playsinline=1&loop=1&playlist='+YOUTUBE+'&rel=0" title="Bande-annonce Age of War" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'}
+else{
+ const son=document.getElementById('son');
+ const sans=()=>{if(ba.networkState!==3)return;ba.remove();son.remove();document.getElementById('vide').hidden=false};
+ ba.querySelector('source').addEventListener('error',sans);ba.addEventListener('error',sans);
+ const maj=()=>son.textContent=ba.muted?'🔊 Activer le son':'🔇 Couper le son';
+ son.onclick=()=>{ba.muted=!ba.muted;if(!ba.muted){ba.currentTime=0;ba.play()}maj()};
+ ba.addEventListener('volumechange',maj);
+ ba.play().catch(()=>{});
+}
 </script>
 <script src="js/plateforme.js"></script>
 <script src="js/barre.js"></script>
