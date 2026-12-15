@@ -87,7 +87,7 @@ const UPG={
  mineur:{n:'Mineur',img:'assets/mineur/idle.webp',l:[
   {k:'pioche',n:'Pioche',niv:['Pioche de pierre','Pioche de fer','Pioche d’acier'],d:'Creuse plus profond. Niveau 1 : la galerie atteint les filons de fer. Niveau 2 : les filons d’argent.',max:2,c:[{or:120,bois:80},{or:220,bois:120,fer:40}]},
   {k:'lampe',n:'Lanterne',d:'+20 % de vitesse de minage par niveau.',max:3,c:[{or:60,bois:30},{or:110,fer:15},{or:160,fer:25}]}]},
- fermier:{n:'Agriculteur',img:'assets/fermier/idle.webp',l:[
+ fermier:{n:'Agriculteur',img:'assets/fermier2/f_idle.webp',l:[
   {k:'houe',n:'Houe',niv:['Houe en bois','Houe en fer','Houe d’argent'],d:'Plus d’engrais : +2 nourriture par récolte, par niveau.',max:3,c:[{or:50,bois:40},{or:90,fer:15},{or:140,fer:25,argent:5}]}]},
  guer:{n:'Mennadir',img:'assets/pnj/bucheron-idle.webp',l:[
   {k:'arme_guer',n:'Arme',niv:['Maillet','Épée','Hache à deux mains'],d:'Dégâts ×1 → ×1,4 → ×1,9.',max:2,c:[{or:80,fer:30},{or:160,fer:50,argent:15}]},

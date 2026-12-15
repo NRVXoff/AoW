@@ -116,7 +116,7 @@ const parcs=s=>{const F=S[s].bat.ferme;if(!F)return[];if(!F.pc||F.pc.length!=NPA
 const parcX=(s,i)=>cxf(s)+(i-(NPARC-1)/2)*PARCW;
 // croit : fait pousser les parcelles ; au changement de saison, ce qui ne convient plus est arraché et la saison choisit les cultures (hiver : rien ne pousse)
 const croit=(b,dt)=>{const F=b.bat.ferme;if(!F||!F.done)return;const P=parcs(b.s),sa=saisonI(),S_=SAIS[sa];if(F.sa!==sa){F.sa=sa;P.forEach((p,i)=>{if(!S_.cultures.includes(p.c)||!S_.cultures.length){p.g=0;p.c=cultureDe(b.s,i)||p.c}})}
- if(!S_.pousse)return;for(const p of P)if(p.g<1)p.g=Math.min(1,p.g+dt/(CULT[p.c].pousse*S_.pousse))};
+ if(!S_.pousse)return;for(const p of P){p.eau=Math.max(0,(p.eau??.5)-dt/ARROSE.seche);if(p.g<1)p.g=Math.min(1,p.g+dt*(ARROSE.sec+(1-ARROSE.sec)*Math.min(1,p.eau*1.5))/(CULT[p.c].pousse*S_.pousse))}}; // terre sèche : ça pousse moins vite (jeu/ferme.js : ARROSE)
 // abri : se replier (hiver). Marche jusqu'à x puis s'efface ; sortAbri : réapparaît à la fin de l'hiver
 const abri=(u,x,dt)=>{libereP(u);if(u.st!='abri'){u.st='abri';u.port=null;u.fab=null;u.ab=0}if(!u.ab&&va(u,x,dt))u.ab=1;if(u.ab){u.etat='idle';u.al=Math.max(0,(u.al??1)-dt*2.2)}return 1};
 const sortAbri=(u,dt)=>{u.ab=0;u.al=Math.min(1,(u.al??0)+dt*2);u.etat='idle';if(u.al>=1)u.st='aller';return 1};
@@ -191,10 +191,15 @@ const vill=(u,dt)=>{const b=S[u.s],d=b.dir,v=TY.vill.v,g=u.s?OPT.dif:1,bon=1+.25
   if(!saison().pousse)return abri(u,F.x,dt); // hiver sec et rude : rien ne pousse, les agriculteurs se replient dans la ferme
   if(u.st=='abri')return sortAbri(u,dt); // fin de l'hiver : ils ressortent
   if(u.st=='aller'){const P=parcs(u.s);if(u.pcn==null||!P[u.pcn]||P[u.pcn].u!==u){let L=P.map((p,i)=>i).filter(i=>!P[i].u||P[i].u.hp<=0||P[i].u.pcn!==i);if(!L.length)L=P.map((p,i)=>i);L.sort((a,c)=>(P[c].g>=1)-(P[a].g>=1)||(P[a].g>=1?Math.abs(parcX(u.s,a)-u.x)-Math.abs(parcX(u.s,c)-u.x):P[c].g-P[a].g));u.pcn=L[0];P[L[0]].u=u}
-   if(va(u,parcX(u.s,u.pcn)-d*14,dt)){u.st='recolte';u.soin=P[u.pcn].g<1;u.tm=u.soin?2.4:3.2*saison().recolte}}
+   const pc=P[u.pcn];if(!u.seau&&pc&&pc.g<1&&(pc.eau??.5)<ARROSE.seuil&&typeof abreuvoirX=='function'){u.st='seau';return} // terre sèche : il va d'abord remplir son seau à l'abreuvoir de l'éolienne
+   if(va(u,parcX(u.s,u.pcn)-d*14,dt)){if(u.seau&&pc&&pc.g<1){u.st='arrose';u.tm=ARROSE.duree;return}u.st='recolte';u.soin=P[u.pcn].g<1;u.tm=u.soin?2.4:3.2*saison().recolte}}
+  else if(u.st=='seau'){if(va(u,abreuvoirX(u.s),dt)){u.st='remplit';u.tm=ARROSE.remplit;u.face=S[u.s].dir}}
+  else if(u.st=='remplit'){u.etat='idle';u.face=S[u.s].dir;if((u.tm-=dt)<=0){u.seau=1;u.st='aller'}}
+  else if(u.st=='arrose'){u.etat='arrose';u.face=d;if((u.tm-=dt)<=0){const p=parcs(u.s)[u.pcn];if(p)p.eau=1;u.seau=0;u.st='recolte';u.soin=1;u.tm=1.6}}
   else if(u.st=='recolte'){u.etat='frappe';u.cad=.85;u.face=d;const k=(u.at*u.cad)%1;if(k>.6&&!u.hit){u.hit=1;for(let i=0;i<5;i++)fx.push({x:u.x+d*(18+Math.random()*10),y:GY-2-Math.random()*4,r:1.6+Math.random()*1.6,l:.35+Math.random()*.2,a:1,c:i%2?'#6b4426':'#4a2f1a',vx:(Math.random()-.3)*d*60,vy:-(25+Math.random()*50),g:260})}if(k<.3)u.hit=0;
    if((u.tm-=dt*fat(u))<=0){const p=parcs(u.s)[u.pcn];if(p&&p.g>=1){u.cg=Math.max(1,Math.round((RECOLTE_BASE+3*lv(u.s,'houe'))*bon*g*rendement()*CULT[p.c].val));u.port='nour';u.st='retour';p.g=0;p.c=cultureDe(u.s,u.pcn)||p.c}else{if(p)p.g=Math.min(1,p.g+.12);u.st='aller'}libereP(u)}}
-  else if(va(u,(bati(u.s,'grenier')?b.bat.grenier.x:F.x)-d*34,dt)){b.nour+=u.cg;tx.push({x:u.x,y:u.y-VH-16,t:'+'+u.cg+'🌾',l:1.3});u.port=null;u.st='aller'}
+  else if(u.st=='grange'){if(typeof grangeVie=='function')grangeVie(u,dt);else u.st='aller'} // dans la grange : il monte vider sa récolte (jeu/grangeint.js)
+  else{const gr=bati(u.s,'grenier'),porte=gr?b.bat.grenier.x-d*34:F.x;if(va(u,porte,dt)){b.nour+=u.cg;tx.push({x:u.x,y:u.y-VH-16,t:'+'+u.cg+'🌾',l:1.3});if(!gr&&!u.s&&typeof grangeEntre=='function')grangeEntre(u);else{u.port=null;u.st='aller'}}}
   return}
  if(u.st=='aller'){ // 2 bûcherons maximum par arbre : un côté gauche, un côté droit ; le suivant choisit un autre arbre
   let n=u.nd&&u.nd.t==u.job&&u.nd.q>0&&u.nd.s==u.s&&(u.sl?!places(u.nd,u)[u.sl<0?0:1]:!places(u.nd,u).every(Boolean))?u.nd:null; // il garde son arbre et sa place tant qu'ils sont libres

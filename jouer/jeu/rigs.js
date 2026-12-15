@@ -5,7 +5,7 @@ const {Rig,Acteur,E,piste,lerp:mix,cl:borne,fr:frac,TAU}=Anim;
 const jambe=(s,z,h,g,c,p,r=6)=>[['cuisse'+s,'bassin',h,g,z,r],['tibia'+s,'cuisse'+s,g,c,z,r],['pied'+s,'tibia'+s,c,p,z,4]];
 const KV=VH/220; // même hauteur que le bûcheron image par image (VH dans donnees.js)
 const MK=VH/238,MN=n=>'assets/mineur/'+n+'.webp',MJ=(s,z,h,g,c,p,r=8)=>[['cuisse'+s,'bassin',h,g,z,r],['tibia'+s,'cuisse'+s,g,c,z,r-1],['pied'+s,'tibia'+s,c,p,z,r+4]]; // mineur : UNE échelle pour toutes ses poses (debout = 238 px d'image -> VH px), jambes épaisses
-const FERK=VH/247,FN=n=>'assets/fermier/'+n+'.webp',FJ=(s,z,h,g,c,p,r=12)=>[['cuisse'+s,'bassin',h,g,z,r],['tibia'+s,'cuisse'+s,g,c,z,r-1],['pied'+s,'tibia'+s,c,p,z,r-2]]; // fermier : UNE échelle pour toutes ses poses (debout = 247 px d'image -> VH px)
+// (ancien fermier retiré en v1.12 : le nouveau est dessiné par jeu/ferme.js, images assets/fermier2/)
 const RIGS={
  bucheron:{idle:new Rig({img:'assets/pnj/bucheron-idle.webp',anc:[56,220],k:KV,mou:{cheveux:.35,tete:.7},os:[
    ['bassin',null,[50,128],[50,112],5,10,[[34,120],[68,120],[62,142],[40,142]]],['torse','bassin',[52,112],[60,50],5,16],['tete','torse',[60,50],[70,10],6,15],['cheveux','tete',[46,26],[14,40],6,6],
@@ -80,26 +80,6 @@ const RIGS={
    ['brasG','torse',[100,62],[145,92],8,13],['avbrasG','brasG',[145,92],[118,122],8,14],['brasD','torse',[112,70],[130,100],7,11],['avbrasD','brasD',[130,100],[150,128],7,12],
    ['outil','avbrasG',[112,128],[205,138],9,10,[[112,128],[205,138],[200,92],[212,138],[200,172]]],
    ...MJ('G',3,[60,125],[40,150],[22,170],[40,184]),...MJ('D',2,[90,130],[115,155],[125,172],[160,184])]})},
- // fermier (nouvelles images, assets/fermier/) : repos/marche = idle, houe sur l'épaule = leve, coup de houe = coup, gerbe dans les bras = porte
- fermier:{idle:new Rig({img:FN('idle'),anc:[80,243],k:FERK,cell:6,mou:{tete:.7},os:[
-   ['bassin',null,[72,152],[75,130],5,10,[[42,134],[105,134],[108,170],[48,172]]],['torse','bassin',[75,130],[88,64],5,24],['tete','torse',[92,68],[106,12],6,30],
-   ['outil','torse',[8,172],[45,34],4,5,[[8,172],[45,34],[14,42]]],
-   ['brasG','torse',[52,88],[44,120],8,14],['avbrasG','brasG',[44,120],[50,165],8,14],['brasD','torse',[112,90],[126,120],7,9],['avbrasD','brasD',[126,120],[133,152],7,11],
-   ...FJ('G',3,[62,158],[54,188],[48,214],[70,238]),...FJ('D',2,[92,158],[112,188],[108,214],[142,238])]}),
-  leve:new Rig({img:FN('leve'),anc:[80,243],k:FERK,cell:6,mou:{tete:.7},os:[
-   ['bassin',null,[85,155],[85,133],5,10,[[52,140],[118,140],[120,175],[58,178]]],['torse','bassin',[85,133],[100,62],5,26],['tete','torse',[105,66],[120,10],6,32],
-   ['outil','torse',[16,58],[182,108],4,5,[[16,58],[22,20],[100,60],[182,108]]],
-   ['brasG','torse',[78,68],[66,100],8,15],['avbrasG','brasG',[66,100],[88,50],8,15],['brasD','torse',[128,86],[152,118],7,10],['avbrasD','brasD',[152,118],[160,94],7,12],
-   ...FJ('G',3,[75,165],[52,192],[28,212],[40,238]),...FJ('D',2,[105,165],[127,195],[122,212],[152,236])]}),
-  coup:new Rig({img:FN('coup'),anc:[92,213],k:FERK,cell:6,mou:{tete:.7},os:[
-   ['bassin',null,[85,130],[92,110],5,12,[[60,108],[125,108],[128,145],[66,148]]],['torse','bassin',[92,110],[130,70],5,26],['tete','torse',[136,72],[152,18],6,30],
-   ['brasG','torse',[115,92],[135,118],8,13],['avbrasG','brasG',[135,118],[150,142],8,13],['outil','avbrasG',[105,125],[238,200],9,6,[[105,125],[225,170],[238,200]]],
-   ...FJ('G',3,[75,138],[50,162],[26,184],[46,208]),...FJ('D',2,[110,142],[135,168],[125,190],[165,208])]}),
-  porte:new Rig({img:FN('porte'),anc:[85,222],k:FERK,cell:6,mou:{tete:.7},os:[
-   ['bassin',null,[85,135],[85,115],5,10,[[60,118],[120,118],[122,150],[65,152]]],['torse','bassin',[85,115],[95,62],5,24],['tete','torse',[100,64],[112,15],6,28],
-   ['charge','torse',[110,100],[175,85],6,25,[[70,115],[130,50],[210,55],[210,100],[150,125],[130,165],[80,165]]],
-   ['brasG','torse',[85,85],[92,118],8,14],['avbrasG','brasG',[92,118],[138,112],8,14],['brasD','torse',[100,90],[120,115],7,9],['avbrasD','brasD',[120,115],[148,115],7,10],
-   ...FJ('G',3,[75,140],[52,168],[25,190],[40,216]),...FJ('D',2,[100,140],[118,170],[118,195],[160,214])]})},
  guer:{idle:new Rig({img:'assets/pnj/bucheron-idle.webp',anc:[118,240],k:76/240,cell:14,mou:{cheveux:.35,tete:.7},os:[
    ['bassin',null,[120,128],[125,110],5,14,[[105,112],[150,105],[150,135],[100,140]]],['torse','bassin',[125,110],[162,55],5,18],['tete','torse',[165,52],[180,10],6,16],['cheveux','tete',[160,25],[125,12],6,5],
    ['brasG','torse',[128,45],[86,45],4,8],['avbrasG','brasG',[86,45],[57,90],4,7],['brasD','torse',[172,78],[181,102],8,5],['avbrasD','brasD',[181,102],[212,107],8,5],['outil','avbrasD',[212,107],[240,62],8,6,[[200,130],[240,62]]],
@@ -163,7 +143,6 @@ const PERSOS={
   // coup de pioche : 5 images de ta planche enchaînées (prêt -> épaule -> levée -> balancé -> impact), l'impact tombe à 60 % du cycle (le jeu y place la poussière)
   etapes:[[0,'pret'],[.13,'epaule'],[.3,'leve'],[.5,'balance'],[.56,'coup'],[.8,'pret']],frappe:{vif:[.46,.7],x:[[0,0]],y:[[0,0]],os:{}},
   tire:{os:{torse:.12,tete:-.07,brasG:.1,avbrasG:-.2,brasD:.1,avbrasD:.1},x:2}}), // traction : buste penché, le gros bras (G = côté caméra) pend le long du corps, avant-bras légèrement fléchi, son poing serre le manche du timon ; le balancement de marche est presque supprimé (ti)
- fermier:humain({...VILL,bras:.1,brasD:.6,coude:.15,skins:RIGS.fermier,frappe:HACHE,coup:COUP,fondu:.09}),
  guer:humain({skins:RIGS.guer,L:84,duty:.4,lift:26,acc:14,bob:4,lean:.04,bras:.3,brasD:.4,coude:.1,ecart:.75,dec:6,portG:[0,0],reposY:14,bas:44,dodo:18,
   repos:{G:[92,226,-1.75],D:[152,224,-1.4]},
   frappe:{vif:[.47,.72],x:[[0,0],[.36,-7,'out'],[.6,13,'in3'],[.72,10],[1,0]],y:[[0,0],[.36,3,'out'],[.6,7,'in3'],[1,0]],

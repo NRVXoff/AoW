@@ -60,13 +60,14 @@ const DIM={mine:[160,62,60]}; // largeur, hauteur de l'image dessinée, hauteur 
 const pose=(X,k,x,fl)=>{X.save();X.translate(x,GY+3);X.scale(1.5,1.5);put(X,k,0,0,fl,DIM[k][0],DIM[k][1],ART[k](),DIM[k][2]);X.restore()}; // entrée de mine à l'échelle des personnages
 // bâtiments illustrés (assets/bat/) : hauteur à l'écran. Un PNG du même nom dans a-remplacer/decor/ les remplace.
 const BIMG={hutte:['hutte',303],maison1:['maison1',316],maison2:['maison2',326],caserne:['caserne',215],armurerie:['armurerie',195],grenier:['grenier',230],mare:['mare',125],ferme:['ferme',309],forge:['forge',205],ecurie:['ecurie',158],mur:['barricade',230]}; // hauteurs à l'échelle des personnages (72 px) ; la largeur suit toujours les proportions de l'image
-const BIMG_W=k=>{const key=typeof k=='number'?'maison'+k:k,im=bimg(key),h=BIMG[key][1];return im.width?im.width*h/im.height:h*.95};
+const BIMG_W=k=>{if(k=='ferme'&&typeof FERME!='undefined')return FERME.Wt;const key=typeof k=='number'?'maison'+k:k,im=bimg(key),h=BIMG[key][1];return im.width?im.width*h/im.height:h*.95};
 const bimg=k=>deco(k)||Spr.img('assets/bat/'+BIMG[k][0]+'.webp');
 // dessine un bâtiment ; p<1 = en chantier : fondations, puis il monte par paliers à chaque coup de marteau, derrière un échafaudage
-const batiment=(X,k,x,fl,p=1,sc=1,py=PIED_K[k]??PIED)=>{const im=bimg(k);if(!im.width)return[0,0];const h=BIMG[k][1]*sc,w=im.width*h/im.height,y=GY+py;X.save();X.translate(x,y);if(fl)X.scale(-1,1);
- if(p>=1)X.drawImage(im,-w/2,-h,w,h);else{const q=Math.max(.1,Math.round(p*10)/10),hh=h*q;
+const batiment=(X,k,x,fl,p=1,sc=1,py=PIED_K[k]??PIED)=>{const im=bimg(k);if(!im.width)return[0,0];const neuf=k=='ferme'&&typeof fermeDessin=='function',h=neuf?FERME.Ht*sc:BIMG[k][1]*sc,w=neuf?FERME.Wt*sc:im.width*h/im.height,y=GY+py,dr=()=>neuf?fermeDessin(X):X.drawImage(im,-w/2,-h,w,h); // ferme : grange dessinée par le moteur (jeu/ferme.js)
+ X.save();X.translate(x,y);if(fl)X.scale(-1,1);
+ if(p>=1)dr();else{const q=Math.max(.1,Math.round(p*10)/10),hh=h*q;
   X.fillStyle='#5d4027';X.strokeStyle=O;X.lineWidth=1.5;X.beginPath();X.ellipse(0,-2,w*.46,5,0,0,7);X.fill();X.stroke(); // terre retournée
-  X.save();X.beginPath();X.rect(-w/2,-hh,w,hh);X.clip();X.drawImage(im,-w/2,-h,w,h);X.restore();
+  X.save();X.beginPath();X.rect(-w/2,-hh,w,hh);X.clip();dr();X.restore();
   const e=w*.4,t=Math.min(h*.96,hh+16);X.strokeStyle=O;X.lineWidth=4.4;const sc_=()=>{X.beginPath();[-e,e].forEach(o=>{X.moveTo(o,0);X.lineTo(o,-t)});for(let yy=14;yy<t;yy+=24){X.moveTo(-e-4,-yy);X.lineTo(e+4,-yy)}X.moveTo(-e,-2);X.lineTo(e,-Math.min(t,26));X.stroke()};sc_();X.strokeStyle='#9a6a3a';X.lineWidth=2.2;sc_();
   X.fillStyle='#8a5a2b';X.strokeStyle=O;X.lineWidth=1.2;[[-e-16,0],[-e-9,0],[-e-13,-5]].forEach(([a,b])=>{X.beginPath();X.ellipse(a,b-3,5,3,0,0,7);X.fill();X.stroke()})} // tas de rondins
  X.restore();return[w,h]};
@@ -93,7 +94,7 @@ const arbre=(X,n)=>{const A=ARB[n.v%6],I=aimg(A[0]),B=aimg(A[1]);if(!I.width||!B
  if(f<1)des(B,hB,rot,1,1,pl);if(f>0)des(I,hI,rot,f,1,pl)}; // moins il reste de bois, plus le feuillage disparaît
 // champ : sillons de terre et blé qui pousse et ondule
 const CHFOND=7; // le champ est reculé de 7 px : au 2e plan, les PNJ passent devant
-const champ=(X,s)=>{const F=S[s].bat.ferme;if(!F)return;const x=cxf(s);X.save();X.translate(0,-CHFOND);X.translate(x,GY);X.scale(1.3,1.3);X.translate(-x,-GY);try{champ0(X,s,x,F)}finally{X.restore()}};
+const champ=(X,s)=>{const F=S[s].bat.ferme;if(!F)return;const x=cxf(s);X.save();X.translate(0,-CHFOND);X.translate(x,GY);X.scale(1.3,1.3);X.translate(-x,-GY);try{champ0(X,s,x,F);if(typeof champHumide=='function')champHumide(X,s)}finally{X.restore()}};
 const champ0=(X,s,x,F)=>{X.beginPath();X.ellipse(x,GY+3,62,7,0,Math.PI,0);X.closePath();X.fillStyle='#5a3a20';X.fill();X.lineWidth=2;X.strokeStyle=O;X.stroke();for(let i=-52;i<=52;i+=13){X.beginPath();X.ellipse(x+i,GY+1,5,2,0,0,7);X.fillStyle='#3d2714';X.fill()}
  if(F.done){const P=parcs(s);for(let i=0;i<NPARC;i++){const g=P[i].g,st=g>=1?4:Math.min(3,Math.floor(g*4)),im=Spr.img('assets/champ/'+CULT[P[i].c].img+'_'+(st+1)+'.webp');if(!im.width)continue;const w=40,h=im.height*w/im.width,px=x+(i-(NPARC-1)/2)*PARCW/1.3,sw=st>=2?Math.sin(T*1.6+i*1.7)*.025:0;X.save();X.translate(px,GY+4);X.rotate(sw);X.drawImage(im,-w/2,-h,w,h);X.restore()}}};
 // sol en couches façon bac à sable : herbe, terre, racines, roche et filons
@@ -324,7 +325,7 @@ const dHalos=(X,cam,vw)=>{if(!LAMP0.length)return;X.save();X.globalCompositeOper
  dLampes=(X,cam,vw)=>{const ob=obsc();X.save();X.globalCompositeOperation='lighter';for(const q of LAMPES){if(q.x<cam-90||q.x>cam+vw+90)continue;const f=fli(q);if(ob>0)lueur(X,q,60*f,.1*ob/Math.max(.01,q.I)*q.I,.05);
   const c=X.createRadialGradient(q.x,q.y,0,q.x,q.y,3.8*f);c.addColorStop(0,'rgba(255,248,200,'+.95*q.I+')');c.addColorStop(.55,'rgba(255,205,90,'+.55*q.I+')');c.addColorStop(1,'rgba(255,160,50,0)');X.fillStyle=c;X.fillRect(q.x-5,q.y-5,10,10)}
   X.restore();LAMP0=LAMPES.slice();LAMPES.length=0};
-const perso=u=>PERSOS[u.ty!='vill'?u.ty:u.job=='or'?'min':u.job=='nour'?'fermier':u.job=='forge'||u.job=='peche'?u.job:'buch'];
+const perso=u=>PERSOS[u.ty!='vill'?u.ty:u.job=='or'?'min':u.job=='forge'||u.job=='peche'?u.job:'buch'];
 // ---- bûcheron : sprites image par image (assets/bucheron/), machine à états : debout (idle / marche / course / hache) <-> accroupi <-> assis ou allongé (dort) ----
 const BCH=new WeakMap(),bim=(T,n)=>Spr.img(T.dir+n+'.webp'),BVOIS={D:['K','S'],K:['D','A','T'],A:['K'],T:['K','C'],C:['T'],S:['D']}, // S : assis sur son tabouret (forgeron) // D debout, K accroupi, A assis, T allongé (transition), C couché
  bsuite=(de,vers,G=BVOIS)=>{const q=[[de]],vu={[de]:1};while(q.length){const c=q.shift(),l=c[c.length-1];if(l==vers)return c[1]||de;for(const v of G[l])if(!vu[v]){vu[v]=1;q.push([...c,v])}}return de};
@@ -338,7 +339,8 @@ function tabouret(X,T,u,x,y,fc,a,B){B.tb=(B.tb||0)+(mode=='play'&&!fin?M.rdt:0);
  X.restore()}
 // bûcheron : debout (repos, marche, coupe, transport, mort) = squelette animé par le moteur, comme le mineur, sur tes nouvelles images ;
 // assis / accroupi / couché = tes images, enchaînées en fondu
-const HUM={bois:{dir:'assets/bucheron/',k:BU.k},forge:{dir:'assets/forgeron/',k:VH/218},peche:{dir:'assets/bucheron/',k:BU.k},or:{dir:'assets/mineur/',k:MK},nour:{vois:{D:['K','S'],K:['D','C'],C:['K'],S:['D']},dir:'assets/fermier/',k:FERK}}, // les deux : mêmes poses, mêmes transitions ; lampe = position de la lampe à huile dans l'image (poses au sol)
+// ÉCHELLE COMMUNE DES PNJ : un villageois debout mesure ECH_PNJ px de haut (bûcheron 66, mineur 63 : TRAV plus bas). Les poses au repos suivent la même échelle que la marche.
+const HUM={bois:{dir:'assets/bucheron/',k:BU.k*66/VH},forge:{dir:'assets/forgeron/',k:VH/218},peche:{dir:'assets/bucheron/',k:BU.k*66/VH},or:{dir:'assets/mineur/',k:MK*63/VH}}, // les deux : mêmes poses, mêmes transitions ; lampe = position de la lampe à huile dans l'image (poses au sol)
  dBuch=(X,u,cam,vw)=>{const T=HUM[u.job],jeu=mode=='play'&&!fin,dt=jeu?M.rdt:mode=='pause'?0:M.rdt;let B=BCH.get(u);if(!B)BCH.set(u,B={n:'D',p:'D',f:1,t:0,fs:u.face||1,ph:Math.random()*6});
  const mort=u.etat=='mort',but=!mort&&u.etat=='tabouret'?'S':!mort&&u.etat=='dort'?(auFeu(u)?'D':'C'):'D'; // au feu de camp : il reste DEBOUT (poses assises en attente, standby), sinon il s'allonge par terre
  if(B.n!=but&&B.f>=1){B.t+=dt;if(B.t>=(but=='D'?BU.releve:BU.chute)){B.p=B.n;B.n=bsuite(B.n,but,T.vois||BVOIS);B.t=0;B.f=0}}else if(B.n==but)B.t=0;
@@ -389,7 +391,7 @@ function dTrav(X,u,cam,vw,a){const T=TRAV[u.job],jeu=mode=='play'&&!fin,al=jeu?M
  X.translate(x,y+1);sprFondu(X,V,im,g,AX,AY,k,f,dt);X.restore()}
 // soldats du joueur : dessinés d'après leur équipement (épée + casque + bouclier = soldat équipé ; arc = archer léger), sinon l'ancien corps animé
 const skinJ=u=>u.s||u.skin?u.skin:u.ty=='guer'&&u.arme&&BOSS_SKIN.sold?'sold':u.ty=='fron'&&u.arme&&BOSS_SKIN.archer?'archer':(u.ty=='guer'||u.ty=='fron')&&!u.arme&&BOSS_SKIN.base?'base':null; // base = recrue sans équipement
-const dsol=(X,u,cam,vw)=>u.dedans||u.dansA?0:(u._sk=skinJ(u))&&BOSS_SKIN[u._sk]?dBoss(X,u,cam,vw):u.ty=='vill'&&u.job=='forge'&&u.etat!='tabouret'&&u.etat!='dort'&&u.etat!='mort'?dForge(X,u,cam,vw):u.ty=='vill'&&(u.job=='bois'||u.job=='or'||u.job=='forge'||u.job=='peche'||u.job=='nour')?dBuch(X,u,cam,vw):dsq(X,u,cam,vw,1);
+const dsol=(X,u,cam,vw)=>u.dedans||u.dansA?0:(u._sk=skinJ(u))&&BOSS_SKIN[u._sk]?dBoss(X,u,cam,vw):u.ty=='vill'&&u.job=='forge'&&u.etat!='tabouret'&&u.etat!='dort'&&u.etat!='mort'?dForge(X,u,cam,vw):u.ty=='vill'&&(u.job=='bois'||u.job=='or'||u.job=='forge'||u.job=='peche')?dBuch(X,u,cam,vw):dsq(X,u,cam,vw,1);
 const dsq=(X,u,cam,vw,ka)=>{const jeu=mode=='play'&&!fin,al=jeu?M.al:1,dt=jeu?M.rdt:mode=='pause'?0:M.rdt;let A=ACT.get(u);if(!A){ACT.set(u,A=new Acteur(perso(u)));A.fs=u.face}
  const x=u.rx=u.ox==null?u.x:u.ox+(u.x-u.ox)*al,y=u.ry=u.oy==null?u.y:u.oy+(u.y-u.oy)*al,at=u.at+(jeu?al/60:0),mort=u.etat=='mort';
  A.ke=u.boss?1.5:1;A.maj(dt,{x,y,etat:u.etat,pk:u.pk,hp:u.hp,cyc:(at*(u.ty=='vill'?u.cad:TY[u.ty].cad))%1,tm:at,tire:u.st=='tire'||u.st=='cretour'});
@@ -424,9 +426,9 @@ M.onDraw=(X,cam,vw)=>{const y0=M.y0,y1=M.y1,BJ=Spr.img('assets/fond-jour.webp'),
  const brou=!CH.carte;
  dHalos(X,cam,vw);
  [...un].sort((a,b)=>a.y-b.y).forEach(u=>{if((brou&&u.s&&u.x>VIS+20)||(u.al??1)<.02){u.rx=u.x;u.ry=u.y;return}const dm=typeof derriereMur=='function'?derriereMur(u):null;if(dm){X.save();X.beginPath();X.rect(dm[0],dm[1],dm[2]-dm[0],GY+40-dm[1]);X.clip()} // derrière la barricade : visible seulement dans la porte
-  const chv=(u.st=='tire'||u.st=='cretour')&&u.job=='or'&&u.hp>0&&(u.rx??u.x)>cam-130&&(u.rx??u.x)<cam+vw+130;if(chv)charrette(X,u,1);if(!(typeof dGrimpe=='function'&&dGrimpe(X,u)))dsol(X,u,cam,vw);if(chv){charrette(X,u,2);poingTimon(X,u)}if(u.hp>0&&u.rx>cam-40&&u.rx<cam+vw+40){const h=u.ty=='vill'?VH+4:TY[u.ty].h,by=u.ry-h-(u.etat=='dort'?-22:3);X.fillStyle='#0008';X.fillRect(u.rx-12,by,24,2.6);X.fillStyle=u.som>FAT.lent?'#6fb6ff':'#ff9a3c';X.fillRect(u.rx-12,by,24*u.som,2.6); // barre de sommeil
+  const chv=(u.st=='tire'||u.st=='cretour')&&u.job=='or'&&u.hp>0&&(u.rx??u.x)>cam-130&&(u.rx??u.x)<cam+vw+130;if(chv)charrette(X,u,1);if(!(typeof dGrimpe=='function'&&dGrimpe(X,u))&&!(u.ty=='vill'&&u.job=='nour'&&typeof dFermier2=='function'&&dFermier2(X,u,cam,vw)))dsol(X,u,cam,vw);if(u.job=='nour'&&typeof seauFermier=='function')seauFermier(X,u);if(chv){charrette(X,u,2);poingTimon(X,u)}if(u.hp>0&&u.rx>cam-40&&u.rx<cam+vw+40){const h=u.ty=='vill'?VH+4:TY[u.ty].h,by=u.ry-h-(u.etat=='dort'?-22:3);X.fillStyle='#0008';X.fillRect(u.rx-12,by,24,2.6);X.fillStyle=u.som>FAT.lent?'#6fb6ff':'#ff9a3c';X.fillRect(u.rx-12,by,24*u.som,2.6); // barre de sommeil
    if(u.etat=='dort'){const t=(M.t*.6+u.i*.37)%1;X.globalAlpha=1-t;X.fillStyle='#dfeaff';X.font='bold '+(9+t*7)+'px Fredoka,sans-serif';X.fillText('z',u.rx+8+t*10,u.ry-h+30-t*26);X.globalAlpha=1}}if(u.boss&&u.hp>0){const h=TY[u.ty].h*1.5;X.fillStyle='#000a';X.fillRect(u.rx-34,u.ry-h-14,68,7);X.fillStyle='#ff3b3b';X.fillRect(u.rx-34,u.ry-h-14,68*u.hp/u.mx,7);X.font='bold 13px Fredoka,sans-serif';X.textAlign='center';X.lineWidth=3;X.strokeStyle='#1a0d05';const nb=u.skin&&BOSS_SKIN[u.skin]&&BOSS_SKIN[u.skin].n?'👑 '+BOSS_SKIN[u.skin].n:'👑 Chef ennemi';X.strokeText(nb,u.rx,u.ry-h-20);X.fillStyle='#ffd27a';X.fillText(nb,u.rx,u.ry-h-20)}
-  else if(u.hp<u.mx&&u.hp>0){const h=u.ty=='vill'?VH+4:TY[u.ty].h;X.fillStyle='#0009';X.fillRect(u.rx-14,u.ry-h-8,28,4);X.fillStyle=u.s?'#ff5d5d':'#4fd18b';X.fillRect(u.rx-14,u.ry-h-8,28*u.hp/u.mx,4)}if(dm)X.restore()});if(typeof murAvant=='function'){murAvant(X,0);if(!SOLO)murAvant(X,1)} // archers derrière les pieux / créneaux
+  else if(u.hp<u.mx&&u.hp>0){const h=u.ty=='vill'?VH+4:TY[u.ty].h;X.fillStyle='#0009';X.fillRect(u.rx-14,u.ry-h-8,28,4);X.fillStyle=u.s?'#ff5d5d':'#4fd18b';X.fillRect(u.rx-14,u.ry-h-8,28*u.hp/u.mx,4)}if(dm)X.restore()});if(typeof murAvant=='function'){murAvant(X,0);if(!SOLO)murAvant(X,1)}if(typeof ventDessin=='function')ventDessin(X,cam,vw);if(typeof eauFermeDessin=='function')eauFermeDessin(X); // archers derrière les pieux / créneaux
  for(const q of pj){if(q.k=='fleche')fleche(X,q.x,q.y,Math.atan2(q.vy,q.vx));else{X.fillStyle='#9a9285';X.strokeStyle=O;X.lineWidth=1.6;X.beginPath();X.arc(q.x,q.y,3.6,0,7);X.fill();X.stroke()}}
  for(const a of fx){X.globalAlpha=(a.a||1)*Math.min(1,a.l/.3);const g=X.createRadialGradient(a.x,a.y,0,a.x,a.y,a.r);g.addColorStop(0,a.c);g.addColorStop(.6,a.c);g.addColorStop(1,'#0000');X.fillStyle=g;X.beginPath();X.arc(a.x,a.y,a.r,0,7);X.fill();X.globalAlpha=1}
  const FB=Spr.img('assets/boule-de-feu.png');for(const m of mt){X.save();X.translate(m.x,m.y);X.rotate(Math.atan2(m.vy,m.vx));if(FB.width)X.drawImage(FB,-60,-20,80,40);X.restore()}
