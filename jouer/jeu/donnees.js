@@ -92,7 +92,12 @@ const UPG={
  dino:{n:'Rochamnay',img:'assets/rex.png',l:[
   {k:'harnais',n:'Harnais de fer',d:'+30 % de points de vie et +15 % de dégâts par niveau.',max:2,c:[{or:150,fer:50},{or:260,fer:80,argent:25}]}]},
  tour:{n:'Tour',ico:'🏹',l:[
-  {k:'fleches',n:'Flèches',niv:['Pointes en bois','Pointes de fer','Pointes d’argent'],d:'Dégâts ×1 → ×1,5 → ×2,1. Au niveau 2, la tour tire plus vite.',max:2,c:[{or:80,bois:40,fer:25},{or:160,fer:40,argent:20}]}]}};
+  {k:'fleches',n:'Flèches',niv:['Pointes en bois','Pointes de fer','Pointes d’argent'],d:'Dégâts ×1 → ×1,5 → ×2,1. Au niveau 2, la tour tire plus vite.',max:2,c:[{or:80,bois:40,fer:25},{or:160,fer:40,argent:20}]}]},
+ // fin de partie (v1.12) : grosses dépenses en or, bois et nourriture, prix qui doublent à chaque niveau
+ caserne:{n:'Entraînement',ico:'⚔️',l:[
+  {k:'entrain',n:'Entraînement de l’armée',d:'+8 % de dégâts et de points de vie pour tous tes soldats, par niveau.',max:5,c:[{or:150,nour:50},{or:300,nour:100},{or:600,nour:200},{or:1000,nour:350},{or:1600,nour:550}]}]},
+ base:{n:'Fortifications',ico:'🏰',l:[
+  {k:'rempart',n:'Fortifications',d:'+20 % de points de vie pour la base et la barricade, par niveau.',max:4,c:[{or:120,bois:150},{or:250,bois:300},{or:450,bois:600},{or:700,bois:1000}]}]}};
 const UPK={};for(const c in UPG)for(const u of UPG[c].l)UPK[u.k]=u; // accès direct par clé
 // ===== MODE DE JEU =====
 // 'salves' : mode solo. Pas de base ennemie : les ennemis sortent d'un nuage, par salves, à intervalles réguliers. Tenir toutes les salves = victoire.

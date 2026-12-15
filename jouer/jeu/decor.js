@@ -446,7 +446,7 @@ const bouton=(tab,act,lib,dis,pr)=>{const b=document.createElement('button');b.o
  const s=S[0],vl=(e,n,j)=>bouton(0,()=>buy('vill',j),()=>j=='nour'&&!bati(0,'ferme')?L('🔒 '+n+' (Ferme)','🔒'+e):L(`${e} ${n} · 25 💰`,`${e} 25💰`),()=>!peut(0,'vill',j));
  vl('🪓','Bûcheron','bois');vl('⛏','Mineur','or');vl('🌾','Agriculteur','nour');
  ['guer','fron','sham','dino'].forEach(ty=>{const D=TY[ty];bouton(1,()=>buy(ty),()=>!bati(0,D.bat)?L(`🔒 ${D.n} (${BAT[D.bat].n})`,'🔒'+EMO[ty]):L(`${EMO[ty]} ${D.n} · ${cout(D.c,D.nr)}`,`${EMO[ty]} ${cout(D.c,D.nr)}`),()=>!peut(0,ty))});
- if(SOLO)bouton(1,lanceSalve,()=>SV.n<SV.liste.length?(()=>{const r=typeof etatPrets=='function'?etatPrets():{sans:0};return L(`🌫 Appeler la salve ${SV.n+1} maintenant`+(r.sans?` (⚠ ${r.sans} sans arme)`:''),'🌫 Salve'+(r.sans?' ⚠':''))})():L('🌫 Toutes les salves lancées','🌫 ✔'),()=>!!SV.file.length||SV.n>=SV.liste.length);
+ if(SOLO)bouton(1,()=>appelSalve(),()=>SV.n<SV.liste.length?(()=>{const r=typeof etatPrets=='function'?etatPrets():{sans:0},g=bonusAppel();return L(`🌫 Appeler la salve ${SV.n+1} maintenant`+(g?` (+${g} 💰)`:'')+(r.sans?` (⚠ ${r.sans} sans arme)`:''),'🌫 Salve'+(r.sans?' ⚠':''))})():L('🌫 Toutes les salves lancées','🌫 ✔'),()=>!!SV.file.length||SV.n>=SV.liste.length);
  if(SOLO){const on=o=>GARN.o==o; // ordres de garnison (mode salves)
   bouton(1,()=>ordre('tenir'),()=>L((on('tenir')?'✔ ':'')+'🚩 Tenir au drapeau',(on('tenir')?'✔':'')+'🚩 Tenir'),()=>0);
   bouton(1,()=>ordre('avancer'),()=>L('⏩ Avancer le drapeau','⏩ Avancer'),()=>{const mx=NUAGE-160;return GARN.x!=null&&(S[0].dir>0?GARN.x>=mx:GARN.x<=mx)});

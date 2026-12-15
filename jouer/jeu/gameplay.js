@@ -6,6 +6,8 @@ const CH={inv:0,force:0,vit:0,feu:0,carte:0}; // triches (Maj+Entrée)
 const CYC=JOUR+NUIT,heure=()=>(T+TO)%CYC,jl=()=>SAIS[typeof saisonI=='function'?saisonI():0].jour,nuit=()=>heure()>=jl(),jourN=()=>Math.floor((T+TO)/CYC)+1,obsc=()=>{const t=heure(),s=x=>x*x*(3-2*x),J=jl();return t<J-30?0:t<J?s((t-J+30)/30):t<CYC-25?1:s((CYC-t)/25)};
 // ---- forge : niveaux d'amélioration ----
 const lv=(s,k)=>(S[s].up&&S[s].up[k])||0,DGM={guer:s=>[1,1.4,1.9][lv(s,'arme_guer')],fron:s=>[1,1.35,1.75][lv(s,'arme_fron')],dino:s=>1+.15*lv(s,'harnais'),sham:s=>1+.3*lv(s,'totem')},HPM={guer:s=>1+.25*lv(s,'arm_guer'),dino:s=>1+.3*lv(s,'harnais')};
+// Entraînement (fin de partie) : +8 % dégâts et PV par niveau, pour tous les soldats ; Fortifications : +20 % PV de la base et de la barricade par niveau
+const ENTR=s=>1+.08*lv(s,'entrain'),FORT=s=>1+.2*lv(s,'rempart');for(const k of['guer','fron','dino','sham']){const d=DGM[k],h=HPM[k];DGM[k]=s=>d(s)*ENTR(s);HPM[k]=s=>(h?h(s):1)*ENTR(s)}
 const zone=m=>m.pv>ZONE[1]+15?2:m.pv>ZONE[0]+15?1:0; // filons atteints : 0 or, 1 + fer, 2 + argent
 const fat=u=>u.som>FAT.lent?1:.55+u.som/FAT.lent*.45; // fatigue : sous FAT.lent de sommeil, on marche, récolte et frappe moins bien (réglages dans donnees.js)
 const S=[0,1].map(s=>({s,dir:s?-1:1,bx:f(s,P.base),hp:2000,mx:2000,t:0,or:100,bois:30,nour:20,fer:0,argent:0,up:{},fc:0,tc:0,mais:[],feux:[],bat:{},exp:0,mur:{lv:0,hp:0,mx:0,ouv:0,ch:null}}));
@@ -93,14 +95,14 @@ const debloque=(s,ty,job)=>ty=='vill'?(job=='nour'?bati(s,'ferme'):job=='forge'?
 const peut=(s,ty,job)=>S[s].or>=TY[ty].c&&S[s].nour>=TY[ty].nr&&pop(s)+TY[ty].pop<=cap(s)&&debloque(s,ty,job);
 const mk=(s,ty,job)=>{const b=S[s],y0=GY+Math.random()*10-5,u={s,ty,job,va:Math.random()<.5?'houe':'pelle',x:b.bx+b.dir*(ty=='vill'?-(hw(s)-10):hw(s)-10),y:y0,y0,face:b.dir,hp:TY[ty].hp*(HPM[ty]?HPM[ty](s):1),mx:TY[ty].hp*(HPM[ty]?HPM[ty](s):1),etat:'idle',at:Math.random()*5,cad:1,som:1,st:'aller',tm:0,port:null,ordre:0,raid:0,hit:0,hc:0,hs:0,i:Math.floor(Math.random()*6),pp:0,cg:0,nd:null,ch:null,rep:0};un.push(u);return u};
 const recrute=(s,ty,job)=>{if(!peut(s,ty,job))return 0;S[s].or-=TY[ty].c;S[s].nour-=TY[ty].nr;return mk(s,ty,job)};
-const monte=s=>{const b=S[s],c=COUT_UP[b.t],o=COUT_UP_OR[b.t];if(!c||b.bois<c||b.or<o)return 0;b.bois-=c;b.or-=o;b.t++;b.mx+=500;b.hp+=500;fx.push({x:b.bx,y:GY-50,r:150,l:.7,a:.7,c:'#ffe08a'});tx.push({x:b.bx,y:GY-60-BASE_IMG[b.t].h*KB,t:'🏰 '+NOMS[b.t],l:2.2});return 1};
+const monte=s=>{const b=S[s],c=COUT_UP[b.t],o=COUT_UP_OR[b.t];if(!c||b.bois<c||b.or<o)return 0;b.bois-=c;b.or-=o;b.t++;b.mx+=500*FORT(s);b.hp+=500*FORT(s);fx.push({x:b.bx,y:GY-50,r:150,l:.7,a:.7,c:'#ffe08a'});tx.push({x:b.bx,y:GY-60-BASE_IMG[b.t].h*KB,t:'🏰 '+NOMS[b.t],l:2.2});return 1};
 const maison=(s,x,v)=>{const b=S[s];v=v||(b.bois>=MAISON[2].bois+30&&b.or>=MAISON[2].or+60&&Math.random()<.4?2:1);const C=MAISON[v]; // v : 1 petite, 2 grande (l'IA prend une grande quand elle est riche)
  if(b.mais.length>=(x==null?P.maisons.length:MAISONS_MAX)||b.bois<C.bois||b.or<C.or||(x!=null&&!maisonOK(s,x,v)))return 0;b.bois-=C.bois;b.or-=C.or;const i=b.mais.length,h={k:'maison',v,x:x??f(s,P.maisons[i]),rang:x==null?i%2:0,p:0,done:false,u:null,dur:7};b.mais.push(h);rase(h.x,BIMG_W(h.v)/2+ARB_DECOR.marge);return 1}; // x donné : maison posée par le joueur ; sinon emplacement prévu (IA)
 const batir=(s,k,x)=>{const b=S[s],B=BAT[k];if(b.bat[k]||b.t<B.req||b.bois<B.bois||b.or<B.or)return 0;let cx=null;
  if(x!=null){if(!placeOK(s,x,k))return 0;if(k=='ferme'){cx=champX(s,x);if(cx==null)return 0}} // x donné : emplacement choisi par le joueur ; sinon emplacement par défaut (ennemi, triche)
  b.bois-=B.bois;b.or-=B.or;b.bat[k]={k,x:x??f(s,P[k]),p:0,done:false,u:null,dur:B.t};if(cx!=null)b.bat[k].cx=cx;rase(b.bat[k].x,BIMG_W(k)/2+ARB_DECOR.marge);if(cx!=null)rase(cx,CHW/2+ARB_DECOR.marge);return 1};
 const coutUp=(s,k)=>{const u=UPK[k],l=lv(s,k);return l<u.max?u.c[l]:null},assez=(s,c)=>!!c&&Object.keys(c).every(r=>S[s][r]>=c[r]);
-const ameliore=(s,k)=>{const b=S[s],c=coutUp(s,k);if(!bati(s,'forge')||!assez(s,c))return 0;for(const r in c)b[r]-=c[r];b.up=b.up||{};b.up[k]=lv(s,k)+1;
+const ameliore=(s,k)=>{const b=S[s],c=coutUp(s,k);if(!bati(s,'forge')||!assez(s,c))return 0;for(const r in c)b[r]-=c[r];b.up=b.up||{};const f0=FORT(s);b.up[k]=lv(s,k)+1;if(k=='rempart'){const r=FORT(s)/f0,m=b.mur;b.hp+=b.mx*(r-1);b.mx*=r;if(m.lv){m.hp+=m.mx*(r-1);m.mx*=r}}
  for(const u of un)if(u.s==s&&u.hp>0&&HPM[u.ty]){const r=u.hp/u.mx;u.mx=TY[u.ty].hp*HPM[u.ty](s);u.hp=u.mx*r} // les soldats déjà recrutés profitent aussi de l'armure
  return 1};
 // ---- placement libre : tout bâtiment se pose où tu veux dans ton royaume (derrière ta base), tant qu'il ne recouvre ni la mine, ni une forêt, ni un autre bâtiment ----
@@ -132,7 +134,7 @@ const chantiers=b=>b.mur.ch?[...b.mais,...Object.values(b.bat),b.mur.ch]:[...b.m
 // rempart devant la base : palissade puis muraille. Les ennemis doivent le détruire pour passer.
 const murx=s=>S[s].bx+S[s].dir*(hw(s)+P.mur),murOK=s=>S[s].mur.lv>0&&S[s].mur.hp>0;
 const rempart=s=>{const b=S[s],m=b.mur,R=MUR[m.lv+1];if(!R||m.ch||b.bois<R.bois||b.or<R.or)return 0;b.bois-=R.bois;b.or-=R.or;m.ch={k:'mur',lv:m.lv+1,x:murx(s),p:0,done:false,u:null,dur:R.t};rase(m.ch.x,60+ARB_DECOR.marge);return 1};
-const termine=(s,h)=>{const b=S[s];h.done=true;if(h.u){h.u.ch=null;h.u.st='aller';h.u=null}if(h.k=='mur'){const m=b.mur;m.lv=h.lv;m.mx=m.hp=MUR[h.lv].hp;m.ch=null}tx.push({x:h.x,y:GY-110,t:h.k=='maison'?'🏠 +'+MAISON[h.v||1].places:h.k=='mur'?'🧱 '+MUR[h.lv].n:BAT[h.k].e+' '+BAT[h.k].n,l:1.8});if(!s)snd('buy')};
+const termine=(s,h)=>{const b=S[s];h.done=true;if(h.u){h.u.ch=null;h.u.st='aller';h.u=null}if(h.k=='mur'){const m=b.mur;m.lv=h.lv;m.mx=m.hp=MUR[h.lv].hp*FORT(s);m.ch=null}tx.push({x:h.x,y:GY-110,t:h.k=='maison'?'🏠 +'+MAISON[h.v||1].places:h.k=='mur'?'🧱 '+MUR[h.lv].n:BAT[h.k].e+' '+BAT[h.k].n,l:1.8});if(!s)snd('buy')};
 // ---- actions du joueur ----
 const ok=()=>!fin&&mode=='play';
 const buy=(ty,job)=>{if(ok()&&recrute(0,ty,job))snd('buy')};
