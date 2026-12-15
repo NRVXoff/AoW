@@ -38,7 +38,7 @@ const finPoseB=()=>{PB.on=0;$('aide').hidden=true};
 addEventListener('keydown',e=>{if(PB.on&&e.key=='Escape'){e.preventDefault();e.stopImmediatePropagation();finPoseB()}},true); // avant le raccourci Échap = pause
 {const oc=M.onClic;M.onClic=(wx,wy)=>{if(!PB.on||mode!='play')return oc(wx,wy);const k=PB.k,x=xPose(k,wx),b=S[0];
  if(!poseOK(k,x)){snd('ui');$('aide').textContent='Trop près d’un autre obstacle';return}
- if(k=='mur'){const R=MUR[1];if(b.bois<R.bois||b.or<R.or){snd('ui');$('aide').textContent='Pas assez de ressources';return}b.mur.x=x;if(rempart(0)){snd('buy');finPoseB()}return}
+ if(k=='mur'){const R=MUR[1];if(b.bois<R.bois||b.or<R.or){snd('ui');$('aide').textContent='Pas assez de ressources';return}b.mur.x=x;if(rempart(0)){rase(x,murLargeur(0)/2+ARB_DECOR.marge);snd('buy');finPoseB()}return}
  const O=BARR.obst[k];if(b.bois<O.bois||b.or<O.or){snd('ui');$('aide').textContent='Pas assez de ressources';return}
  b.bois-=O.bois;b.or-=O.or;obsDe(0).push({k,x,us:k=='pieux'?O.usure:null});rase(x,O.larg/2+10);snd('buy');tx.push({x,y:GY-60,t:O.e+' '+O.n,l:1.4});finPoseB()}}
 // ---------- dessin : tout est dessiné et animé par le moteur (l'ancienne image de barricade n'est plus utilisée) ----------

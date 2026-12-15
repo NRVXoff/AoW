@@ -13,7 +13,7 @@ const fat=u=>u.som>FAT.lent?1:.55+u.som/FAT.lent*.45; // fatigue : sous FAT.lent
 const S=[0,1].map(s=>({s,dir:s?-1:1,bx:f(s,P.base),hp:2000,mx:2000,t:0,or:100,bois:30,nour:20,fer:0,argent:0,up:{},fc:0,tc:0,mais:[],feux:[],bat:{},exp:0,mur:{lv:0,hp:0,mx:0,ouv:0,ch:null}}));
 const hw=s=>BASE_IMG[S[s].t].w*KB/2; // demi-largeur de la base (change à chaque étape)
 // ---- mode salves : le nuage remplace la base ennemie (S[1] devient un point de sortie invisible) ----
-const NUAGE=P.base+300+CHAMP;if(SOLO){S[1].bx=NUAGE+hw(1);S[1].hp=S[1].mx=1e9;M.W=NUAGE+900;M.clamp()}
+const NUAGE=P.front+300+CHAMP;if(SOLO){S[1].bx=NUAGE+hw(1);S[1].hp=S[1].mx=1e9;M.W=NUAGE+900;M.clamp()}
 let SV={n:0,t:0,file:[],tg:0,enc:0,liste:SALVES,k:1,boss:'guer',bossMort:0};
 const salveReset=()=>{GARN.o='tenir';GARN.x=null;RENF.file=[];RENF.att=0;RC[0]=RC[1]=null;const Z=vaguesZone(ZC);SV={n:0,t:T_PREMIERE/OPT.dif,file:[],tg:0,enc:0,liste:Z.liste,k:Z.k,boss:Z.boss,bossMort:0}};
 const lanceSalve=()=>{if(!SOLO||SV.file.length||SV.n>=SV.liste.length)return;if(typeof prechargeArmees=='function')prechargeArmees();const c=SV.liste[SV.n];SV.n++;SV.enc=1;SV.t=T_ENTRE[OPT.dif<1?'facile':OPT.dif>1.2?'difficile':'normal'];SV.tg=0;
@@ -40,7 +40,7 @@ const salves=dt=>{const vivants=un.some(u=>u.s==1&&u.hp>0);
  if(!fin&&SV.n>=SV.liste.length&&!SV.enc&&!SV.file.length&&!vivants&&(SV.bossMort||un.some(u=>u.boss&&u.s==1&&u.hp<=0))){SV.bossMort=1;fin=1;endGame(1)}};
 const monde=()=>{nd=[];(SOLO?[0]:[0,1]).forEach(s=>{nd.push({t:'or',x:f(s,P.mine),s,ex:0,pv:0,st:0,door:0,c:{s:0,ph:'attend',ch:0,t:0}});P.arbres.forEach((x,i)=>nd.push({t:'bois',x:f(s,x),s,q:120,mq:120,reg:0,v:i}));P.arbres2.forEach((x,i)=>nd.push({t:'bois',x:f(s,x),s,q:120,mq:120,reg:0,v:[3,1,5,0][i%4]}))});decorInit([])}; // forêt 1 (feuillus et sapins) puis forêt 2 près de la base (surtout des sapins), puis les arbres de décor
 // ---- arbres de décor (réglages : ARB_DECOR dans donnees.js). Même carte à chaque partie, jamais coupés par les bûcherons. rase(x,r) : les arbres à moins de r px de x tombent (on a construit dessus) ; RASE garde ces zones pour la sauvegarde. ----
-const zonesSansArbre=()=>{const bm=BASE_IMG[BASE_IMG.length-1].w*KB/2,Z=[[P.mine-210,P.mine+210],[P.arbres[0]-130,P.arbres[P.arbres.length-1]+130],[P.arbres2[0]-130,P.arbres2[P.arbres2.length-1]+130],[P.base-bm-70,P.base+bm+P.mur+130]];return SOLO?Z:Z.concat(Z.map(([a,b])=>[W-b,W-a]))}; // ni sur la mine, ni dans les forêts, ni sur la base et sa barricade
+const zonesSansArbre=()=>{const bm=BASE_IMG[BASE_IMG.length-1].w*KB/2,Z=[[P.mine-210,P.mine+210],[P.arbres[0]-130,P.arbres[P.arbres.length-1]+130],[P.arbres2[0]-130,P.arbres2[P.arbres2.length-1]+130],[P.base-bm-40,P.base+bm+40],[P.base+bm+P.mur-90,P.base+bm+P.mur+140]];return SOLO?Z:Z.concat(Z.map(([a,b])=>[W-b,W-a]))}; // ni sur la mine, ni dans les forêts, ni sur la base et sa barricade
 const decorInit=liste=>{const A=ARB_DECOR,Z=zonesSansArbre(),fin=SOLO?NUAGE-260:W-80;DT=[];let pv=-1;
  for(let i=0;i*A.pas<fin;i++){if(hs_(i,41)>A.chance)continue;const x=Math.round(i*A.pas+hs_(i,43)*A.pas*.8+60);if(x<90||x>fin||Z.some(([a,b])=>x>a&&x<b))continue;
   let v=Math.floor(hs_(i,47)*6);if(v==pv)v=(v+1+Math.floor(hs_(i,49)*4))%6;pv=v;
@@ -51,6 +51,7 @@ const rase=(x,r,anim=1)=>{if(anim)RASE.push([x,r]);
   if(!anim){t.q=0;t.tb=9;continue} // rechargement d'une sauvegarde : l'arbre n'est plus là, sans animation
   t.q=0;t.tb=0;t.reg=1e9;t.nosouche=1;t.sd=Math.sign(t.x-x)||1; // il tombe du côté opposé au bâtiment, sans laisser de souche
   for(let i=0;i<9;i++)fx.push({x:t.x+(Math.random()-.5)*70,y:GY-70-Math.random()*90,r:2.6+Math.random()*2,l:1+Math.random()*.6,a:1,c:Math.random()<.5?'#6fae45':'#4c8136',vx:(Math.random()-.5)*70+t.sd*25,vy:-10-Math.random()*30,g:90})} // feuilles qui s'envolent
+ if(typeof nd!='undefined')for(const n of nd){if(n.t!='bois'||n.abattu||Math.abs(n.x-x)>r)continue;n.abattu=1;n.q=0;n.reg=1e9;n.nosouche=1;n.tb=anim?0:9;n.sd=Math.sign(n.x-x)||1} // un arbre de forêt sous un bâtiment tombe aussi, et ne repousse plus
  DT=DT.filter(t=>t.q>0||t.tb<9)};
 const rasesDeBatiments=()=>{const L=[],m=ARB_DECOR.marge;S.forEach(b=>{b.mais.forEach(h=>L.push([h.x,BIMG_W(h.v)/2+m]));for(const k in b.bat){const h=b.bat[k];L.push([h.x,BIMG_W(k)/2+m]);if(k=='ferme')for(const c of cxs(b.s,h))L.push([c,CHW/2+m])}b.feux.forEach(F=>L.push([F.x,40+m]));if(b.mur.lv||b.mur.ch)L.push([murx(b.s),60+m])});return L}; // vieille sauvegarde sans la liste des zones rasées : on la déduit des bâtiments déjà posés
 // ---- mine : une seule entrée (la grotte en surface, m.x) ; dessous, la porte souterraine et la galerie qui s'enfonce vers l'arrière.
@@ -111,8 +112,9 @@ const CHD=360,CHG=275, // distance du centre de chaque champ au centre de la fer
  cxs=(s,F)=>{F=F||S[s].bat.ferme;const x=F?F.x:f(s,P.ferme),sg=s?-1:1;return[x+sg*CHD,x-sg*CHG]},
  cxf=s=>cxs(s)[0],FC=CHD,CHW=PSIDE*PARCW+15; // cxf : champ côté abreuvoir ; CHW : largeur d'un champ
 const forets=s=>[P.arbres,P.arbres2].map(L=>[f(s,(L[0]+L[L.length-1])/2),(L[L.length-1]-L[0])/2+70]);
-const occupe=s=>{const b=S[s],o=[[f(s,P.mine),120],...forets(s)];if(b.bat.ferme)for(const c of cxs(s))o.push([c,CHW/2]);for(const h of b.mais)o.push([h.x,BIMG_W(h.v)/2]);for(const k in b.bat)o.push([b.bat[k].x,BIMG_W(k)/2]);return o};
-const bornes=s=>{const b=S[s],a=70,z=b.bx-b.dir*(hw(s)+60);return s?[z,W-a]:[a,z]};
+const BMAX=()=>BASE_IMG[BASE_IMG.length-1].w*KB/2; // demi-largeur de la base à sa dernière étape : on ne construit jamais dessus
+const occupe=s=>{const b=S[s],o=[[f(s,P.mine),120],[b.bx,BMAX()+20]];if(b.bat.ferme)for(const c of cxs(s))o.push([c,CHW/2]);for(const h of b.mais)o.push([h.x,BIMG_W(h.v)/2]);for(const k in b.bat)o.push([b.bat[k].x,BIMG_W(k)/2]);return o};
+const bornes=s=>{const b=S[s],a=70,z=murx0(s)-b.dir*70;return s?[z,W-a]:[a,z]}; // tout le royaume, derrière ET devant la base, jusqu'à la barricade
 const libre=(s,x,w,o)=>{const[a,z]=bornes(s);return x-w/2>=a-30&&x+w/2<=z+30&&o.every(([ox,r])=>Math.abs(ox-x)>=.72*(r+w/2))};
 // ---- cultures : le champ est fait de NPARC parcelles qui poussent en 5 étapes (g de 0 à 1) ; l'agriculteur récolte une parcelle mûre puis la replante, ou soigne la plus avancée ----
 const parcs=s=>{const F=S[s].bat.ferme;if(!F)return[];if(!F.pc||F.pc.length!=NPARC)F.pc=Array.from({length:NPARC},(_,i)=>({g:F.pc&&F.pc[i]?F.pc[i].g:(i%2?.15:.5),c:cultureDe(s,i)||'ble',u:null}));return F.pc};
@@ -308,3 +310,11 @@ function maj(dt){T+=dt;for(const u of un){u.ox=u.x;u.oy=u.y}FRn[0]=FRn[1]=-1e9;f
  meteoMaj(dt);fx=fx.filter(a=>{if(a.vx!=null){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=(a.g||0)*dt}return(a.l-=dt)>0});tx.forEach(a=>{a.l-=dt;a.y-=22*dt});tx=tx.filter(a=>a.l>0);SOLO?salves(dt):IA(dt);cineMaj(dt);if(SOLO){const E=un.filter(u=>u.s==1&&u.hp>0);mixer(E.length>0||SV.file.length>0,E.some(u=>u.boss));hurlement(dt,E)}
  S.forEach((b,i)=>{if(b.hp<=0&&!fin){fin=1;endGame(i)}})}
 M.onUpdate=dt=>{if(mode=='play'&&!fin&&!window.TUTO)maj(dt)}; // TUTO : didacticiel ouvert, le temps est arrêté
+// ---- vieille sauvegarde (base à l'ancienne place) : la base passe dans la clairière, les forêts reprennent leurs places,
+// et un bâtiment qui se retrouve sous la nouvelle base est déplacé au plus près, là où il y a de la place ----
+function carteV2(){(SOLO?[0]:[0,1]).forEach(s=>{const b=S[s];b.bx=f(s,P.base);
+ const X=[...P.arbres,...P.arbres2];let k=0;for(const n of nd)if(n.t=='bois'&&n.s==s&&k<X.length)n.x=f(s,X[k++]);
+ const dans=(x,w)=>Math.abs(x-b.bx)<BMAX()+w/2;
+ const bouge=(h,cle,ote,remet)=>{if(!dans(h.x,BIMG_W(cle)))return;ote();let nx=null;for(let d=0;d<4000&&nx==null;d+=20)for(const x of[h.x-d,h.x+d])if(nx==null&&placeOK(s,x,cle))nx=x;remet();if(nx!=null){h.x=nx;if(cle=='ferme'&&h.cx!=null)h.cx=champX(s,nx)??h.cx}};
+ for(const k2 in b.bat){const h=b.bat[k2];bouge(h,k2,()=>delete b.bat[k2],()=>b.bat[k2]=h)}
+ b.mais.forEach((h,i)=>bouge(h,'maison'+(h.v||1),()=>b.mais.splice(i,1,{x:-1e6,v:h.v}),()=>b.mais.splice(i,1,h)))})}

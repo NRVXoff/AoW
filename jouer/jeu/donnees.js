@@ -22,7 +22,9 @@ const COUT_MAISON=MAISON[1].bois,MAISONS_MAX=8,POP_BASE=6; // COUT_MAISON : prix
 // le royaume, de l'arrière vers l'avant (côté joueur ; l'ennemi est en miroir). Les emplacements de la forge, de l'écurie, de la hutte, de la tour de garde, de la ferme et des maisons ne sont plus imposés
 // (tu les poses où tu veux) : ils ne servent que de position par défaut (ennemi du mode 1 contre 1, triche « Tous les bâtiments »).
 // Fixes : la mine, les deux forêts (arbres, arbres2), la base et la barricade devant elle.
-const POSITIONS={forge:288,ecurie:581,hutte:862,caserne:1204,ferme:1580,champ:1900,maisons:[2130,2370,2610,2850,3090,3330],mine:3594,armurerie:5270,grenier:3440,mare:4620,arbres:[3799,3929,4059,4189,4319,4449],arbres2:[4790,4905,5020,5135],base:5576,mur:290};
+// v1.12 : la base est au milieu, dans la clairière entre les deux forêts ; entre la base et la barricade on construit ce qu'on veut (maisons, tour de garde...).
+// front = ancienne place de la base : le nuage ennemi reste à la même distance. mur = distance par défaut de la barricade devant la base.
+const POSITIONS={forge:288,ecurie:581,hutte:862,caserne:1204,ferme:1580,champ:1900,maisons:[2130,2370,2610,2850,3090,3330],mine:3594,armurerie:5420,grenier:3440,mare:5600,arbres:[3799,3904,4009,4114,4219,4324],arbres2:[4900,5015,5130,5245],base:4620,front:5576,mur:1246};
 // bâtiments : coût, t = nombre de coups de marteau pour le construire, étape de base requise (req), ce qu'ils débloquent
 const BAT={ferme:{n:'Ferme',e:'🌾',bois:50,or:0,t:9,req:0,d:'Débloque les agriculteurs et la nourriture.'},caserne:{n:'Tour de garde',e:'⚔️',bois:70,or:0,t:10,req:0,d:'Débloque les Mennadir et les Hadlathen.'},
  hutte:{n:'Hutte du chaman',e:'🔮',bois:90,or:40,t:10,req:1,d:'Débloque les Musnion.'},ecurie:{n:'Écurie',e:'🦖',bois:130,or:70,t:12,req:2,d:'Débloque le cavalier : les Rochamnay.'},
@@ -34,7 +36,7 @@ const BAT={ferme:{n:'Ferme',e:'🌾',bois:50,or:0,t:9,req:0,d:'Débloque les agr
 const MUR=[null,{n:'Palissade en bois',bois:70,or:0,hp:700,t:9,arch:2},{n:'Palissade renforcée',bois:160,or:80,hp:1600,t:12,arch:3},{n:'Rempart de pierre',bois:240,or:260,hp:3000,t:16,arch:4,tour:2,second:1200}];
 // min / max : où on peut poser la ligne (px devant la base) ; recul : la barricade de second plan est posée derrière le rempart ;
 // portee : bonus de portée des archers en hauteur ; protege : part des dégâts reçus par un archer sur le rempart ; breche : PV (part du max) à réparer pour refermer une brèche
-const BARR={min:200,max:900,recul:340,devant:70,portee:60,protege:.5,breche:.3,
+const BARR={min:200,max:1850,recul:340,devant:70,portee:60,protege:.5,breche:.3,
  obst:{pieux:{n:'Pieux',e:'🔺',bois:30,or:0,max:3,dg:14,usure:10,larg:44,d:'Blessent chaque ennemi qui les traverse.'},
        fosse:{n:'Fossé',e:'🕳️',bois:20,or:25,max:2,lent:.45,lentDino:.2,larg:80,d:'Ralentit les ennemis, presque bloquant pour les cavaliers.'}},
  zoneObst:350}; // obstacles : entre le rempart et zoneObst px devant lui

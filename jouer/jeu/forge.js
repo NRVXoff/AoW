@@ -22,7 +22,7 @@ const PL={on:0,k:'maison',v:1};
 const choixMaison=()=>{if(!ok()||S[0].mais.length>=MAISONS_MAX||S[0].bois<COUT_MAISON)return;fermeForge();$('choix').hidden=false};
 const commencePose=(k,v,nom)=>{PL.on=1;PL.k=k;PL.v=v;fermeForge();$('choix').hidden=true;$('aide').hidden=false;$('aide').textContent='Clique où tu veux poser : '+nom+' (Échap pour annuler)';
  const kk=PL.k=='maison'?'maison'+v:k;let vu=0;for(let x=M.cam+60;x<M.cam+M.vw-60;x+=20)if(placeOK(0,x,kk)){vu=1;break}
- if(!vu)for(let x=70;x<S[0].bx;x+=20)if(placeOK(0,x,kk)){M.vers(x+250);break}}; // si rien de libre à l'écran, la caméra montre un emplacement libre
+ if(!vu)for(let x=70;x<murx0(0);x+=20)if(placeOK(0,x,kk)){M.vers(x+250);break}}; // si rien de libre à l'écran, la caméra montre un emplacement libre
 const poseMaison=v=>commencePose('maison',v,'la maison');
 const poseBat=k=>commencePose(k,1,BAT[k].n);
 const annulePose=()=>{PL.on=0;$('choix').hidden=true;$('aide').hidden=true};
