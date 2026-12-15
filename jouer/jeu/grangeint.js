@@ -76,9 +76,8 @@ function giDessine(L,dt){const X=GI.X,t=GI.tt,ob=typeof obsc=='function'?obsc():
   let n='idle',f=0;
   if(z.dort){n='dort'}else if(z.ph=='vide'){n=z.t<.45?'sac':'seme'}else if(u.port=='nour'&&z.ph&&z.ph!='hiver'){n='sac'}
   const bouge=z.ph=='entre'||z.ph=='monte'||z.ph=='etage'||z.ph=='revient'||z.ph=='descend'||z.ph=='sort'||z.bouge;
-  if(bouge&&n!='sac'){z.d=(z.d||0)+GIA.vit*dt;n=F2M[Math.floor(z.d/(F2.pas/F2.k*k)*16)%16]}
-  else if(bouge){z.d=(z.d||0)+GIA.vit*dt}
-  const im=F2I(n);if(!im.width)continue;const a=z.ph=='entre'?Math.min(1,z.t*3):z.ph=='sort'?Math.min(1,Math.abs(z.x-GIA.porte)/60+.05):1,bob=bouge?-Math.abs(Math.sin(z.d/120*Math.PI))*4:0;
+  if(bouge){z.d=(z.d||0)+GIA.vit*dt;const L=n=='sac'?F2SAC:F2M;n=L[Math.floor(z.d/(F2.pas/F2.k*k)*16)%16]} // même cycle de marche que dehors (avec ou sans sac)
+  const im=F2I(n);if(!im.width)continue;const a=z.ph=='entre'?Math.min(1,z.t*3):z.ph=='sort'?Math.min(1,Math.abs(z.x-GIA.porte)/60+.05):1,bob=0;
   X.save();X.globalAlpha=a*.8;X.fillStyle='rgba(0,0,0,.22)';X.beginPath();X.ellipse(z.x,z.y+2,n=='dort'?60:38,8,0,0,7);X.fill();X.globalAlpha=a;
   X.translate(z.x,z.y+bob);X.scale(z.face||1,1);X.drawImage(im,-F2.ax*k,-F2.ay*k,im.width*k,im.height*k);X.restore();
   if(z.ph=='vide'&&z.t>.4&&z.t<.9){for(let q=0;q<3;q++)GI.poussiere.push({x:z.x+40+Math.random()*30,y:z.y-70,vx:20+Math.random()*40,vy:-20+Math.random()*30,t:0,c:Math.random()<.5?'#e0b84e':'#c9973a'})} // foin qui tombe du sac

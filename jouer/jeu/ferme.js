@@ -42,12 +42,9 @@ const racc=()=>{const E=FERME.eol,ax=E.x+E.larg/2+RAC.abreuvoir.dx,fin=ax+14;ret
 // RACCORD (disposition d'origine, gardée telle quelle) : corps de pompe accroché à la tour, tuyau horizontal jusqu'au tuyau coudé, qui verse dans l'abreuvoir.
 // Seules les textures changent : pièces de l'atlas ChatGPT (bois cerclé de fer, ferraille rivetée).
 function pompe(X,t){const E=FERME.eol,x=E.x+E.larg/2+6,f=typeof AIR!='undefined'?AIR.f:0,cx=E.x,py=-80,tx=x+3;
- // forme d'origine (tuyau + bloc de pompe), seulement texturée : bois pour le tuyau et le bloc, ferraille pour les colliers et la bande
- const PB=ePat(X,'tex_bois',.5),PF=ePat(X,'tex_fer',.35);X.save();X.strokeStyle='#2a1a10';X.lineWidth=2;
- X.fillStyle=PB||'#8a5a2b';X.beginPath();X.roundRect(cx-2,py-5,tx-cx+4,10,4);X.fill();X.stroke();
- X.fillStyle=PF||'#5b5f63';for(let bx=cx+14;bx<tx-6;bx+=18){X.fillRect(bx,py-6,4,12);X.strokeRect(bx,py-6,4,12)} // colliers de fer
- X.fillStyle=PB||'#6b4423';X.beginPath();X.roundRect(cx-11,py-14,22,26,5);X.fill();X.stroke();
- X.fillStyle=PF||'#5b5f63';X.fillRect(cx-12,py-6,24,4);X.lineWidth=1;X.strokeRect(cx-12,py-6,24,4);X.restore(); // bloc de pompe sur la tour
+ // même disposition qu'avant ; le tuyau et le bloc ont maintenant EXACTEMENT la texture du tuyau qui verse l'eau (bois cerclé de fer, assets/eolienne/tuyau.webp)
+ const td=EOK('tuyau_droit');if(td){const L=tx-cx+4,n=Math.max(1,Math.round(L/24));for(let k=0;k<n;k++)X.drawImage(td,cx-2+k*L/n,py-6,L/n+.5,12)}
+ eImg(X,'bloc_pompe',cx-11,py-15,22,28);
  eImg(X,'abreuvoir',x+2,-26,62,28);eImg(X,'tuyau',x-6,-86,30);
  // l'eau : un filet qui sort du coude et tombe dans l'abreuvoir, plus fort quand le vent souffle
  if(f>.12){const k=Math.min(1,(f-.12)*1.8),sx=x+19,sy=-36,fond=-22;X.save();
@@ -82,7 +79,8 @@ function fermeDessin(X,t){const F=FERME,W=F.W,Hm=F.mur,y0=0;t=t??(M.t||0);
  fImg(X,'pignon',-W/2-F.debord,-Hm-F.toit+2,W+F.debord*2,F.toit);
  fImg(X,'poutre',-W/2-8,-Hm-6,W+16,14);
  // soubassement en pierre
- const P=fPat(X,'soubassement',.18);X.fillStyle=P||'#9b8f78';X.fillRect(-W/2-2,-F.socle,W+4,F.socle);
+ const P=fPat(X,'pierre_bat',.52); // même pierre et même échelle que la Tour de garde
+X.fillStyle=P||'#9b8f78';X.fillRect(-W/2-2,-F.socle,W+4,F.socle);
  X.strokeStyle='#2a1a10';X.lineWidth=2;X.strokeRect(-W/2,-Hm,W,Hm);
  // fenêtres, trappe du fenil, grande porte au milieu
  for(const s of[-1,1])fImg(X,'fenetre',s*F.fenX-F.fenetre[0]/2,F.fenY-F.fenetre[1]/2,F.fenetre[0],F.fenetre[1]);
@@ -91,7 +89,7 @@ function fermeDessin(X,t){const F=FERME,W=F.W,Hm=F.mur,y0=0;t=t??(M.t||0);
  // tas de fumier + mouches, pompe et abreuvoir, foin, sac
  const Fm=F.fumier;fImg(X,'fumier',Fm.x-Fm.w/2,-Fm.h+3,Fm.w,Fm.h);mouches(X,Fm.x,-Fm.h*.6,t);
  pompe(X,t);
- fImg(X,'foin',-W/2+6,-30,46);fImg(X,'sac',W/2-40,-34,28);
+ fImg(X,'foin',-W/2+6,-30,46);fImg(X,'sac',W/2-40,-28*189/178+3,28); // sac posé sur le sol
  eImg(X,'outils',F.porte[0]/2+8,-56,30);eImg(X,'cloture',-W/2-110,-30,46);eImg(X,'cloture',-W/2-150,-30,42);
  lanterne(X,-F.porte[0]/2-12,-F.mur+8,t);
  // verdure et pierres au pied, comme les autres bâtiments
@@ -99,7 +97,7 @@ function fermeDessin(X,t){const F=FERME,W=F.W,Hm=F.mur,y0=0;t=t??(M.t||0);
  fImg(X,'pierres',-W/2-62,-14,44);fImg(X,'rocher',FERME.eol.x-30,-20,34)}
 
 // préchargement
-setTimeout(()=>{try{['tour','plateforme','tete','rotor','moyeu','queue','tige','tex_bois','tex_fer','abreuvoir','echelle','cloture','outils','seau','lanterne'].forEach(EI);['bardage','toit','poutre','porte','soubassement','fenetre','pignon','fenil','pale','moyeu','treillis','queue','pompe','fumier','foin','sac','buisson','herbe','rocher','pierres'].forEach(FMI)}catch(e){}},0);
+setTimeout(()=>{try{['tour','plateforme','tete','rotor','moyeu','queue','tige','tuyau_droit','bloc_pompe','abreuvoir','echelle','cloture','outils','seau','lanterne'].forEach(EI);['bardage','toit','poutre','porte','pierre_bat','fenetre','pignon','fenil','pale','moyeu','treillis','queue','pompe','fumier','foin','sac','buisson','herbe','rocher','pierres'].forEach(FMI)}catch(e){}},0);
 
 // ===== ARROSAGE : le fermier remplit un seau à l'abreuvoir (l'eau vient de l'éolienne) et arrose ses parcelles =====
 // Une terre arrosée pousse plus vite et devient plus sombre ; elle sèche avec le temps.
@@ -144,7 +142,8 @@ const F2={dir:'assets/fermier2/',ax:190,ay:336,k:65/298, // même échelle que l
  bord:[272,238]}; // bord du seau penché dans l'image : l'eau sort de là
 const F2I=n=>Spr.img(F2.dir+'f_'+n+'.webp');
 const F2N=(n,c)=>Array.from({length:c},(_,i)=>n+'_'+String(i+1).padStart(2,'0')),F2M=F2N('marche',16),F2F=F2N('frappe',12),
- F2SM=F2N('seaumarche',8),F2P=F2N('puise',9),F2V=F2N('verse',5); // seau : marche avec le seau plein, puiser dans l'abreuvoir, verser sur les plantes
+ F2SM=F2N('seaumarche',16),F2SAC=F2N('sacmarche',16), // vrais cycles de marche (8 poses ChatGPT, jambe droite puis gauche) + images intermédiaires du moteur
+ F2P=F2N('puise',9),F2V=F2N('verse',5); // seau : marche avec le seau plein, puiser dans l'abreuvoir, verser sur les plantes
 const F2B=new WeakMap();
 // coup de houe : levée lente (0 -> 4), coup rapide (4 -> 8), arrêt à l'impact, retour (8 -> 12)
 const f2Frappe=c=>c<.5?Math.floor(c/.5*4):c<.6?4+Math.floor((c-.5)/.1*4):c<.75?8:8+Math.min(3,Math.floor((c-.75)/.25*4));
@@ -153,10 +152,10 @@ function f2But(u,B,dt){const mv=Math.abs((u.x)-(B.lx??u.x));B.lx=u.x;B.dist=(B.d
  if(u.etat=='dort'&&!(typeof auFeu=='function'&&auFeu(u)))return'dort';
  if(u.st=='remplit')return'P';if(u.st=='arrose')return'V';
  if(u.etat=='frappe'&&u.st=='recolte'){if(!u.soin)return'accroupi';const p=parcs(u.s)[u.pcn];if(p&&p.g<.2)return'seme';return'F'}
- if(mv>.05){B.repos=0;return u.port=='nour'?'sac':u.seau?'SM':'M'}
- B.repos=(B.repos||0)+dt;return B.repos<.15&&(B.cur=='M'||B.cur=='sac'||B.cur=='SM')?B.cur:u.port=='nour'?'sac':u.seau?'seau_repos':'idle'}
+ if(mv>.05){B.repos=0;return u.port=='nour'?'SAC':u.seau?'SM':'M'}
+ B.repos=(B.repos||0)+dt;return B.repos<.15&&(B.cur=='M'||B.cur=='SAC'||B.cur=='SM')?B.cur:u.port=='nour'?'sac':u.seau?'seau_repos':'idle'}
 const f2Prog=(u,T)=>Math.max(0,Math.min(1,1-(u.tm??0)/T));
-function f2Img(u,B,n){if(n=='M')return F2I(F2M[Math.floor(B.dist/F2.pas*16)%16]);if(n=='SM')return F2I(F2SM[Math.floor(B.dist/F2.pas*8)%8]);
+function f2Img(u,B,n){if(n=='M')return F2I(F2M[Math.floor(B.dist/F2.pas*16)%16]);if(n=='SM')return F2I(F2SM[Math.floor(B.dist/F2.pas*16)%16]);if(n=='SAC')return F2I(F2SAC[Math.floor(B.dist/F2.pas*16)%16]);
  if(n=='P')return F2I(F2P[Math.min(8,Math.floor(f2Prog(u,ARROSE.remplit)*9))]);
  if(n=='V'){const p=f2Prog(u,ARROSE.duree);return F2I(F2V[p<.25?Math.floor(p/.25*4):p<.85?4:Math.max(0,4-Math.floor((p-.85)/.15*4))])}if(n=='F')return F2I(F2F[f2Frappe((u.at*(u.cad||.85))%1)]);return F2I(n)}
 function dFermier2(X,u,cam,vw){if(u.dedans||u.dansA)return 1;const test=F2I('idle');if(!test.width){u.rx=u.x;u.ry=u.y;return 1} // images pas encore chargées : rien (l'ancien fermier n'existe plus)
@@ -164,7 +163,8 @@ function dFermier2(X,u,cam,vw){if(u.dedans||u.dansA)return 1;const test=F2I('idl
  const but=f2But(u,B,dt);if(but!=B.cur){B.prev=B.cur;B.cur=but;B.f=0}B.f=Math.min(1,B.f+dt/.22);
  const x=u.x,y=u.y;u.rx=x;u.ry=y;if(x<cam-90||x>cam+vw+90)return 1;
  B.fs+=(u.face-B.fs)*Math.min(1,dt*10);const fc=Math.abs(B.fs)<.25?.25*(u.face||1):B.fs,ua=u.al??1,k=F2.k;
- const marche=B.cur=='M'||B.cur=='sac'||B.cur=='SM',bob=marche?-Math.abs(Math.sin(B.dist/F2.pas*Math.PI*2))*1.6:0,resp=B.cur=='idle'||B.cur=='dort'?1+.012*Math.sin((M.t||0)*1.8+B.ph):1;
+ const marche=B.cur=='M'||B.cur=='SAC'||B.cur=='SM',bob=0, // le haut-bas du corps est déjà dans le cycle de marche
+ resp=B.cur=='idle'||B.cur=='dort'?1+.012*Math.sin((M.t||0)*1.8+B.ph):1;
  X.save();X.globalAlpha=ua*.9;X.fillStyle='rgba(0,0,0,.18)';X.beginPath();X.ellipse(x,y+1,(B.cur=='dort'?30:20)*VH/72,3.5*VH/72,0,0,7);X.fill();X.restore();
  const dessine=(n,a)=>{if(!n||a<=.01)return;const im=f2Img(u,B,n);if(!im.width)return;X.save();X.globalAlpha=a*ua;X.translate(x,y+1+(n==B.cur?bob:0));X.scale(fc,resp);X.drawImage(im,-F2.ax*k,-F2.ay*k,im.width*k,im.height*k);X.restore()};
  const e=B.f*B.f*(3-2*B.f);if(B.prev&&e<1)dessine(B.prev,1-e);dessine(B.cur,B.prev?Math.min(1,e*1.6):1);
@@ -172,4 +172,4 @@ function dFermier2(X,u,cam,vw){if(u.dedans||u.dansA)return 1;const test=F2I('idl
  return 1}
 // position du bec de l'arrosoir dans le monde
 const bordSeau=u=>{const fc=u.face||1;return[u.x+fc*(F2.bord[0]-F2.ax)*F2.k,u.y+1+(F2.bord[1]-F2.ay)*F2.k]};
-setTimeout(()=>{try{['idle','seme','foin','sac','accroupi','assis','dort','seau_repos','pret',...F2M,...F2F,...F2SM,...F2P,...F2V].forEach(F2I)}catch(e){}},0);
+setTimeout(()=>{try{['idle','seme','foin','sac','accroupi','assis','dort','seau_repos','pret',...F2M,...F2F,...F2SM,...F2SAC,...F2P,...F2V].forEach(F2I)}catch(e){}},0);
