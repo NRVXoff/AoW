@@ -5,7 +5,7 @@
 
 const INTD='assets/maison/',IW=1774,IH=887,SOLI=712; // SOLI : plancher où marchent les PNJ (mesuré ; les 82,5 % de Gemini tombaient dans les planches, à 732)
 const INT_IMG={1:'petite-interieur',2:'petite-interieur'}; // la grande maison n'a pas encore son intérieur : elle montre celui de la petite (provisoire)
-const INT_FICH=['petite-interieur','maison_marmite','maison_feu_1','maison_feu_2','maison_feu_3','douche_seau','salon_bougie_1','salon_bougie_2','menage_seau_chiffon','menage_balai','pnj-mineur','pnj-bucheron'];
+const INT_FICH=['petite-interieur','maison_marmite','maison_feu_1','maison_feu_2','maison_feu_3','douche_seau','salon_bougie_1','salon_bougie_2','menage_seau_chiffon','menage_balai','pnj-mineur','pnj-bucheron','pnj-fermier'];
 // ---- ancrages mesurés sur l'image d'intérieur ----
 const ANC={porte:145, // les PNJ entrent et sortent par la porte (cuisine)
  atre:{x:290,y:708,l:100}, // pied du feu dans l'âtre, largeur des bûches
@@ -25,9 +25,11 @@ const SEAU=[[79,47,280,230,138,108],[453,48,275,228,136,108],[823,47,278,229,137
 // accessoires (mesurés sur la planche découpée) : feux [centre des bûches, largeur, bas], bougies [x flamme, haut, bas], marmite, bois du baquet rempli
 const OVM={feu:[[115,229,237],[118,228,281],[120,234,282]],bougie:[[119,69,143],[89,72,148]],marmite:{h:98,l:188},baquet:[5,275,274]};
 // PNJ : planche 3 x 4 de 12 poses, chaque personnage détecté EN ENTIER (sur la 4e rangée la tête dépasse dans la rangée du dessus) ; [x, y, largeur, hauteur, x de la tête, x des pieds] et sens naturel (G/D)
-const PNJS={mineur:{F:[[50,25,222,350,89.8,146],[384,12,225,363,92.2,142.8],[740,44,208,331,135.1,72.6],[106,409,169,325,46.6,88.9],[425,399,192,335,83.3,130.9],[767,398,206,337,78.8,147],[20,816,324,156,64.3,143.5],[387,858,302,111,47.5,109.4],[720,873,292,98,106.2,84.8],[85,1021,159,460,71.7,65.8],[430,1020,170,462,61.5,64.8],[712,1024,272,458,131.2,115.3]],S:'GGDGDDGGGDDD'},
- bucheron:{F:[[66,23,220,348,93.7,128.2],[407,22,224,349,81.8,109.5],[737,24,227,346,147.1,95.8],[70,431,207,308,145.2,62],[442,415,188,332,78.2,130.6],[775,422,188,327,90.5,130.8],[24,796,342,156,72.1,109.6],[396,845,308,97,49,121.9],[739,845,262,90,115.6,90.4],[80,997,154,486,73.3,62.4],[439,998,183,486,77.3,61.7],[737,994,265,486,129.3,122.6]],S:'GGDDDDGGGGDD'}};
-const PLANCHE={or:'mineur',bois:'bucheron',nour:'bucheron'}; // l'agriculteur prend le bûcheron en attendant sa propre planche
+const PNJS={mineur:{F:[[58,29,235,361,144.0,88.5],[388,29,234,362,139.5,87.5],[716,45,240,347,158.5,83.5],[62,431,205,331,141.5,96.5],[409,418,210,345,86.5,138.0],[741,415,219,348,90.0,151.5],[11,807,333,170,73.0,165.5],[356,858,323,118,82.4,188.9],[691,871,310,106,112.0,143.1],[75,1026,168,473,78.0,83.0],[410,1030,176,469,74.0,80.5],[684,1031,294,468,142.5,139.5]],S:'DDDDDDGGGDDD'}, // v1.12 : nouveau mineur chevelu (planche ChatGPT)
+
+ bucheron:{F:[[74,40,215,351,101.5,75.9],[364,39,237,352,135.5,113.4],[725,45,240,346,143.5,81.3],[72,454,218,327,135.5,55.5],[408,434,215,349,77.5,153.0],[738,442,214,341,91.0,153.0],[17,838,327,155,75.5,167.0],[357,874,329,117,44.5,196.5],[709,881,302,108,95.0,152.0],[75,1043,159,472,69.5,77.0],[413,1048,184,466,86.5,83.5],[694,1043,305,472,145.0,163.0]],S:'DDDDDDGGGDDD'},
+ fermier:{F:[[56,33,266,404,185.0,103.7],[439,34,268,402,182.5,98.6],[836,33,311,404,183.5,100.8],[61,531,259,358,170.5,126.5],[444,475,279,415,144.5,170.0],[835,482,289,408,161.0,169.7],[16,974,353,206,99.5,178.5],[390,999,377,177,71.0,215.5],[790,1037,398,145,78.5,200.5],[79,1292,217,468,104.0,107.3],[444,1288,233,472,125.5,115.5],[756,1290,407,470,189.5,214.5]],S:'DDDDDDGGGDDD'}};
+const PLANCHE={or:'mineur',bois:'bucheron',nour:'fermier',peche:'bucheron'}; // v1.12 : l'agriculteur a sa propre planche
 const HPNJ=258,KP=HPNJ/470; // hauteur d'un PNJ DEBOUT (pose torse nu, 470 px sur la planche) ; la porte fait 280 px. Toutes les poses ont la même échelle.
 // poses (numéro dans la planche) : 0-2 marche/bras en avant, 3 accroupi, 4-5 assis, 6 couché sur le côté, 7 sur le dos, 8 sur le ventre, 9 bras croisés, 10 se lave la tête, 11 bras ouverts
 const ROOMS=['chambre','cuisine','douche','salon','menage'];

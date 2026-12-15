@@ -69,9 +69,19 @@ const nuageImg=n=>{const i=Spr.img('assets/nuages/'+n+'.webp');if(!i.complete||!
 const ciel=(X,cam,vw,y0)=>{cl_+=(nuagesCible()-cl_)*.02;if(cl_<.02)return;X.save();X.globalAlpha=Math.min(.85,cl_);const t=M.t;for(const[n,v,py,i]of NCL){const im=nuageImg(n);if(!im)continue;const w=im.width*.72,h=im.height*.72,L=vw+w*2,x=((i*.29*L+t*v*60)%L)-w,y=y0+22+py*130;X.drawImage(im,cam+x,y,w,h)}X.restore()};
 // ---- été : effet de chaleur (ondulation thermique près de l'horizon + voile chaud) ----
 let ch_=0;const chaleurCible=()=>FORCE.chaleur!=null?FORCE.chaleur:saison().chaleur&&!nuit()?1:0;
-const chaleur=(X,cam,vw,y0)=>{ch_+=(chaleurCible()-ch_)*.02;if(ch_<.02)return;const cv=X.canvas,m=X.getTransform(),t=M.t,sx=m.a,top=GY-230,bot=GY-2,sl=5;
- X.save();X.fillStyle='rgba(255,170,60,'+.07*ch_+')';X.fillRect(cam,y0,vw,bot-y0);X.restore();
- X.save();X.setTransform(1,0,0,1,0,0);const px0=Math.max(0,Math.floor((cam*m.a+m.e))),pw=Math.min(cv.width-px0,Math.ceil(vw*m.a));if(pw>0)for(let y=top;y<bot;y+=sl){const sy=Math.round((y*m.d+m.f)),sh=Math.max(1,Math.round(sl*m.d));if(sy<0||sy+sh>cv.height)continue;const o=Math.round(Math.sin(t*2.6+y*.21)*1.6*ch_*sx*((y-top)/(bot-top)+.25));X.drawImage(cv,px0,sy,pw,sh,px0+o,sy,pw,sh)}X.restore()};
+// v1.12 : refait. Avant : 46 bandes de 5 px recopiées sur le canevas lui-même, décalées au pixel près = effet en escalier, saccadé, personnages illisibles.
+// Maintenant : une seule copie de la zone dans un canevas à part, puis des bandes fines décalées en sous-pixel (glissement doux) ;
+// la déformation ne touche que le paysage lointain (au-dessus des têtes) et s'éteint en douceur vers le bas : personnages et bâtiments au sol restent nets.
+const CHAL={haut:260,bas:95,bande:2,amp:.9,vit:1.4,voile:.06},CHC=document.createElement('canvas'),CHX=CHC.getContext('2d');
+const chaleur=(X,cam,vw,y0)=>{ch_+=(chaleurCible()-ch_)*.02;if(ch_<.02)return;const cv=X.canvas,m=X.getTransform(),t=M.t,top=GY-CHAL.haut,bot=GY-CHAL.bas;
+ X.save();X.fillStyle='rgba(255,170,60,'+CHAL.voile*ch_+')';X.fillRect(cam,y0,vw,GY-y0);X.restore(); // voile chaud
+ const px0=Math.max(0,Math.floor(cam*m.a+m.e)),pw=Math.min(cv.width-px0,Math.ceil(vw*m.a)),sy0=Math.max(0,Math.round(top*m.d+m.f)),sy1=Math.min(cv.height,Math.round(bot*m.d+m.f)),ph=sy1-sy0;if(pw<=0||ph<=0)return;
+ if(CHC.width!==pw||CHC.height!==ph){CHC.width=pw;CHC.height=ph}CHX.clearRect(0,0,pw,ph);CHX.drawImage(cv,px0,sy0,pw,ph,0,0,pw,ph); // une seule copie
+ X.save();X.setTransform(1,0,0,1,0,0);X.imageSmoothingEnabled=true;const sl=Math.max(1,Math.round(CHAL.bande*m.d));
+ for(let y=0;y<ph;y+=sl){const k=y/ph,f=Math.sin(Math.PI*Math.min(1,k*1.25))*ch_, // 0 en haut et en bas de la zone : aucune couture visible
+  o=(Math.sin(t*CHAL.vit+y*.045)*.7+Math.sin(t*CHAL.vit*1.9+y*.11)*.3)*CHAL.amp*m.a*f;if(Math.abs(o)<.05)continue;const h=Math.min(sl,ph-y);
+  X.drawImage(CHC,0,y,pw,h,px0+o,sy0+y,pw,h)}
+ X.restore()};
 
 // ---- automne : lucioles autour de la mare, le soir et la nuit. 10 insectes par mare, trajectoires douces (sinus), clignotement lent, halo additif. Aucun tableau alloué : tout est calculé à partir de l'indice. ----
 const NLUC=10,LUCI=Float32Array.from({length:NLUC*4},(_,i)=>hh(i*1.37+.5));

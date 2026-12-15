@@ -41,7 +41,8 @@ const enDanger=()=>SOLO?(SV.enc||SV.file.length>0||un.some(o=>o.s==1&&o.hp>0)):u
 const capNour=s=>bati(s,'grenier')?GRENIER.avec:GRENIER.sans;
 
 // ---------- soldats : s'équiper à l'alarme, ranger les armes après, caserne en temps de paix ----------
-function soldatVillage(u,dt,N){if(u.ty!='guer'&&u.ty!='fron')return 0;const b=S[0],v=V(b),A=depot(0),dg=enDanger();
+function soldatVillage(u,dt,N){if(u.ty!='guer'&&u.ty!='fron')return 0;const b=S[0],v=V(b),A=depot(0),dg=enDanger(),C=b.bat.caserne;
+ if(u.dedans=='caserne'&&(dg||u.ordre||!C||!C.done))casSort(u,C); // alerte ou ordre d'attaque : il ressort tout de suite de la Tour de garde (jeu/casernint.js)
  if(dg){u.paix=0;
   if(!u.arme&&A){const L=SOLD[u.ty].armes,top=L.indexOf(voulue(0,u.ty));let k=null;for(let i=top;i>=0;i--)if(v.stock[L[i]]>0){k=L[i];break} // la meilleure arme rangée, sinon une plus simple
    if(k||u.st=='equipe'){u.st='equipe';
@@ -50,10 +51,9 @@ function soldatVillage(u,dt,N){if(u.ty!='guer'&&u.ty!='fron')return 0;const b=S[
  // plus d'ennemi : on range l'arme à l'armurerie, puis entraînement (jour) ou dortoir (nuit) à la caserne
  u.paix=(u.paix||0)+dt;if(u.paix<6||u.ordre)return 0;
  if(u.arme&&A){if(va(u,ratX(A)+(u.i%5-2)*9,dt)){if(ARMES[u.arme])v.stock[u.arme]++;u.arme=0}return 1}
- const C=b.bat.caserne;if(!C||!C.done)return 0;
- const px=C.x+((u.i%6)-2.5)*22;if(!va(u,px,dt))return 1;
- if(N){u.etat='dort';return 1}
- u.face=(u.i%2?1:-1);u.etat='frappe';u.cad=.7;return 1} // il frappe les mannequins (aucun dégât)
+ if(!C||!C.done)return 0;
+ if(u.dedans=='caserne'){casVie(u,dt,N);return 1} // dans la Tour de garde : étage (mannequins) ou rez-de-chaussée (cibles), jeu/casernint.js
+ if(va(u,C.x,dt))casEntre(u);return 1}
 
 // ---------- forgeron et pêcheur (appelés par vill() dans gameplay.js) ----------
 function metier(u,dt,N){const b=S[u.s],v=V(b);if(u.sp!=null&&u.sp<SPK.d)u.sp+=dt;

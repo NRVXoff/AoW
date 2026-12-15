@@ -129,21 +129,25 @@ const maisonOK=(s,x,v)=>placeOK(s,x,'maison'+(v||1));
 const tailleCh=h=>h.k=='mur'?1:Math.max(.8,Math.min(2.2,(BIMG_W(h.k=='maison'?'maison'+(h.v||1):h.k)||150)/150)); // bâtiment large = chantier plus long
 const RC=[null,null]; // chantier de réparation de chaque base (jamais sauvegardé : recréé au besoin)
 const menace=s=>un.some(e=>e.s!=s&&e.hp>0&&e.ty!='vill'&&Math.abs(e.x-S[s].bx)<REPAR.zone);
-const reparCh=s=>{const b=S[s],r=RC[s]||(RC[s]={k:'repar',s,x:b.bx,done:true,u:null,p:0,dur:1});r.x=b.bx;r.pourquoi=b.hp>=b.mx?'':menace(s)?'alerte':b.bois<REPAR.reserve+REPAR.bois?'bois':'';r.done=b.hp>=b.mx||!!r.pourquoi;return r};
+const reparCh=s=>{const b=S[s],m=b.mur,r=RC[s]||(RC[s]={k:'repar',s,x:b.bx,done:true,u:null,p:0,dur:1}); // d'abord la base, puis le rempart (et sa barricade de second plan)
+ const murA=m.lv&&!m.ch&&(m.hp<m.mx||(m.s2mx||0)>(m.s2||0)),ci=b.hp<b.mx?'base':murA?'mur':'',orM=ci=='mur'&&m.lv>=3?1:0;
+ if(r.cible&&r.cible!=ci&&r.u&&ci){r.u.cs=null}r.cible=ci;r.x=ci=='mur'?murx0(s):b.bx;r.pourquoi=!ci?'':menace(s)?'alerte':b.bois<REPAR.reserve+REPAR.bois||b.or<orM?'bois':'';r.done=!ci||!!r.pourquoi;return r};
 const chantiers=b=>b.mur.ch?[...b.mais,...Object.values(b.bat),b.mur.ch]:[...b.mais,...Object.values(b.bat)];
 // rempart devant la base : palissade puis muraille. Les ennemis doivent le détruire pour passer.
-const murx=s=>S[s].bx+S[s].dir*(hw(s)+P.mur),murOK=s=>S[s].mur.lv>0&&S[s].mur.hp>0;
-const rempart=s=>{const b=S[s],m=b.mur,R=MUR[m.lv+1];if(!R||m.ch||b.bois<R.bois||b.or<R.or)return 0;b.bois-=R.bois;b.or-=R.or;m.ch={k:'mur',lv:m.lv+1,x:murx(s),p:0,done:false,u:null,dur:R.t};rase(m.ch.x,60+ARB_DECOR.marge);return 1};
-const termine=(s,h)=>{const b=S[s];h.done=true;if(h.u){h.u.ch=null;h.u.st='aller';h.u=null}if(h.k=='mur'){const m=b.mur;m.lv=h.lv;m.mx=m.hp=MUR[h.lv].hp*FORT(s);m.ch=null}tx.push({x:h.x,y:GY-110,t:h.k=='maison'?'🏠 +'+MAISON[h.v||1].places:h.k=='mur'?'🧱 '+MUR[h.lv].n:BAT[h.k].e+' '+BAT[h.k].n,l:1.8});if(!s)snd('buy')};
+const murx0=s=>S[s].mur.x??S[s].bx+S[s].dir*(hw(s)+P.mur), // ligne du rempart (posée par le joueur, jeu/barricade.js)
+ murSec=s=>{const m=S[s].mur;return m.lv>=3&&m.hp<=0&&(m.s2||0)>0}, // brèche : la barricade de second plan tient encore
+ murx=s=>murx0(s)-(murSec(s)?S[s].dir*BARR.recul:0),murOK=s=>{const m=S[s].mur;return m.lv>0&&(m.hp>0||murSec(s))};
+const rempart=s=>{const b=S[s],m=b.mur,R=MUR[m.lv+1];if(!R||m.ch||b.bois<R.bois||b.or<R.or)return 0;b.bois-=R.bois;b.or-=R.or;m.ch={k:'mur',lv:m.lv+1,x:murx(s),p:0,done:false,u:null,dur:R.t};rase(m.ch.x,(m.lv+1>=3?260:200)+ARB_DECOR.marge);return 1};
+const termine=(s,h)=>{const b=S[s];h.done=true;if(h.u){h.u.ch=null;h.u.st='aller';h.u=null}if(h.k=='mur'){const m=b.mur;m.lv=h.lv;m.mx=m.hp=MUR[h.lv].hp*FORT(s);m.s2mx=m.s2=(MUR[h.lv].second||0)*FORT(s);m.breche=0;m.ch=null;if(!s&&SOLO){GARN.x=drapeauBase();GARN.o=GARN.o=='repli'?'repli':'tenir';tx.push({x:GARN.x,y:GY-120,t:'🚩 La garnison tient devant la porte',l:2})}}tx.push({x:h.x,y:GY-110,t:h.k=='maison'?'🏠 +'+MAISON[h.v||1].places:h.k=='mur'?'🧱 '+MUR[h.lv].n:BAT[h.k].e+' '+BAT[h.k].n,l:1.8});if(!s)snd('buy')};
 // ---- actions du joueur ----
 const ok=()=>!fin&&mode=='play';
 const buy=(ty,job)=>{if(ok()&&recrute(0,ty,job))snd('buy')};
 const bMaison=()=>{if(ok()&&maison(0))snd('buy')};
 const bBat=k=>{const b=S[0],B=BAT[k];if(ok()&&!b.bat[k]&&b.t>=B.req&&b.bois>=B.bois&&b.or>=B.or)poseBat(k)}; // clic sur le bouton : on choisit l'emplacement (voir forge.js)
 const bFeu=()=>{const b=S[0];if(ok()&&b.bois>=FEU.bois&&b.feux.length<FEU.max)commencePose('feu',1,'le feu de camp')};
-const bMur=()=>{if(ok()&&rempart(0))snd('buy')};
+const bMur=()=>{if(!ok())return;const m=S[0].mur;if(!m.lv&&!m.ch&&SOLO&&typeof lancePoseB=='function'){lancePoseB('mur');return}if(rempart(0))snd('buy')}; // 1re fois : on choisit l'emplacement (jeu/barricade.js)
 const bUp=()=>{if(ok()&&monte(0))snd('evolve')};
-const drapeauBase=()=>S[0].bx+S[0].dir*(hw(0)+60);
+const drapeauBase=()=>S[0].mur.lv&&typeof murLargeur=='function'?murx0(0)+S[0].dir*(murLargeur(0)/2+BARR.devant):S[0].bx+S[0].dir*(hw(0)+60); // avec un rempart : la garnison au sol tient devant la porte
 const drapeauX=()=>{if(GARN.x==null)GARN.x=drapeauBase();return GARN.x};
 const ordre=o=>{if(!ok())return;const b=S[0],mx=SOLO?NUAGE-160:S[1].bx-S[1].dir*(hw(1)+60);drapeauX();
  if(o=='avancer')GARN.x=b.dir>0?Math.min(mx,GARN.x+GARN.pas):Math.max(mx,GARN.x-GARN.pas);
@@ -152,7 +156,7 @@ const ordre=o=>{if(!ok())return;const b=S[0],mx=SOLO?NUAGE-160:S[1].bx-S[1].dir*
 const vague=()=>{if(ok())un.forEach(u=>{if(u.s==0&&u.ty!='vill'&&u.ty!='sham')u.ordre=1})};
 const boule=()=>{const p=S[0];if(!ok()||p.fc<1)return;p.fc=0;snd('boom');const e=un.filter(u=>u.s==1&&u.hp>0&&(u.x-S[1].bx)*S[1].dir>-10);for(let i=0;i<5;i++){const t=e.length?e[Math.floor(Math.random()*e.length)].x+Math.random()*60-30:W/2+Math.random()*300,y0=-40-i*50;mt.push({x:t-90*(GY-y0)/380,y:y0,vx:90,vy:380})}};
 // ---- déplacements et comportements ----
-const va=(u,x,dt)=>{const d=x-u.x;if(Math.abs(d)<4)return 1;u.face=Math.sign(d);u.x+=u.face*Math.min(Math.abs(d),TY[u.ty].v*fat(u)*(u.job=='bois'?1+.2*lv(u.s,'bvit'):1)*(CH.vit&&!u.s?2.2:1)*dt);u.etat=u.port?'porte':'marche';return 0};
+const va=(u,x,dt)=>{const d=x-u.x;if(Math.abs(d)<4)return 1;u.face=Math.sign(d);u.x+=u.face*Math.min(Math.abs(d),TY[u.ty].v*fat(u)*(u.job=='bois'?1+.2*lv(u.s,'bvit'):1)*(CH.vit&&!u.s?2.2:1)*(typeof lentObs=='function'?lentObs(u):1)*dt);u.etat=u.port?'porte':'marche';return 0};
 const dropx=s=>S[s].bx-S[s].dir*(hw(s)-8); // les villageois livrent à l'arrière de la base
 const ICO={or:'💰',bois:'🪵',nour:'🌾'};
 const vill=(u,dt)=>{const b=S[u.s],d=b.dir,v=TY.vill.v,g=u.s?OPT.dif:1,bon=1+.25*b.t;
@@ -166,10 +170,10 @@ const vill=(u,dt)=>{const b=S[u.s],d=b.dir,v=TY.vill.v,g=u.s?OPT.dif:1,bon=1+.25
   if(!u.dom){const h=b.mais.filter(h=>h.done&&Math.abs(h.x-u.x)<HDIST&&occ(h)<MAISON[h.v||1].places).sort((a,c)=>Math.abs(a.x-u.x)-Math.abs(c.x-u.x))[0];u.dom=h||'sol';const F=h?null:feuProche(u);u.fx=F?F.x+autour(u):u.x+((u.i%6)-2.5)*56}
   if(u.dom==='sol'){if(u.fx!=null&&!va(u,u.fx,dt))return;const F=feuProche(u);if(F&&u.fx!=null)u.face=Math.sign(F.x-u.x)||u.face;u.etat='dort';return} // pas de maison libre : il va près d'un feu de camp s'il y en a un, sinon il dort sur place
   if(va(u,u.dom.x+(u.i-2.5)*4,dt)){u.st='dedans';u.al=1}return}
- if(u.job=='bois'&&u.st=='aller'&&!u.port){let h=chantiers(b).find(h=>!h.done&&!h.u);if(!h){const r=reparCh(u.s);if(!r.done&&!r.u){h=r;if(!u.s)tx.push({x:b.bx,y:GY-200,t:'🔨 Réparation de la base',l:1.6})}}if(h){h.u=u;u.ch=h;u.st='chantier';u.hit=1;u.sl=0;u.cs=null;u.cph=null;u.nc=0;u.cc=0;u.fin=0}} // seuls les bûcherons construisent
+ if(u.job=='bois'&&u.st=='aller'&&!u.port){let h=chantiers(b).find(h=>!h.done&&!h.u);if(!h){const r=reparCh(u.s);if(!r.done&&!r.u){h=r;if(!u.s)tx.push({x:r.x,y:GY-200,t:r.cible=='mur'?'🔨 Réparation du rempart':'🔨 Réparation de la base',l:1.6})}}if(h){h.u=u;u.ch=h;u.st='chantier';u.hit=1;u.sl=0;u.cs=null;u.cph=null;u.nc=0;u.cc=0;u.fin=0}} // seuls les bûcherons construisent
  // CHANTIER : le bûcheron construit en tournant autour du bâtiment. Par côté : 3 coups debout, 2 coups à genou, puis il ramasse une planche et passe de l'autre côté.
  // Plus le bâtiment est large, plus le chantier est long (tailleCh) et plus il fait de va-et-vient.
- if(u.st=='chantier'){const h=u.ch,lw=h.k=='repar'?Math.max(60,hw(u.s)-30):h.k=='mur'?70:Math.max(52,(BIMG_W(h.k=='maison'?'maison'+(h.v||1):h.k)||104)/2-22);u.cs??=u.x<h.x?-1:1;
+ if(u.st=='chantier'){const h=u.ch,lw=h.k=='repar'?(h.cible=='mur'?120:Math.max(60,hw(u.s)-30)):h.k=='mur'?70:Math.max(52,(BIMG_W(h.k=='maison'?'maison'+(h.v||1):h.k)||104)/2-22);u.cs??=u.x<h.x?-1:1;
   if(va(u,h.x+u.cs*lw,dt)){u.etat='frappe';u.face=-u.cs;u.cph??='debout';
    // horloge propre à chaque phase (u.cc, 1 = un tour) : les phases commencent toujours à leur première image
    // debout (3 coups) -> il ramasse une planche, la baisse et la pose (séquence) -> à genou (2 coups, la planche s'efface) -> il se relève -> il passe de l'autre côté
@@ -177,7 +181,7 @@ const vill=(u,dt)=>{const b=S[u.s],d=b.dir,v=TY.vill.v,g=u.s?OPT.dif:1,bon=1+.25
    if(u.cph=='ramasse'||u.cph=='leve'){if(u.cc>=1){if(u.cph=='ramasse')u.cph='genou';else{u.cph='debout';u.cs*=-1;u.etat='marche'}u.cc=0;u.nc=0;u.hit=1}}
    else{const k=u.cc%1;
     if(k>.6&&!u.hit){u.hit=1;u.nc=(u.nc||0)+1;
-     if(h.k=='repar'){reparCh(u.s);if(!h.done){b.bois-=REPAR.bois;b.hp=Math.min(b.mx,b.hp+REPAR.pv);fx.push({x:h.x+u.cs*(lw-30)+(Math.random()-.5)*20,y:GY-30-Math.random()*30,r:9,l:.18,a:.8,c:'#f3e2b8'});if(!u.s)snd('hit');if(!u.s&&b.hp>=b.mx)tx.push({x:b.bx,y:GY-200,t:'✔ Base réparée',l:1.8})}else if(!u.s&&h.pourquoi)tx.push({x:b.bx,y:GY-200,t:h.pourquoi=='bois'?'Réparation en pause : réserve de bois atteinte':'Réparation en pause : ennemis en vue',l:2.2});reparCh(u.s)}else{
+     if(h.k=='repar'){reparCh(u.s);if(!h.done&&h.cible=='mur'){const m=b.mur;b.bois-=REPAR.bois;if(m.lv>=3)b.or-=1;if(m.hp<m.mx)m.hp=Math.min(m.mx,m.hp+REPAR.pv*2);else m.s2=Math.min(m.s2mx,(m.s2||0)+REPAR.pv*2);fx.push({x:h.x+u.cs*(lw-30)+(Math.random()-.5)*20,y:GY-30-Math.random()*30,r:9,l:.18,a:.8,c:'#f3e2b8'});if(!u.s)snd('hit');if(!u.s&&m.hp>=m.mx&&(m.s2||0)>=(m.s2mx||0))tx.push({x:h.x,y:GY-200,t:'✔ Rempart réparé',l:1.8})}else if(!h.done){b.bois-=REPAR.bois;b.hp=Math.min(b.mx,b.hp+REPAR.pv);fx.push({x:h.x+u.cs*(lw-30)+(Math.random()-.5)*20,y:GY-30-Math.random()*30,r:9,l:.18,a:.8,c:'#f3e2b8'});if(!u.s)snd('hit');if(!u.s&&b.hp>=b.mx)tx.push({x:b.bx,y:GY-200,t:'✔ Base réparée',l:1.8})}else if(!u.s&&h.pourquoi)tx.push({x:b.bx,y:GY-200,t:h.pourquoi=='bois'?'Réparation en pause : réserve de bois atteinte':'Réparation en pause : ennemis en vue',l:2.2});reparCh(u.s)}else{
      h.p=Math.min(1,h.p+fat(u)/(h.dur*tailleCh(h)));fx.push({x:h.x+u.cs*(lw-30)+(Math.random()-.5)*20,y:GY-(u.cph=='genou'?8:30)-Math.random()*20,r:9,l:.18,a:.8,c:'#f3e2b8'});if(!u.s)snd('hit');if(h.p>=.999)termine(u.s,h)}
      if((u.cph=='debout'&&u.nc>=3)||(u.cph=='genou'&&u.nc>=2))u.fin=1} // dernier coup de la phase : il finit son geste (retour à la pose de départ) avant de changer
     if(k<.3){u.hit=0;if(u.fin){u.fin=0;u.cph=u.cph=='debout'?'ramasse':'leve';u.cc=0;u.nc=0;u.hit=1}}}}else u.etat='marche';return} // chaque coup de marteau fait avancer le chantier
@@ -189,7 +193,7 @@ const vill=(u,dt)=>{const b=S[u.s],d=b.dir,v=TY.vill.v,g=u.s?OPT.dif:1,bon=1+.25
   if(u.st=='aller'){const P=parcs(u.s);if(u.pcn==null||!P[u.pcn]||P[u.pcn].u!==u){let L=P.map((p,i)=>i).filter(i=>!P[i].u||P[i].u.hp<=0||P[i].u.pcn!==i);if(!L.length)L=P.map((p,i)=>i);L.sort((a,c)=>(P[c].g>=1)-(P[a].g>=1)||(P[a].g>=1?Math.abs(parcX(u.s,a)-u.x)-Math.abs(parcX(u.s,c)-u.x):P[c].g-P[a].g));u.pcn=L[0];P[L[0]].u=u}
    if(va(u,parcX(u.s,u.pcn)-d*14,dt)){u.st='recolte';u.soin=P[u.pcn].g<1;u.tm=u.soin?2.4:3.2*saison().recolte}}
   else if(u.st=='recolte'){u.etat='frappe';u.cad=.85;u.face=d;const k=(u.at*u.cad)%1;if(k>.6&&!u.hit){u.hit=1;for(let i=0;i<5;i++)fx.push({x:u.x+d*(18+Math.random()*10),y:GY-2-Math.random()*4,r:1.6+Math.random()*1.6,l:.35+Math.random()*.2,a:1,c:i%2?'#6b4426':'#4a2f1a',vx:(Math.random()-.3)*d*60,vy:-(25+Math.random()*50),g:260})}if(k<.3)u.hit=0;
-   if((u.tm-=dt*fat(u))<=0){const p=parcs(u.s)[u.pcn];if(p&&p.g>=1){u.cg=Math.max(1,Math.round((4+2*lv(u.s,'houe'))*bon*g*rendement()*CULT[p.c].val));u.port='nour';u.st='retour';p.g=0;p.c=cultureDe(u.s,u.pcn)||p.c}else{if(p)p.g=Math.min(1,p.g+.12);u.st='aller'}libereP(u)}}
+   if((u.tm-=dt*fat(u))<=0){const p=parcs(u.s)[u.pcn];if(p&&p.g>=1){u.cg=Math.max(1,Math.round((RECOLTE_BASE+3*lv(u.s,'houe'))*bon*g*rendement()*CULT[p.c].val));u.port='nour';u.st='retour';p.g=0;p.c=cultureDe(u.s,u.pcn)||p.c}else{if(p)p.g=Math.min(1,p.g+.12);u.st='aller'}libereP(u)}}
   else if(va(u,(bati(u.s,'grenier')?b.bat.grenier.x:F.x)-d*34,dt)){b.nour+=u.cg;tx.push({x:u.x,y:u.y-VH-16,t:'+'+u.cg+'🌾',l:1.3});u.port=null;u.st='aller'}
   return}
  if(u.st=='aller'){ // 2 bûcherons maximum par arbre : un côté gauche, un côté droit ; le suivant choisit un autre arbre
@@ -206,18 +210,26 @@ const places=(n,me)=>{let g=0,d=0;for(const o of un)if(o!==me&&o.hp>0&&o.job=='b
 const FRn=[-1e9,-1e9];
 // limites : un soldat reste entre l'arrière de sa base et l'avant de la base ennemie (ou de son rempart tant qu'il tient).
 const lim=u=>{const b=S[u.s],e=1-u.s,en=S[e],d=b.dir,a=b.bx+d*(hw(u.s)-40),z=murOK(e)?murx(e)-d*150:en.bx-d*(hw(e)+8);u.x=d>0?Math.max(a,Math.min(z,u.x)):Math.min(a,Math.max(z,u.x))};
-const degat=(c,dm)=>{if(CH.inv&&(c.o?c.o.s==0:c.s==0))return;if(c.o){c.o.hp-=dm;return}const en=S[c.s];if(c.k=='mur'){en.mur.hp-=dm;fx.push({x:murx(c.s),y:GY-30,r:14,l:.2,a:.6,c:'#e8d6b0'})}else en.hp-=dm};
+const degat=(c,dm)=>{if(CH.inv&&(c.o?c.o.s==0:c.s==0))return;if(c.o){c.o.hp-=dm*(c.o.surMur?BARR.protege:1);return}const en=S[c.s];if(c.k=='mur'){const m=en.mur;if(m.hp>0)m.hp-=dm;else m.s2=Math.max(0,(m.s2||0)-dm);fx.push({x:murx(c.s),y:GY-30,r:14,l:.2,a:.6,c:'#e8d6b0'})}else en.hp-=dm};
 const tir=(k,x,y,c,dm,v,g)=>{const X=c.o?c.o.x:c.k=='mur'?murx(c.s):S[c.s].bx-S[c.s].dir*hw(c.s)*.5,Y=c.o?c.o.y-34:GY-46,dx=X-x,dy=Y-y,t=Math.max(.16,Math.hypot(dx,dy)/v);pj.push({k,x,y,vx:dx/t,vy:dy/t-g*t/2,g,t,c,dm})}; // projectile en cloche (flèche, pierre)
 const guerre=(u,dt)=>{const D=TY[u.ty],b=S[u.s],e=1-u.s,en=S[e],d=b.dir,ar=u.ordre||u.raid,N=nuit();
  if(!u.s&&soldatVillage(u,dt,N))return; // s'équiper à l'armurerie, s'entraîner ou dormir à la caserne : jeu/village.js
  if(u.ty=='sham'){u.hc-=dt;if(u.hc<=0){let n=0;for(const o of un)if(o!==u&&o.s==u.s&&o.hp>0&&o.hp<o.mx&&Math.abs(o.x-u.x)<=130){o.hp=Math.min(o.mx,o.hp+D.dg*(1+.1*b.t)*DGM.sham(u.s));n=1;fx.push({x:o.x,y:o.y-30,r:18,l:.3,a:.5,c:'#5dff9b'})}if(n){u.hc=2;u.hs=.6;if(!u.s)snd('heal')}}
   const q=u.s?W-u.x:u.x,fr=FRn[u.s],px=b.bx+d*(hw(u.s)+14);if(fr>-1e8&&!(N&&fr<(u.s?W-px:px)+140)){if(q<fr-70)va(u,u.x+d*20,dt)}else if(Math.abs(u.x-px)>6)va(u,px,dt);else if(N)u.etat='dort';
   if(u.hs>0){u.hs-=dt;u.etat='soigne'}lim(u);return}
- if(SOLO&&!u.s&&!u.raid){const fx=drapeauX()+((u.i%7)-3)*14*(-d),R0=sansArme(u)?34:D.rg+(u.ty=='fron'&&lv(u.s,'arme_fron')>=2?60:0),rep=GARN.o=='repli';
-  let tg=null,bd=1e9;for(const o of un)if(o.s!=u.s&&o.hp>0){const q=Math.abs(o.x-u.x),pf=Math.abs(o.x-GARN.x);if((rep?q<=R0+12:(q<280&&pf<GARN.portee+R0))&&q<bd){bd=q;tg=o}}
+ if(SOLO&&!u.s&&!u.raid){const PM=typeof posteMur=='function'?posteMur(u):null, // archer posté sur le rempart ou dans la tour (jeu/barricade.js)
+  fx=PM?PM.x:drapeauX()+((u.i%7)-3)*14*(-d),R0=(sansArme(u)?34:D.rg+(u.ty=='fron'&&lv(u.s,'arme_fron')>=2?60:0))+(PM&&u.surMur?BARR.portee:0),rep=GARN.o=='repli';
+  if(PM&&!u.surMur){ // il monte : échelle de la plateforme, ou escalier intérieur de la tour (vue en coupe, jeu/barricade.js)
+   if(!u.grimpe){if(va(u,PM.ax,dt))u.grimpe={t:0,tour:PM.tour,y0:u.y0??GY}}
+   else{const G=u.grimpe,k0=Math.min(1,G.t);G.t+=dt/(G.tour?3.2:1.5);const k=Math.min(1,G.t);u.y=G.y0-(G.y0-PM.y)*k;u.etat='marche';
+    if(G.tour){const z=Math.sin(k*Math.PI*6)*22;u.face=Math.sign(z-Math.sin(k0*Math.PI*6)*22)||u.face;u.x=PM.ax+z}else u.x=PM.ax;if(k>=1){u.surMur=1;u.grimpe=null;u.x=PM.ax}}
+   return}
+  if(!PM&&(u.surMur||u.grimpe)){u.y=u.y0??GY;u.surMur=0;u.grimpe=null} // ordre changé : il redescend
+  let tg=null,bd=1e9;for(const o of un)if(o.s!=u.s&&o.hp>0){const q=Math.abs(o.x-u.x),pf=Math.abs(o.x-GARN.x);if((rep||PM?q<=R0+12:(q<280&&pf<GARN.portee+R0))&&q<bd){bd=q;tg=o}}
   if(tg&&bd<=R0){u.face=Math.sign(tg.x-u.x)||u.face;u.etat='frappe';u.cad=D.cad;const k=(u.at*D.cad)%1;if(k>.6&&!u.hit){u.hit=1;const dm=D.dg*(1+.1*b.t)*fat(u)*forceArme(u)*(DGM[u.ty]?DGM[u.ty](u.s):1)*(CH.force?5:1);if(R0>60){tir((u.skin=='arch'||u._sk=='archer')?'fleche':'pierre',u.x+d*14,u.y-52,{o:tg},dm,(u.skin=='arch'||u._sk=='archer')?640:520,(u.skin=='arch'||u._sk=='archer')?180:260);snd('shoot')}else{degat({o:tg},dm);sfxPos('coup',(u.x+tg.x)/2)}}if(k<.3)u.hit=0}
-  else if(tg)va(u,tg.x-Math.sign(tg.x-u.x)*Math.max(10,R0*.8),dt);
+  else if(tg&&!PM)va(u,tg.x-Math.sign(tg.x-u.x)*Math.max(10,R0*.8),dt);
   else if(va(u,fx,dt)){u.face=d;if(N&&!enDanger())u.etat='dort'}
+  if(PM&&u.surMur)u.y=PM.y; // il marche sur la plateforme / le chemin de ronde jusqu'à sa place
   lim(u);return}
  const R_=sansArme(u)?34:D.rg+(u.ty=='fron'&&lv(u.s,'arme_fron')>=2?60:0); // l'arc tire plus loin
  let tg=null,bd=1e9;for(const o of un)if(o.s!=u.s&&o.hp>0&&(o.x-S[o.s].bx)*S[o.s].dir>-10){const q=Math.abs(o.x-u.x);if(q<(ar?320:280)&&q<bd){bd=q;tg=o}}
@@ -237,7 +249,7 @@ const IA=dt=>{if((ai-=dt)>0)return;ai=1;const s=S[1],m=un.filter(u=>u.s==1&&u.hp
  if(T>12)batir(1,'ferme');if(T>50)batir(1,'caserne');if(T>150)batir(1,'hutte');if(T>210)batir(1,'forge');if(T>260)batir(1,'ecurie');
  if(pop(1)>=cap(1)-1)maison(1);
  monte(1);
- if(s.t>=1&&s.mur.lv<1||s.t>=3&&s.mur.lv<2)rempart(1);
+ if(s.t>=1&&s.mur.lv<1||s.t>=3&&s.mur.lv<2||s.t>=4&&s.mur.lv<3)rempart(1);
  const dif=OPT.dif,t0=250/dif,J=Math.max(0,(T-t0)/CYC); // t0 : avant, l'ennemi ne recrute aucun soldat (facile ≈ 5 min, normal ≈ 4 min, difficile ≈ 3 min) ; J : pression qui monte ensuite
  const eco=COUT_UP[s.t]&&s.bois>=COUT_UP[s.t]&&g.length>=3+s.t; // garde son or pour faire évoluer sa base
  if(T>t0&&v.length>=5&&!eco&&g.length<2+Math.floor(J*2.5*dif)+s.t*2){const r=Math.random(),ty=r<.12&&bati(1,'hutte')?'sham':r<.35?'fron':r<.5&&bati(1,'ecurie')?'dino':'guer';recrute(1,ty)}
@@ -257,7 +269,7 @@ function fatigue(u,dt,N){
  if(u.ty=='vill'){if(!u.rep&&!N&&u.som<FAT.pause)u.rep=1;else if(u.rep&&u.som>=(u.st=='dedans'?FAT.reprise:FAT.repriseSol))u.rep=0}}
 function maj(dt){T+=dt;for(const u of un){u.ox=u.x;u.oy=u.y}FRn[0]=FRn[1]=-1e9;for(const o of un)if(o.hp>0&&o.ty!='vill'&&o.ty!='sham'){const q=o.s?W-o.x:o.x;if(q>FRn[o.s])FRn[o.s]=q}
  const N=nuit();let vx=S[0].bx+hw(0)+VUE+80;
- for(const u of un){u.at+=dt;if(u.hp>0&&!u.s&&u.x+VUE>vx)vx=u.x+VUE;if(u.hp<=0){if(u.etat!='mort'){u.etat='mort';u.at=0;if(!u.s&&(u.ty=='guer'||u.ty=='fron')&&!u.boss)RENF.file.push(u.ty);u.port=null;if(u.boss&&!fin)SV.bossMort=1;if(SOLO&&u.s==1&&!fin){const r=Math.round(TY[u.ty].c*PRIME);S[0].or+=r;tx.push({x:u.x,y:u.y-90,t:'+'+r+'💰',l:1.2})}if(u.ch){u.ch.u=null;u.ch=null}}if(u.at>(u.skin?4:1.4))u.del=1;continue}u.etat='idle';u.ty=='vill'?vill(u,dt):guerre(u,dt);if(u.st=='dedans'&&u.al<=0)u.etat='dort';
+ for(const u of un){u.at+=dt;if(u.hp>0&&!u.s&&u.x+VUE>vx)vx=u.x+VUE;if(u.hp<=0){if(u.etat!='mort'){u.etat='mort';u.at=0;if(typeof BIL!='undefined'){if(u.s==1)BIL.tues++;else if(u.ty!='vill')BIL.perdus++;else BIL.vill++}if(!u.s&&(u.ty=='guer'||u.ty=='fron')&&!u.boss)RENF.file.push(u.ty);u.port=null;if(u.boss&&!fin)SV.bossMort=1;if(SOLO&&u.s==1&&!fin){const r=Math.round(TY[u.ty].c*PRIME);S[0].or+=r;tx.push({x:u.x,y:u.y-90,t:'+'+r+'💰',l:1.2})}if(u.ch){u.ch.u=null;u.ch=null}}if(u.at>(u.skin?4:1.4))u.del=1;continue}u.etat='idle';u.ty=='vill'?vill(u,dt):guerre(u,dt);if(u.st=='dedans'&&u.al<=0)u.etat='dort';
   if(u.ty!='vill'&&u.hp<u.mx&&u.etat!='frappe'&&u.etat!='marche'&&auFeu(u)){u.hp=Math.min(u.mx,u.hp+u.mx*FEU.soin*dt);if(Math.random()<dt*1.2)fx.push({x:u.x+(Math.random()-.5)*16,y:u.y-30-Math.random()*30,r:9,l:.4,a:.45,c:'#ffb45d'})} // au repos près d'un feu de camp : la vie remonte
   fatigue(u,dt,N)}
  for(const b of S)for(const F of b.feux){F.a=Math.max(0,Math.min(1,(F.a||0)+(N?dt/4:-dt/6)));feuMaj(F,dt)} // les feux s'allument doucement le soir et s'éteignent le matin
@@ -266,8 +278,11 @@ function maj(dt){T+=dt;for(const u of un){u.ox=u.x;u.oy=u.y}FRn[0]=FRn[1]=-1e9;f
  nd.forEach(n=>{if(n.t=='or'){n.pv+=(Math.min(ZONE[lv(n.s,'pioche')],n.ex*.3)-n.pv)*Math.min(1,dt*1.5);const op=un.some(u=>u.nd===n&&u.hp>0&&(u.st=='pin'||u.st=='pout'));n.door=Math.max(0,Math.min(1,(n.door||0)+(op?4:-2.5)*dt));chariot(n,dt)}else{n.sh=Math.max(0,(n.sh||0)-dt*2.4);if(n.q<=0){n.tb=(n.tb||0)+dt;if((n.reg-=dt)<=0)n.q=n.mq}}});
  DT.forEach(t=>{if(t.q<=0)t.tb+=dt});if(DT.some(t=>t.q<=0&&t.tb>1.4))DT=DT.filter(t=>t.q>0||t.tb<=1.4); // les arbres de décor abattus par une construction disparaissent une fois tombés
  S.forEach((b,i)=>{if(SOLO&&i)return;croit(b,dt);b.tc-=dt;chantiers(b).forEach(h=>{if(h.u&&h.u.hp<=0)h.u=null});if(!i&&RENF.file.length&&(RENF.tc-=dt)<=0){RENF.tc=2;if(!menace(0)&&!fin){const ty=RENF.file[0],b0=S[0];if(b0.or-TY[ty].c<RENF.reserveOr){if(!RENF.att){RENF.att=1;tx.push({x:b0.bx,y:GY-230,t:'Renfort en attente : pas assez d’or ('+RENF.file.length+')',l:2.2})}}else if(recrute(0,ty)){RENF.file.shift();RENF.att=0;tx.push({x:b0.bx,y:GY-230,t:'⚔ Renfort : 1 '+TY[ty].n+' remplace un mort',l:2})}else if(!RENF.att){RENF.att=1;tx.push({x:b0.bx,y:GY-230,t:'Renfort en attente : pas de place ou de nourriture',l:2.2})}}}if(RC[i]&&RC[i].u&&(RC[i].u.hp<=0||RC[i].u.ch!==RC[i]))RC[i].u=null;
-  const m=b.mur,pres=un.some(u=>u.s==i&&u.hp>0&&u.ty!='vill'&&Math.abs(u.x-murx(i))<120);m.ouv+=((pres?1:0)-m.ouv)*Math.min(1,dt*5); // la porte s'ouvre quand tes troupes arrivent
-  if(m.lv&&m.hp<=0){m.lv=0;m.hp=0;fx.push({x:murx(i),y:GY-30,r:70,l:.5,a:.7,c:'#c9b38a'});tx.push({x:murx(i),y:GY-100,t:'💥 Rempart détruit',l:1.8});if(!i)snd('boom')}
+  const m=b.mur,pres=un.some(u=>u.s==i&&u.hp>0&&u.ty!='vill'&&!u.surMur&&Math.abs(u.x-murx(i))<120);m.ouv+=((pres?1:0)-m.ouv)*Math.min(1,dt*5); // la porte s'ouvre quand tes troupes arrivent
+  if(m.lv&&m.hp<=0&&!m.breche){m.hp=0;m.breche=1;fx.push({x:murx0(i),y:GY-30,r:70,l:.5,a:.7,c:'#c9b38a'});tx.push({x:murx0(i),y:GY-100,t:m.lv>=3&&m.s2>0?'💥 Brèche ! La barricade de second plan tient':'💥 Brèche dans la palissade',l:2.2});if(!i)snd('boom')} // brèche : le niveau reste, il faut réparer
+  if(m.breche&&m.lv>=3&&m.s2<=0&&!m.s2m){m.s2m=1;tx.push({x:murx0(i)-b.dir*BARR.recul,y:GY-90,t:'💥 Second plan tombé',l:1.8})}
+  if(m.breche&&m.hp>=m.mx*BARR.breche){m.breche=0;m.s2m=0;m.s2=m.s2mx||0;if(!i)tx.push({x:murx0(i),y:GY-100,t:'🧱 Brèche refermée',l:1.8})}
+  if(typeof majObs=='function')majObs(i,dt);
   {const P=tours(i),A=ARCH[i];if(!P.length)A.length=0;
    P.forEach(([x0,y0,pr],k)=>{if(!archerOK(i,k))return;const w=A[k]||(A[k]={tc:k*TOUR.cad[0]*.5,ch:0,rel:0,tg:null});w.tc-=dt;if(w.rel>0)w.rel-=dt; // la 2e tour est décalée d'un demi-tir : elles ne tirent pas ensemble
     if(w.ch>0){w.ch-=dt;if(w.ch<=0){ // la corde claque : la flèche part maintenant

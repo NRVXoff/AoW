@@ -4,7 +4,7 @@ const EDIT={nom:'HAINERVEX',alias:'NRVX',slogan:'Jeu. Fun. Partage.',plateformes
 const W=14192,H=540,GY=340,YT=478; // largeur du monde, hauteur de vue, ligne du sol, plancher de la mine
 // PLANS DU PLATEAU (du fond vers l'avant) : 1 bâtiments et arbres plantés au fond, 2 herbe du milieu qui cache leur pied,
 // 3 chemin où marchent les PNJ (leurs pieds sur GY), 4 terre et mine. PIED = où est posé le bas de l'image, en px par rapport à GY (négatif = plus loin).
-const PIED_K={grenier:-4}; // pied propre à un bâtiment (px sous la ligne du sol, valeur négative = plus haut) quand le défaut PIED ne le pose pas bien
+const PIED_K={grenier:-4,caserne:-2}; // pied propre à un bâtiment (px sous la ligne du sol, valeur négative = plus haut) quand le défaut PIED ne le pose pas bien
 const PIED=-24,PIED_RANG=-30,PIED_BASE=-18,PIED_MARE=44; // bâtiments, maisons du 2e rang, base, mare (au fond comme les bâtiments : sa ligne d'eau est cachée par l'herbe, les PNJ passent devant)
 const NOMS=['Mairie','Bâtisse','Bâtisse à tour','Bâtisse à deux tours','Grande forteresse'],COUT_UP=[70,170,300,560],COUT_UP_OR=[10,50,120,240]; // 5 étapes de base (v1.12) : bois + or pour passer à l'étape suivante
 const KB=1.15,BASE_IMG=[{"f":"assets/base/etape1.webp","w":240,"h":217},{"f":"assets/base/etape2.webp","w":270,"h":235},{"f":"assets/base/etape3.webp","w":310,"h":270},{"f":"assets/base/etape4.webp","w":339,"h":270},{"f":"assets/base/etape5.webp","w":340,"h":322}]; // images des 5 étapes (w,h = taille d'origine), KB = échelle à l'écran
@@ -30,7 +30,14 @@ const BAT={ferme:{n:'Ferme',e:'🌾',bois:50,or:0,t:9,req:0,d:'Débloque les agr
  armurerie:{n:'Armurerie',e:'🛡️',bois:80,or:30,t:10,req:0,d:'Stock des armes : le forgeron y range ce qu’il forge. À l’alarme, les soldats viennent s’y équiper.'},
  grenier:{n:'Grenier',e:'🧺',bois:60,or:0,t:9,req:0,d:'Stocke la nourriture : réserve max 150 → 600.'},
  mare:{n:'Mare',e:'🎣',bois:40,or:0,t:7,req:0,d:'Un point d’eau poissonneux : débloque le pêcheur.'}};
-const MUR=[null,{n:'Barricade',bois:70,or:0,hp:700,t:9},{n:'Barricade renforcée',bois:160,or:80,hp:1600,t:12}]; // barricade devant la base : 2 niveaux
+// BARRICADE (v1.12, nouveau système) : 3 niveaux. arch = places d'archers sur le rempart ; tour = places de gardes dans la tour au pied de la porte ; second = PV de la barricade de second plan
+const MUR=[null,{n:'Palissade en bois',bois:70,or:0,hp:700,t:9,arch:2},{n:'Palissade renforcée',bois:160,or:80,hp:1600,t:12,arch:3},{n:'Rempart de pierre',bois:240,or:260,hp:3000,t:16,arch:4,tour:2,second:1200}];
+// min / max : où on peut poser la ligne (px devant la base) ; recul : la barricade de second plan est posée derrière le rempart ;
+// portee : bonus de portée des archers en hauteur ; protege : part des dégâts reçus par un archer sur le rempart ; breche : PV (part du max) à réparer pour refermer une brèche
+const BARR={min:200,max:900,recul:340,devant:70,portee:60,protege:.5,breche:.3,
+ obst:{pieux:{n:'Pieux',e:'🔺',bois:30,or:0,max:3,dg:14,usure:10,larg:44,d:'Blessent chaque ennemi qui les traverse.'},
+       fosse:{n:'Fossé',e:'🕳️',bois:20,or:25,max:2,lent:.45,lentDino:.2,larg:80,d:'Ralentit les ennemis, presque bloquant pour les cavaliers.'}},
+ zoneObst:350}; // obstacles : entre le rempart et zoneObst px devant lui
 const JOUR=150,NUIT=85,VUE=380; // durée du jour et de la nuit (secondes), distance de vue des unités (brouillard de guerre)
 const TY={ // c=or, nr=nourriture, hp, v=vitesse, dg=dégâts, cad=coups/s, rg=portée, pop=places de population, bat=bâtiment requis
  vill:{c:25,nr:0,hp:40,v:95,pop:1},
@@ -111,13 +118,17 @@ const ARB_DECOR={pas:190,chance:.74,echelle:[.86,1.14],marge:26};
 const SALVES=[[['guer',3]],[['guer',5]],[['guer',3],['fron',1]],[['guer',5],['fron',2]],[['guer',6],['fron',2],['sham',1]],[['guer',6],['fron',3],['dino',1]],[['guer',8],['fron',3],['sham',2]],[['guer',8],['fron',4],['dino',2]],[['guer',10],['fron',4],['sham',2],['dino',2]],[['guer',12],['fron',5],['sham',3],['dino',4]]];
 // RÉPARATION AUTO de la base (v1.12) : entre les vagues, un bûcheron libre répare. Chaque coup de marteau rend pv PV contre bois bois ; jamais sous la réserve de bois.
 // BOULE DE FEU : retirée du jeu, seulement dans le panneau de triche (/admin) : recharge en s, dégâts de chaque météore (+ par étape de base), part des dégâts subie par le boss
+// DÉPART d'une partie (v1.12) : ressources et villageois de départ (début moins lent : 2 mineurs, assez de bois pour la Tour de garde)
+// nourriture rapportée par récolte (avant saison, culture et houe). v1.12 : 4 -> 10, la nourriture bloquait le recrutement
+const RECOLTE_BASE=10;
+const DEPART={or:150,bois:120,nour:60,vill:['bois','bois','or','or']}; // v1.12 rééquilibré : assez pour la Tour de garde + 3 ou 4 soldats avant la 1re salve
 const SORT={recharge:120,dg:45,parAge:.15,boss:.3};
 const REPAR={pv:20,bois:2,reserve:20,zone:1200}; // zone : un ennemi à moins de zone px de la base = alerte, la réparation s'arrête
 // RENFORTS AUTO (v1.12) : un soldat du joueur meurt -> sa place est remplacée une fois l'alerte passée, si l'or reste au-dessus de la réserve
 const RENF={reserveOr:40,file:[],tc:0};
 // ORDRES DE GARNISON (v1.12, mode salves) : tenir au drapeau, avancer le drapeau, repli à la base. pas = de combien avance le drapeau ; portee = distance du drapeau où ils vont chercher l'ennemi
 const GARN={o:'tenir',x:null,pas:300,portee:300};
-const T_PREMIERE=240,T_ENTRE={facile:300,normal:240,difficile:180},GROUPE=3,ECART=4,PRIME=.35; // 1re salve après T_PREMIERE/difficulté s ; puis T_ENTRE = temps de préparation (en secondes) entre la FIN d'une salve (dernier ennemi mort) et la suivante, selon la difficulté : 5 min, 4 min, 3 min ; les ennemis sortent par groupes de GROUPE toutes les ECART s ; PRIME = part du coût d'un ennemi rendue en or quand il meurt
+const T_PREMIERE=300,T_ENTRE={facile:300,normal:240,difficile:180},GROUPE=3,ECART=4,PRIME=.35; // 1re salve après T_PREMIERE/difficulté s ; puis T_ENTRE = temps de préparation (en secondes) entre la FIN d'une salve (dernier ennemi mort) et la suivante, selon la difficulté : 5 min, 4 min, 3 min ; les ennemis sortent par groupes de GROUPE toutes les ECART s ; PRIME = part du coût d'un ennemi rendue en or quand il meurt
 
 // ---- saisons : SAIS_JOURS jours de jeu par saison (à régler). Ordre : printemps, été, automne, hiver ----
 // rend = [min,max] du multiplicateur de rendement ; pousse = multiplicateur du temps de pousse ; recolte = multiplicateur de la durée de la récolte ; neige/pluie : intensité et probabilité des fenêtres de pluie ; filtre : teinte des arbres (CSS)

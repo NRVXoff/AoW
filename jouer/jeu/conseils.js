@@ -27,6 +27,11 @@ const conseils=()=>{
  add(14,b.bois<CONSEIL.boisPeu&&vil('bois')<2,'🪵','Bois presque vide : engage un bûcheron de plus',ouvre(0));
  add(15,COUT_UP[b.t]!=null&&b.bois>=COUT_UP[b.t]&&b.or>=COUT_UP_OR[b.t],'🏰','Tu peux agrandir ta base (U)',ouvre(2));
  add(16,bati(0,'forge')&&b.or>=CONSEIL.orBeaucoup&&Object.keys(UPK).some(k=>{const c=coutUp(0,k);return c&&assez(0,c)}),'💰','Beaucoup d’or : améliore à la Forge',forge);
+ const m=b.mur,R1=MUR[1],Rn=MUR[(m.lv||0)+1],nobs=(b.obs||[]).length;
+ add(2.5,m.lv&&m.breche&&calme,'💥','Brèche dans le rempart : tes bûcherons la réparent (garde du bois)',ouvre(0));
+ add(7.5,!m.lv&&!m.ch&&SV.n>=1&&b.bois>=R1.bois,'🧱','Pose une palissade devant ta base (touche R)',()=>typeof lancePoseB=='function'&&lancePoseB('mur'));
+ add(15.5,m.lv&&!m.ch&&Rn&&b.bois>=Rn.bois&&b.or>=Rn.or,'🧱','Tu peux renforcer ton rempart : '+(Rn?Rn.n:''),ouvre(2));
+ add(16.5,m.lv&&!nobs&&b.bois>=BARR.obst.pieux.bois,'🔺','Pose des pieux ou un fossé devant ton rempart (X / C)',()=>typeof lancePoseB=='function'&&lancePoseB('pieux'));
  add(17,calme&&SV.n<SV.liste.length&&SV.t>60&&pret.n>=3&&pret.pr>=pret.n,'⚡','Armée prête : appelle la salve maintenant (+'+bonusAppel()+' 💰)',appelSalve);
  R.sort((a,c)=>a.p-c.p);return R.slice(0,CONSEIL.max)};
 {const box=document.createElement('div');box.id='conseils';const v=$('veille');if(v)v.appendChild(box);let sig='',t=0,L=[];
