@@ -9,23 +9,39 @@ const rendement=()=>{const[a,b]=saison().rend;return a+(b-a)*Math.random()}; // 
 // ---- météo : piscines de particules fixes (aucune allocation pendant le jeu) ----
 const NF=220,NP=240,NS=90,flo={x:new Float32Array(NF),y:new Float32Array(NF),v:new Float32Array(NF),p:new Float32Array(NF)},
  gou={x:new Float32Array(NP),y:new Float32Array(NP),v:new Float32Array(NP),g:new Float32Array(NP)},
- spl=Array.from({length:NS},()=>({t:9,x:0,y:0,k:1}));let sn=0,pl_=0,iSpl=0;
+ spl=Array.from({length:NS},()=>({t:9,x:0,y:0,k:1,o:0}));let sn=0,pl_=0,iSpl=0;const SPLD=.85; // éclaboussure (0 à .3 s) puis onde qui s'étale (jusqu'à .85 s)
 const hh=x=>{x=Math.sin(x*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 for(let i=0;i<NF;i++){flo.x[i]=Math.random();flo.y[i]=Math.random()*600-300;flo.v[i]=22+Math.random()*30;flo.p[i]=Math.random()*6}
 for(let i=0;i<NP;i++){gou.x[i]=Math.random();gou.y[i]=Math.random()*600-300;gou.v[i]=520+Math.random()*180;gou.g[i]=GY-9+Math.random()*10}
 const pluieCible=()=>{if(FORCE.pluie!=null)return FORCE.pluie;const s=saison();if(!s.pluie)return 0;return hh(Math.floor((T+TO)/55)*3.7+saisonI()*50+jourN())<s.pluie?1:0}; // fenêtres de pluie de 55 s, tirées au hasard mais identiques à chaque partie
 const neigeCible=()=>FORCE.neige!=null?FORCE.neige:saison().neige?1:0;
 const meteoMaj=dt=>{gelMaj();sn+=(neigeCible()-sn)*Math.min(1,dt*.6);pl_+=(pluieCible()-pl_)*Math.min(1,dt*.5);if(!neigeCible()&&sn<.02)sn=0;if(!pluieCible()&&pl_<.02)pl_=0;
- for(const a of spl)if(a.t<.5)a.t+=dt;
+ for(const a of spl)if(a.t<SPLD)a.t+=dt;const dv=typeof AIR!='undefined'?AIR.f*AIR.dir*.09*dt:0;
  const y0=M.y0||-200,n=Math.floor(pl_*NP);
- for(let i=0;i<NP;i++){if(i>=n){if(gou.y[i]>=gou.g[i])continue}gou.y[i]+=gou.v[i]*dt;if(gou.y[i]>=gou.g[i]){if(i<n){const a=spl[iSpl++%NS];a.t=0;a.x=gou.x[i];a.y=gou.g[i];a.k=.7+Math.random()*.6}gou.y[i]=i<n?y0-Math.random()*60:gou.g[i];gou.x[i]=Math.random()}}  // impact : la goutte est recyclée et une éclaboussure naît au point d'impact
+ for(let i=0;i<NP;i++){if(i>=n){if(gou.y[i]>=gou.g[i])continue}gou.y[i]+=gou.v[i]*dt;gou.x[i]=(gou.x[i]+dv+1)%1;if(gou.y[i]>=gou.g[i]){if(i<n){const a=spl[iSpl++%NS];a.t=0;a.x=gou.x[i];a.y=gou.g[i];a.k=.7+Math.random()*.6;a.o=Math.random()<.45}gou.y[i]=i<n?y0-Math.random()*60:gou.g[i];gou.x[i]=Math.random()}}  // impact : la goutte est recyclée et une éclaboussure naît au point d'impact
  const m=Math.floor(sn*NF);for(let i=0;i<m;i++){flo.y[i]+=flo.v[i]*dt;flo.x[i]+=Math.sin(M.t*.8+flo.p[i])*.012*dt*10;if(flo.y[i]>GY-9+Math.random()*10){flo.y[i]=y0-Math.random()*40;flo.x[i]=Math.random()}}};
-const meteoDraw=(X,cam,vw,y0,y1)=>{if(sn<=0&&pl_<=0&&!spl.some(a=>a.t<.5))return;X.save();
- if(sn>0){X.fillStyle='rgba(205,225,255,'+.10*sn+')';X.fillRect(cam,y0,vw,GY-y0+30);X.fillStyle='#fff';const m=Math.floor(sn*NF);for(let i=0;i<m;i++){if(flo.y[i]<y0)continue;X.globalAlpha=.55+.4*((i*7)%5)/5;const r=1.6+(i%3)*.8;X.fillRect(cam+flo.x[i]*vw,flo.y[i],r,r)}X.globalAlpha=1}
- if(pl_>0||spl.some(a=>a.t<.5)){X.fillStyle='rgba(30,45,70,'+.16*pl_+')';X.fillRect(cam,y0,vw,GY-y0+30);const n=Math.floor(pl_*NP);X.strokeStyle='rgba(200,222,255,.8)';X.lineWidth=1;X.beginPath();for(let i=0;i<n;i++){if(gou.y[i]<y0)continue;const x=cam+gou.x[i]*vw;X.moveTo(x,gou.y[i]);X.lineTo(x-3,gou.y[i]-14)}X.stroke();
-  for(const a of spl){if(a.t>=.5)continue;const x=cam+a.x*vw,k=a.t/.5;X.globalAlpha=(1-k)*.8;X.strokeStyle='#cfe4ff';X.lineWidth=1;X.beginPath();X.ellipse(x,a.y,2+8*k*a.k,1+2.6*k*a.k,0,0,7);X.stroke(); // anneau qui s'élargit
-   X.fillStyle='#e6f1ff';for(let j=-1;j<=1;j+=2){const t=a.t,dx=j*(10+6*a.k)*t,dy=-(70*a.k*t-260*t*t);X.fillRect(x+dx,a.y+dy,1.6,1.6)}X.globalAlpha=1} // 2 gouttelettes qui rebondissent
- }X.restore()};
+// pluie et neige dessinées avec l'atlas assets/meteo (MET) ; si une image manque, l'ancien dessin au trait prend le relais
+const CHUTES=['chute1','chute2','chute3'],ECL=['eclab1','eclab2','eclab3','eclab4'],OND=['onde1','onde2','onde3','onde4'];
+const meteoDraw=(X,cam,vw,y0,y1)=>{if(sn<=0&&pl_<=0&&!spl.some(a=>a.t<SPLD))return;X.save();const im=typeof MET=='function'?MET:()=>null,t=M.t||0;
+ if(sn>0){X.fillStyle='rgba(205,225,255,'+.10*sn+')';X.fillRect(cam,y0,vw,GY-y0+30);X.fillStyle='#fff';const m=Math.floor(sn*NF),FL=im('flocon'),NG=im('neige');
+  for(let i=0;i<m;i++){if(flo.y[i]<y0)continue;const x=cam+flo.x[i]*vw,y=flo.y[i],a=.55+.4*((i*7)%5)/5;
+   if(i%7==0&&FL){const z=5+(i%3)*1.5;X.globalAlpha=a;X.save();X.translate(x,y);X.rotate(t*.6+i);X.drawImage(FL,-z/2,-z/2,z,z);X.restore()}       // gros flocon qui tourne
+   else if(i%7==1&&NG){const z=3.5+(i%2);X.globalAlpha=a;X.drawImage(NG,x-z/2,y-z/2,z,z)}                                                    // petit paquet de neige
+   else{X.globalAlpha=a;const r=1.6+(i%3)*.8;X.fillRect(x,y,r,r)}}X.globalAlpha=1}
+ if(pl_>0||spl.some(a=>a.t<SPLD)){X.fillStyle='rgba(30,45,70,'+.16*pl_+')';X.fillRect(cam,y0,vw,GY-y0+30);const n=Math.floor(pl_*NP),w=typeof AIR!='undefined'?AIR.f:0,dir=typeof AIR!='undefined'?AIR.dir:1,BI=im('chute_bi');
+  const C=CHUTES.map(im);
+  if(C[0]){X.globalAlpha=.9;for(let i=0;i<n;i++){if(gou.y[i]<y0)continue;const x=cam+gou.x[i]*vw,y=gou.y[i],k=i%3,h=[12,17,24][k];
+    if(w>.3&&BI){const hw=h*BI.width/BI.height;X.save();X.translate(x,y);X.scale(-dir,1);X.drawImage(BI,0,-h,hw,h);X.restore()}           // pluie couchée par le vent
+    else{const c=C[k]||C[0],cw=Math.max(1.4,h*c.width/c.height);X.drawImage(c,x-cw/2,y-h,cw,h)}}X.globalAlpha=1}
+  else{X.strokeStyle='rgba(200,222,255,.8)';X.lineWidth=1;X.beginPath();for(let i=0;i<n;i++){if(gou.y[i]<y0)continue;const x=cam+gou.x[i]*vw;X.moveTo(x,gou.y[i]);X.lineTo(x-3,gou.y[i]-14)}X.stroke()}
+  const E=ECL.map(im),O=OND.map(im);
+  for(const a of spl){if(a.t>=SPLD)continue;const x=cam+a.x*vw;
+   if(E[0]){if(a.t<.3){const f=Math.min(3,Math.floor(a.t/.3*4)),e=E[f],ew=14*a.k,eh=ew*e.height/e.width;X.globalAlpha=.85;X.drawImage(e,x-ew/2,a.y-eh+1,ew,eh)}   // couronne d'éclaboussure en 4 temps
+    if(a.o&&O[0]){const k=a.t/SPLD,f=Math.min(3,Math.floor(k*4)),o=O[f],ow=(8+12*k)*a.k,oh=ow*o.height/o.width;X.globalAlpha=(1-k)*.55;X.drawImage(o,x-ow/2,a.y-oh/2+1,ow,oh)}} // onde dans la flaque
+   else if(a.t<.5){const k=a.t/.5;X.globalAlpha=(1-k)*.8;X.strokeStyle='#cfe4ff';X.lineWidth=1;X.beginPath();X.ellipse(x,a.y,2+8*k*a.k,1+2.6*k*a.k,0,0,7);X.stroke()}
+   X.globalAlpha=1}
+  if(typeof gouttieres=='function')gouttieres(X,cam,vw,t)}
+ X.restore()};
 // ---- teinte des arbres : l'image teintée est fabriquée UNE fois par saison puis gardée (aucun filtre pendant le dessin) ----
 const TEI={};
 const teinte=(im,cle)=>{if(!im||!im.width)return im;const s=saisonI(),k=cle+s,f=saison().filtre;if(!f)return im;if(TEI[k])return TEI[k];if(typeof OffscreenCanvas=='undefined'&&!document.createElement)return im;
@@ -92,5 +108,5 @@ const lucioles=(X,cam,vw)=>{lu_+=(luciolesCible()-lu_)*.03;if(lu_<.02)return;con
    x=P.x+(a-.5)*W*1.5+Math.sin(t*(.25+d*.3)+i*2.1)*26+Math.sin(t*.9+e*9)*5,y=GY-12-c*85+Math.sin(t*(.35+e*.3)+i*1.3)*14+Math.cos(t*.8+d*7)*4,
    k=.5+.5*Math.sin(t*(1.1+d*1.3)+i*3.7),al=lu_*(.25+.75*k*k);if(al<.03)continue;
    const g=X.createRadialGradient(x,y,0,x,y,13);g.addColorStop(0,'rgba(235,255,120,'+al+')');g.addColorStop(.35,'rgba(190,240,90,'+al*.45+')');g.addColorStop(1,'rgba(160,220,60,0)');X.fillStyle=g;X.fillRect(x-13,y-13,26,26);
-   X.fillStyle='rgba(255,255,210,'+Math.min(1,al*1.3)+')';X.fillRect(x-1,y-1,2,2)}}
+   const LU=typeof MET=='function'?MET('luciole'):null;if(LU){X.globalAlpha=Math.min(1,al*1.3);X.drawImage(LU,x-3.5,y-2.5,7,5);X.globalAlpha=1}else{X.fillStyle='rgba(255,255,210,'+Math.min(1,al*1.3)+')';X.fillRect(x-1,y-1,2,2)}}}
  X.restore()};
