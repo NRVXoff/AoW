@@ -106,7 +106,8 @@ const ARROSE={
  sec:.45,      // vitesse de pousse d'une terre complètement sèche (45 %)
  seuil:.35,    // en dessous, le fermier va chercher de l'eau avant de travailler la parcelle
  remplit:2.2,  // secondes pour puiser l'eau dans l'abreuvoir
- duree:2.4};   // secondes pour arroser une parcelle
+ duree:2.4,    // secondes pour arroser une parcelle
+ pluie:20};    // sous une pluie forte, une parcelle sèche est trempée en 20 s
 const FEAU=[]; // gouttes d'eau (même moteur que la douche des maisons : gouttes qui tombent, rebondissent et éclaboussent)
 const sensF=s=>s?-1:1; // la ferme ennemie est dessinée en miroir
 const abreuvoirX=s=>{const F=S[s].bat.ferme,{ax}=racc();return F.x+sensF(s)*(ax-8)}; // il se met juste devant l'abreuvoir, face à lui, et puise dedans
@@ -130,7 +131,7 @@ if(u.job!='nour'||u.hp<=0||u.dedans||u.st=='arrose'||!(u.seau||u.st=='remplit'||
  const[hx,hy]=mainF(u),pen=Math.sin((M.t||0)*6+u.i)*.08;
  X.save();X.translate(hx,hy);X.rotate(pen);X.drawImage(i,-w/2,0,w,h);if(u.seau){X.fillStyle='rgba(120,180,220,.9)';X.fillRect(-w*.33,h*.36,w*.66,2)}X.restore()}
 // terre arrosée : plus sombre (dessiné dans le champ, jeu/decor.js)
-function champHumide(X,s){const P=parcs(s);for(let i=0;i<P.length;i++){const e=P[i].eau??.5;if(e<.05)continue;X.save();X.globalAlpha=.38*Math.min(1,e);X.fillStyle='#2b1a0e';X.beginPath();X.ellipse(cxf(s)+(i-(NPARC-1)/2)*PARCW/1.3,GY+3,PARCW*.42/1.3,4,0,0,7);X.fill();X.restore()}}
+function champHumide(X,s,cx,cote=0){const P=parcs(s);for(let i=cote*PSIDE;i<(cote+1)*PSIDE&&i<P.length;i++){const e=P[i].eau??.5;if(e<.05)continue;X.save();X.globalAlpha=.38*Math.min(1,e);X.fillStyle='#2b1a0e';X.beginPath();X.ellipse(cx+((i%PSIDE)-(PSIDE-1)/2)*PARCW/1.3,GY+3,PARCW*.42/1.3,4,0,0,7);X.fill();X.restore()}}
 {const ou=M.onUpdate;M.onUpdate=dt=>{ou(dt);if(mode=='play'&&!fin)eauFerme(dt)}}
 
 // ===== NOUVEAU FERMIER (planche ChatGPT, assets/fermier2/) =====
@@ -142,7 +143,7 @@ const F2={dir:'assets/fermier2/',ax:190,ay:336,k:65/298, // même échelle que l
  bord:[272,238]}; // bord du seau penché dans l'image : l'eau sort de là
 const F2I=n=>Spr.img(F2.dir+'f_'+n+'.webp');
 const F2N=(n,c)=>Array.from({length:c},(_,i)=>n+'_'+String(i+1).padStart(2,'0')),F2M=F2N('marche',16),F2F=F2N('frappe',12),
- F2SM=F2N('seaumarche',16),F2SAC=F2N('sacmarche',16), // vrais cycles de marche (8 poses ChatGPT, jambe droite puis gauche) + images intermédiaires du moteur
+ F2SM=F2N('seaumarche',16),F2SAC=F2N('sacmarche',16),F2FOIN=F2N('foinmarche',16), // vrais cycles de marche (8 poses ChatGPT, jambe droite puis gauche) + images intermédiaires du moteur
  F2P=F2N('puise',9),F2V=F2N('verse',5); // seau : marche avec le seau plein, puiser dans l'abreuvoir, verser sur les plantes
 const F2B=new WeakMap();
 // coup de houe : levée lente (0 -> 4), coup rapide (4 -> 8), arrêt à l'impact, retour (8 -> 12)
@@ -152,10 +153,11 @@ function f2But(u,B,dt){const mv=Math.abs((u.x)-(B.lx??u.x));B.lx=u.x;B.dist=(B.d
  if(u.etat=='dort'&&!(typeof auFeu=='function'&&auFeu(u)))return'dort';
  if(u.st=='remplit')return'P';if(u.st=='arrose')return'V';
  if(u.etat=='frappe'&&u.st=='recolte'){if(!u.soin)return'accroupi';const p=parcs(u.s)[u.pcn];if(p&&p.g<.2)return'seme';return'F'}
- if(mv>.05){B.repos=0;return u.port=='nour'?'SAC':u.seau?'SM':'M'}
- B.repos=(B.repos||0)+dt;return B.repos<.15&&(B.cur=='M'||B.cur=='SAC'||B.cur=='SM')?B.cur:u.port=='nour'?'sac':u.seau?'seau_repos':'idle'}
+ const porteFoin=u.port=='nour'&&u.cult=='ble'; // botte de foin (blé) dans les bras, sac pour le reste
+ if(mv>.05){B.repos=0;return u.port=='nour'?(porteFoin?'FOIN':'SAC'):u.seau?'SM':'M'}
+ B.repos=(B.repos||0)+dt;return B.repos<.15&&(B.cur=='M'||B.cur=='SAC'||B.cur=='SM'||B.cur=='FOIN')?B.cur:u.port=='nour'?(porteFoin?'foin':'sac'):u.seau?'seau_repos':'idle'}
 const f2Prog=(u,T)=>Math.max(0,Math.min(1,1-(u.tm??0)/T));
-function f2Img(u,B,n){if(n=='M')return F2I(F2M[Math.floor(B.dist/F2.pas*16)%16]);if(n=='SM')return F2I(F2SM[Math.floor(B.dist/F2.pas*16)%16]);if(n=='SAC')return F2I(F2SAC[Math.floor(B.dist/F2.pas*16)%16]);
+function f2Img(u,B,n){if(n=='M')return F2I(F2M[Math.floor(B.dist/F2.pas*16)%16]);if(n=='SM')return F2I(F2SM[Math.floor(B.dist/F2.pas*16)%16]);if(n=='SAC')return F2I(F2SAC[Math.floor(B.dist/F2.pas*16)%16]);if(n=='FOIN'){const i=F2I(F2FOIN[Math.floor(B.dist/F2.pas*16)%16]);return i.width?i:F2I('foin')}
  if(n=='P')return F2I(F2P[Math.min(8,Math.floor(f2Prog(u,ARROSE.remplit)*9))]);
  if(n=='V'){const p=f2Prog(u,ARROSE.duree);return F2I(F2V[p<.25?Math.floor(p/.25*4):p<.85?4:Math.max(0,4-Math.floor((p-.85)/.15*4))])}if(n=='F')return F2I(F2F[f2Frappe((u.at*(u.cad||.85))%1)]);return F2I(n)}
 function dFermier2(X,u,cam,vw){if(u.dedans||u.dansA)return 1;const test=F2I('idle');if(!test.width){u.rx=u.x;u.ry=u.y;return 1} // images pas encore chargées : rien (l'ancien fermier n'existe plus)
@@ -163,7 +165,7 @@ function dFermier2(X,u,cam,vw){if(u.dedans||u.dansA)return 1;const test=F2I('idl
  const but=f2But(u,B,dt);if(but!=B.cur){B.prev=B.cur;B.cur=but;B.f=0}B.f=Math.min(1,B.f+dt/.22);
  const x=u.x,y=u.y;u.rx=x;u.ry=y;if(x<cam-90||x>cam+vw+90)return 1;
  B.fs+=(u.face-B.fs)*Math.min(1,dt*10);const fc=Math.abs(B.fs)<.25?.25*(u.face||1):B.fs,ua=u.al??1,k=F2.k;
- const marche=B.cur=='M'||B.cur=='SAC'||B.cur=='SM',bob=0, // le haut-bas du corps est déjà dans le cycle de marche
+ const marche=B.cur=='M'||B.cur=='SAC'||B.cur=='SM'||B.cur=='FOIN',bob=0, // le haut-bas du corps est déjà dans le cycle de marche
  resp=B.cur=='idle'||B.cur=='dort'?1+.012*Math.sin((M.t||0)*1.8+B.ph):1;
  X.save();X.globalAlpha=ua*.9;X.fillStyle='rgba(0,0,0,.18)';X.beginPath();X.ellipse(x,y+1,(B.cur=='dort'?30:20)*VH/72,3.5*VH/72,0,0,7);X.fill();X.restore();
  const dessine=(n,a)=>{if(!n||a<=.01)return;const im=f2Img(u,B,n);if(!im.width)return;X.save();X.globalAlpha=a*ua;X.translate(x,y+1+(n==B.cur?bob:0));X.scale(fc,resp);X.drawImage(im,-F2.ax*k,-F2.ay*k,im.width*k,im.height*k);X.restore()};
@@ -172,4 +174,13 @@ function dFermier2(X,u,cam,vw){if(u.dedans||u.dansA)return 1;const test=F2I('idl
  return 1}
 // position du bec de l'arrosoir dans le monde
 const bordSeau=u=>{const fc=u.face||1;return[u.x+fc*(F2.bord[0]-F2.ax)*F2.k,u.y+1+(F2.bord[1]-F2.ay)*F2.k]};
-setTimeout(()=>{try{['idle','seme','foin','sac','accroupi','assis','dort','seau_repos','pret',...F2M,...F2F,...F2SM,...F2SAC,...F2P,...F2V].forEach(F2I)}catch(e){}},0);
+setTimeout(()=>{try{['idle','seme','foin','sac','accroupi','assis','dort','seau_repos','pret',...F2M,...F2F,...F2SM,...F2SAC,...F2FOIN,...F2P,...F2V].forEach(F2I)}catch(e){}},0);
+
+// ===== LÉGUMES DANS LA GRANGE : sans grenier, ils se rangent mal et pourrissent =====
+// Le foin (blé) se garde bien dans la grange. Les autres récoltes, sans grenier, s'y entassent : place limitée, et elles pourrissent.
+// Vite, construire un grenier.
+const GRANGE={cap:60,     // légumes que la grange peut garder au maximum
+ pourrit:1/140};          // part qui pourrit par seconde (environ la moitié en 100 s)
+function grangeMaj(dt){for(const b of S){if(!b.gStock)continue;b.gStock=Math.min(b.gStock,b.nour); // ce qui a été dépensé ne pourrit plus
+ const perte=b.gStock*GRANGE.pourrit*dt;b.gStock-=perte;b.nour=Math.max(0,b.nour-perte);if(bati(b.s,'grenier')&&b.gStock>0){} if(b.gStock<.05)b.gStock=0}}
+{const ou=M.onUpdate;M.onUpdate=dt=>{ou(dt);if(mode=='play'&&!fin)grangeMaj(dt)}}

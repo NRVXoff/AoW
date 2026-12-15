@@ -23,6 +23,8 @@ const conseils=()=>{
  add(10,bati(0,'forge')&&b.fer<1&&!lv(0,'pioche'),'🔩','Pas de fer : améliore la pioche des mineurs (Forge › Mineur)',forge);
  add(11,bati(0,'forge')&&lv(0,'pioche')==1&&b.argent<1&&b.fer>=40,'🥈','Pas d’argent : pioche d’acier pour creuser plus profond (Forge › Mineur)',forge);
  add(12,!bati(0,'ferme')&&!b.bat.ferme,'🌾','Construis une ferme : la nourriture sert à recruter',ouvre(2));
+ add(11,bati(0,'ferme')&&!bati(0,'grenier')&&!b.bat.grenier&&(b.gStock||0)>4,'🥕','Tes légumes pourrissent dans la grange : construis un grenier',ouvre(2));
+ add(9,typeof CO!='undefined'&&CO.some(c=>c.e=='pose'&&!c.toit),'🐦','Des corbeaux mangent tes récoltes : plante un épouvantail',ouvre(2));
  add(13,typeof capNour=='function'&&b.nour>=capNour(0),'🌾',bati(0,'grenier')?'Grenier plein : dépense la nourriture (Armée, Entraînement)':'Nourriture au maximum : construis un grenier',bati(0,'grenier')?ouvre(1):ouvre(2));
  add(14,b.bois<CONSEIL.boisPeu&&vil('bois')<2,'🪵','Bois presque vide : engage un bûcheron de plus',ouvre(0));
  add(15,COUT_UP[b.t]!=null&&b.bois>=COUT_UP[b.t]&&b.or>=COUT_UP_OR[b.t],'🏰','Tu peux agrandir ta base (U)',ouvre(2));

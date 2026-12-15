@@ -94,9 +94,9 @@ const arbre=(X,n)=>{const A=ARB[n.v%6],I=aimg(A[0]),B=aimg(A[1]);if(!I.width||!B
  if(f<1)des(B,hB,rot,1,1,pl);if(f>0)des(I,hI,rot,f,1,pl)}; // moins il reste de bois, plus le feuillage disparaît
 // champ : sillons de terre et blé qui pousse et ondule
 const CHFOND=7; // le champ est reculé de 7 px : au 2e plan, les PNJ passent devant
-const champ=(X,s)=>{const F=S[s].bat.ferme;if(!F)return;const x=cxf(s);X.save();X.translate(0,-CHFOND);X.translate(x,GY);X.scale(1.3,1.3);X.translate(-x,-GY);try{champ0(X,s,x,F);if(typeof champHumide=='function')champHumide(X,s)}finally{X.restore()}};
-const champ0=(X,s,x,F)=>{X.beginPath();X.ellipse(x,GY+3,62,7,0,Math.PI,0);X.closePath();X.fillStyle='#5a3a20';X.fill();X.lineWidth=2;X.strokeStyle=O;X.stroke();for(let i=-52;i<=52;i+=13){X.beginPath();X.ellipse(x+i,GY+1,5,2,0,0,7);X.fillStyle='#3d2714';X.fill()}
- if(F.done){const P=parcs(s);for(let i=0;i<NPARC;i++){const g=P[i].g,st=g>=1?4:Math.min(3,Math.floor(g*4)),im=Spr.img('assets/champ/'+CULT[P[i].c].img+'_'+(st+1)+'.webp');if(!im.width)continue;const w=40,h=im.height*w/im.width,px=x+(i-(NPARC-1)/2)*PARCW/1.3,sw=st>=2?Math.sin(T*1.6+i*1.7)*.025:0;X.save();X.translate(px,GY+4);X.rotate(sw);X.drawImage(im,-w/2,-h,w,h);X.restore()}}};
+const champ=(X,s)=>{const F=S[s].bat.ferme;if(!F)return;cxs(s).forEach((x,cote)=>{X.save();X.translate(0,-CHFOND);X.translate(x,GY);X.scale(1.3,1.3);X.translate(-x,-GY);try{champ0(X,s,x,F,cote);if(typeof champHumide=='function')champHumide(X,s,x,cote)}finally{X.restore()}})}; // un champ de chaque côté de la ferme
+const champ0=(X,s,x,F,cote=0)=>{const rx=PSIDE*PARCW/1.3/2+6;X.beginPath();X.ellipse(x,GY+3,rx,7,0,Math.PI,0);X.closePath();X.fillStyle='#5a3a20';X.fill();X.lineWidth=2;X.strokeStyle=O;X.stroke();for(let i=-rx+8;i<=rx-8;i+=12.4){X.beginPath();X.ellipse(x+i,GY+1,5,2,0,0,7);X.fillStyle='#3d2714';X.fill()}
+ if(F.done){const P=parcs(s);for(let i=cote*PSIDE;i<(cote+1)*PSIDE;i++){const g=P[i].g,st=g>=1?4:Math.min(3,Math.floor(g*4)),im=Spr.img('assets/champ/'+CULT[P[i].c].img+'_'+(st+1)+'.webp');if(!im.width)continue;const w=40,h=im.height*w/im.width,px=x+((i%PSIDE)-(PSIDE-1)/2)*PARCW/1.3,sw=st>=2?Math.sin(T*1.6+i*1.7)*.025:0;X.save();X.translate(px,GY+4);X.rotate(sw);X.drawImage(im,-w/2,-h,w,h);X.restore()}}};
 // sol en couches façon bac à sable : herbe, terre, racines, roche et filons
 const TW=640,TH=H-GY+16;let SOL=null,ROC=null;
 const tuile=()=>{const c=document.createElement('canvas');c.width=TW*2;c.height=TH*2;const x=c.getContext('2d'),R=rnd(4242),rep=fn=>[-TW,0,TW].forEach(o=>{x.save();x.translate(o,0);fn();x.restore()});x.scale(2,2);x.lineJoin='round';
@@ -415,12 +415,12 @@ M.onDraw=(X,cam,vw)=>{const y0=M.y0,y1=M.y1,BJ=Spr.img('assets/fond-jour.webp'),
  // arrière-plan : plan 1 (gauche) + plan 2 (droite) sur toute la largeur du monde, sans répétition ; la nuit, fondu vers les plans nocturnes
  if(BJ.width){const r=BJ.width/BJ.height;let top=Math.min(-70,y0-2),bh=H-top;if(bh*r<vw*1.05){bh=vw*1.05/r;top=H-bh}const bw=bh*r,p=M.W>vw?(bw-vw)/(M.W-vw):0,x=cam-cam*p;
   if(ob<1)X.drawImage(BJ,x,top,bw,bh);if(ob>0&&BN.width){X.globalAlpha=ob;X.drawImage(BN,x,top,bw,bh);X.globalAlpha=1}}else{X.fillStyle='#2a1d3a';X.fillRect(cam,y0,vw,y1-y0)}
- ciel(X,cam,vw,y0);
+ ciel(X,cam,vw,y0);if(typeof oiseauxFond=='function')oiseauxFond(X,cam,vw,y0); // oiseaux au loin (jeu/oiseaux.js)
  if(y1>H+8){const ro=Spr.img('assets/roche.webp');X.fillStyle='#2e2823';X.fillRect(cam,H,vw,y1-H+2);if(ro.width){if(!ROC){const q=document.createElement('canvas'),w=ro.width,h=ro.height;q.width=w*2;q.height=h;const x=q.getContext('2d');x.drawImage(ro,0,0);x.translate(2*w,0);x.scale(-1,1);x.drawImage(ro,0,0);ROC=q}
    const hs=(H+8-GY)/(1-34/320),w=hs*2*971/320,rh=w*ROC.height/ROC.width;for(let y=H+7,r=0;y<y1;y+=rh-1,r++)for(let x=Math.floor((cam-r*w*.37)/w)*w+r*w*.37-w;x<cam+vw;x+=w)X.drawImage(ROC,x,y,w+.5,rh)}} // roche profonde : même échelle que le sol, rangées décalées
  sol(X,cam,vw);DT.forEach(n=>{if(n.x>cam-300&&n.x<cam+vw+300)arbre(X,n)});nd.forEach(n=>{if(n.t!='or')arbre(X,n)}); // plan 1 : arbres
  (SOLO?[0]:[0,1]).forEach(s=>{const b=S[s];b.mais.forEach(h=>{if(h.rang){X.filter='brightness(.8)';batiment(X,'maison'+(h.v||1),h.x,s,h.done?1:h.p,.92,PIED_RANG);X.filter='none'}});chantiers(b).forEach(h=>{if(!(h.k=='maison'&&h.rang)&&!(h.k=='mare'&&h.done))chantier(X,h,s)})});base(X,0);if(!SOLO)base(X,1);planFond(X,cam,vw);(SOLO?[0]:[0,1]).forEach(s=>{const P=S[s].bat.mare;if(P&&P.done&&P.x>cam-400&&P.x<cam+vw+400){X.save();X.beginPath();X.rect(P.x-400,0,800,GY+2);X.clip();batiment(X,'mare',P.x,s,1,1,PIED_MARE);if(typeof dMare=='function')dMare(X,P);X.restore()}}); // la mare : un plan plus près (devant l'herbe du fond, derrière l'herbe du milieu) ; plan 1 : maisons du 2e rang, bâtiments, bases
- (SOLO?[0]:[0,1]).forEach(s=>champ(X,s));herbe(X,cam,vw);nd.forEach(n=>{if(n.t=='or')entree(X,n)});mur(X,0);if(!SOLO)mur(X,1);S.forEach(b=>b.feux.forEach(F=>{if(F.x>cam-150&&F.x<cam+vw+150)feuCamp(X,F)}));if(SOLO)drapeau(X,cam,vw); // plan 2 (herbe qui cache leur pied), puis plan 3 : champ, barricades, feux de camp
+ (SOLO?[0]:[0,1]).forEach(s=>champ(X,s));if(typeof epouvantails=='function')epouvantails(X);herbe(X,cam,vw);if(typeof corbeaux=='function')corbeaux(X,cam,vw);nd.forEach(n=>{if(n.t=='or')entree(X,n)});mur(X,0);if(!SOLO)mur(X,1);S.forEach(b=>b.feux.forEach(F=>{if(F.x>cam-150&&F.x<cam+vw+150)feuCamp(X,F)}));if(SOLO)drapeau(X,cam,vw); // plan 2 (herbe qui cache leur pied), puis plan 3 : champ, barricades, feux de camp
 
  for(const q of pl)fleche(X,q.x,GY-1,q.r,Math.min(1,q.l));
  const brou=!CH.carte;
@@ -457,6 +457,7 @@ const bouton=(tab,act,lib,dis,pr)=>{const b=document.createElement('button');b.o
   bouton(1,()=>ordre('repli'),()=>L((on('repli')?'✔ ':'')+'↩ Repli à la base',(on('repli')?'✔':'')+'↩ Repli'),()=>0)}
  else bouton(1,vague,()=>L('🚩 Envoyer la vague','🚩 Vague'),()=>!un.some(u=>u.s==0&&u.hp>0&&u.ty!='vill'&&u.ty!='sham'&&!u.ordre));
  bouton(2,()=>choixMaison(),()=>L(`🏠 Placer une maison · dès ${COUT_MAISON} 🪵`,`🏠 ${COUT_MAISON}🪵`),()=>s.mais.length>=MAISONS_MAX||s.bois<COUT_MAISON);
+ bouton(2,()=>typeof bEpou=='function'&&bEpou(),()=>typeof labelEpou=='function'?labelEpou():'🎃',()=>!(typeof peutEpou=='function'&&peutEpou())); // épouvantail (jeu/oiseaux.js)
  bouton(2,bFeu,()=>L(`🔥 Feu de camp · ${FEU.bois} 🪵`,`🔥 ${FEU.bois}🪵`),()=>s.feux.length>=FEU.max||s.bois<FEU.bois);
  bouton(2,()=>ouvreForge(),()=>bati(0,'forge')?L('⚒️ Ouvrir la forge','⚒️ Forge'):L('🔒 Forge (à construire)','🔒⚒️'),()=>!bati(0,'forge'));
  Object.keys(BAT).forEach(k=>{const B=BAT[k];bouton(2,()=>bBat(k),()=>s.bat[k]?L(`✔ ${B.n}`,'✔'+B.e):s.t<B.req?L(`🔒 ${B.n} (${NOMS[B.req]})`,'🔒'+B.e):L(`${B.e} ${B.n} · ${cout(B.or,0,B.bois)}`,`${B.e} ${cout(B.or,0,B.bois)}`),()=>!!s.bat[k]||s.t<B.req||s.bois<B.bois||s.or<B.or)});

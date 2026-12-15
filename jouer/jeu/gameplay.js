@@ -52,7 +52,7 @@ const rase=(x,r,anim=1)=>{if(anim)RASE.push([x,r]);
   t.q=0;t.tb=0;t.reg=1e9;t.nosouche=1;t.sd=Math.sign(t.x-x)||1; // il tombe du côté opposé au bâtiment, sans laisser de souche
   for(let i=0;i<9;i++)fx.push({x:t.x+(Math.random()-.5)*70,y:GY-70-Math.random()*90,r:2.6+Math.random()*2,l:1+Math.random()*.6,a:1,c:Math.random()<.5?'#6fae45':'#4c8136',vx:(Math.random()-.5)*70+t.sd*25,vy:-10-Math.random()*30,g:90})} // feuilles qui s'envolent
  DT=DT.filter(t=>t.q>0||t.tb<9)};
-const rasesDeBatiments=()=>{const L=[],m=ARB_DECOR.marge;S.forEach(b=>{b.mais.forEach(h=>L.push([h.x,BIMG_W(h.v)/2+m]));for(const k in b.bat){const h=b.bat[k];L.push([h.x,BIMG_W(k)/2+m]);if(h.cx!=null)L.push([h.cx,CHW/2+m])}b.feux.forEach(F=>L.push([F.x,40+m]));if(b.mur.lv||b.mur.ch)L.push([murx(b.s),60+m])});return L}; // vieille sauvegarde sans la liste des zones rasées : on la déduit des bâtiments déjà posés
+const rasesDeBatiments=()=>{const L=[],m=ARB_DECOR.marge;S.forEach(b=>{b.mais.forEach(h=>L.push([h.x,BIMG_W(h.v)/2+m]));for(const k in b.bat){const h=b.bat[k];L.push([h.x,BIMG_W(k)/2+m]);if(k=='ferme')for(const c of cxs(b.s,h))L.push([c,CHW/2+m])}b.feux.forEach(F=>L.push([F.x,40+m]));if(b.mur.lv||b.mur.ch)L.push([murx(b.s),60+m])});return L}; // vieille sauvegarde sans la liste des zones rasées : on la déduit des bâtiments déjà posés
 // ---- mine : une seule entrée (la grotte en surface, m.x) ; dessous, la porte souterraine et la galerie qui s'enfonce vers l'arrière.
 // Chariot sur rails : il attend au front de taille, roule jusqu'au monte-charge sous la grotte, la poulie hisse le minerai, puis il repart.
 const mD=m=>m.x-S[m.s].dir*45,mI0=m=>m.x+S[m.s].dir*58,mF=m=>m.x-S[m.s].dir*(100+m.pv),clen=m=>Math.abs(mI0(m)-mF(m)),HISSE=2.4;
@@ -100,30 +100,34 @@ const maison=(s,x,v)=>{const b=S[s];v=v||(b.bois>=MAISON[2].bois+30&&b.or>=MAISO
  if(b.mais.length>=(x==null?P.maisons.length:MAISONS_MAX)||b.bois<C.bois||b.or<C.or||(x!=null&&!maisonOK(s,x,v)))return 0;b.bois-=C.bois;b.or-=C.or;const i=b.mais.length,h={k:'maison',v,x:x??f(s,P.maisons[i]),rang:x==null?i%2:0,p:0,done:false,u:null,dur:7};b.mais.push(h);rase(h.x,BIMG_W(h.v)/2+ARB_DECOR.marge);return 1}; // x donné : maison posée par le joueur ; sinon emplacement prévu (IA)
 const batir=(s,k,x)=>{const b=S[s],B=BAT[k];if(b.bat[k]||b.t<B.req||b.bois<B.bois||b.or<B.or)return 0;let cx=null;
  if(x!=null){if(!placeOK(s,x,k))return 0;if(k=='ferme'){cx=champX(s,x);if(cx==null)return 0}} // x donné : emplacement choisi par le joueur ; sinon emplacement par défaut (ennemi, triche)
- b.bois-=B.bois;b.or-=B.or;b.bat[k]={k,x:x??f(s,P[k]),p:0,done:false,u:null,dur:B.t};if(cx!=null)b.bat[k].cx=cx;rase(b.bat[k].x,BIMG_W(k)/2+ARB_DECOR.marge);if(cx!=null)rase(cx,CHW/2+ARB_DECOR.marge);return 1};
+ b.bois-=B.bois;b.or-=B.or;b.bat[k]={k,x:x??f(s,P[k]),p:0,done:false,u:null,dur:B.t};if(cx!=null)b.bat[k].cx=cx;rase(b.bat[k].x,BIMG_W(k)/2+ARB_DECOR.marge);if(k=='ferme')for(const c of cxs(s,b.bat[k]))rase(c,CHW/2+ARB_DECOR.marge);return 1};
 const coutUp=(s,k)=>{const u=UPK[k],l=lv(s,k);return l<u.max?u.c[l]:null},assez=(s,c)=>!!c&&Object.keys(c).every(r=>S[s][r]>=c[r]);
 const ameliore=(s,k)=>{const b=S[s],c=coutUp(s,k);if(!bati(s,'forge')||!assez(s,c))return 0;for(const r in c)b[r]-=c[r];b.up=b.up||{};const f0=FORT(s);b.up[k]=lv(s,k)+1;if(k=='rempart'){const r=FORT(s)/f0,m=b.mur;b.hp+=b.mx*(r-1);b.mx*=r;if(m.lv){m.hp+=m.mx*(r-1);m.mx*=r}}
  for(const u of un)if(u.s==s&&u.hp>0&&HPM[u.ty]){const r=u.hp/u.mx;u.mx=TY[u.ty].hp*HPM[u.ty](s);u.hp=u.mx*r} // les soldats déjà recrutés profitent aussi de l'armure
  return 1};
 // ---- placement libre : tout bâtiment se pose où tu veux dans ton royaume (derrière ta base), tant qu'il ne recouvre ni la mine, ni une forêt, ni un autre bâtiment ----
-const cxf=s=>{const F=S[s].bat.ferme;return F&&F.cx!=null?F.cx:f(s,P.champ)},FC=330,CHW=170; // cxf : position du champ de la ferme ; FC : distance ferme–champ ; CHW : largeur du champ
+// les fermiers labourent de CHAQUE CÔTÉ de la ferme : un champ à droite (après l'abreuvoir) et un à gauche (après le fumier)
+const CHD=360,CHG=275, // distance du centre de chaque champ au centre de la ferme (côté abreuvoir, côté fumier)
+ cxs=(s,F)=>{F=F||S[s].bat.ferme;const x=F?F.x:f(s,P.ferme),sg=s?-1:1;return[x+sg*CHD,x-sg*CHG]},
+ cxf=s=>cxs(s)[0],FC=CHD,CHW=PSIDE*PARCW+15; // cxf : champ côté abreuvoir ; CHW : largeur d'un champ
 const forets=s=>[P.arbres,P.arbres2].map(L=>[f(s,(L[0]+L[L.length-1])/2),(L[L.length-1]-L[0])/2+70]);
-const occupe=s=>{const b=S[s],o=[[f(s,P.mine),120],...forets(s)];if(b.bat.ferme)o.push([cxf(s),CHW/2]);for(const h of b.mais)o.push([h.x,BIMG_W(h.v)/2]);for(const k in b.bat)o.push([b.bat[k].x,BIMG_W(k)/2]);return o};
+const occupe=s=>{const b=S[s],o=[[f(s,P.mine),120],...forets(s)];if(b.bat.ferme)for(const c of cxs(s))o.push([c,CHW/2]);for(const h of b.mais)o.push([h.x,BIMG_W(h.v)/2]);for(const k in b.bat)o.push([b.bat[k].x,BIMG_W(k)/2]);return o};
 const bornes=s=>{const b=S[s],a=70,z=b.bx-b.dir*(hw(s)+60);return s?[z,W-a]:[a,z]};
 const libre=(s,x,w,o)=>{const[a,z]=bornes(s);return x-w/2>=a-30&&x+w/2<=z+30&&o.every(([ox,r])=>Math.abs(ox-x)>=.72*(r+w/2))};
 // ---- cultures : le champ est fait de NPARC parcelles qui poussent en 5 étapes (g de 0 à 1) ; l'agriculteur récolte une parcelle mûre puis la replante, ou soigne la plus avancée ----
 const parcs=s=>{const F=S[s].bat.ferme;if(!F)return[];if(!F.pc||F.pc.length!=NPARC)F.pc=Array.from({length:NPARC},(_,i)=>({g:F.pc&&F.pc[i]?F.pc[i].g:(i%2?.15:.5),c:cultureDe(s,i)||'ble',u:null}));return F.pc};
-const parcX=(s,i)=>cxf(s)+(i-(NPARC-1)/2)*PARCW;
+const parcX=(s,i)=>cxs(s)[i<PSIDE?0:1]+((i%PSIDE)-(PSIDE-1)/2)*PARCW;
 // croit : fait pousser les parcelles ; au changement de saison, ce qui ne convient plus est arraché et la saison choisit les cultures (hiver : rien ne pousse)
 const croit=(b,dt)=>{const F=b.bat.ferme;if(!F||!F.done)return;const P=parcs(b.s),sa=saisonI(),S_=SAIS[sa];if(F.sa!==sa){F.sa=sa;P.forEach((p,i)=>{if(!S_.cultures.includes(p.c)||!S_.cultures.length){p.g=0;p.c=cultureDe(b.s,i)||p.c}})}
- if(!S_.pousse)return;for(const p of P){p.eau=Math.max(0,(p.eau??.5)-dt/ARROSE.seche);if(p.g<1)p.g=Math.min(1,p.g+dt*(ARROSE.sec+(1-ARROSE.sec)*Math.min(1,p.eau*1.5))/(CULT[p.c].pousse*S_.pousse))}}; // terre sèche : ça pousse moins vite (jeu/ferme.js : ARROSE)
+ if(!S_.pousse)return;const pl=typeof pl_!='undefined'?pl_:0;for(const p of P){p.eau=Math.max(0,(p.eau??.5)-dt/ARROSE.seche);if(pl>.05)p.eau=Math.min(1,p.eau+dt*pl/ARROSE.pluie); // la pluie arrose les champs : plus besoin d'aller au seau
+ if(p.g<1)p.g=Math.min(1,p.g+dt*(ARROSE.sec+(1-ARROSE.sec)*Math.min(1,p.eau*1.5))/(CULT[p.c].pousse*S_.pousse))}}; // terre sèche : ça pousse moins vite (jeu/ferme.js : ARROSE)
 // abri : se replier (hiver). Marche jusqu'à x puis s'efface ; sortAbri : réapparaît à la fin de l'hiver
 const abri=(u,x,dt)=>{libereP(u);if(u.st!='abri'){u.st='abri';u.port=null;u.fab=null;u.ab=0}if(!u.ab&&va(u,x,dt))u.ab=1;if(u.ab){u.etat='idle';u.al=Math.max(0,(u.al??1)-dt*2.2)}return 1};
 const sortAbri=(u,dt)=>{u.ab=0;u.al=Math.min(1,(u.al??0)+dt*2);u.etat='idle';if(u.al>=1)u.st='aller';return 1};
 const libereP=u=>{if(u.pcn==null)return;const p=parcs(u.s)[u.pcn];if(p&&p.u===u)p.u=null;u.pcn=null};
 // posChamp : place de travail d'un agriculteur DANS le champ (largeur CHW) : les agriculteurs vivants du camp se répartissent sur la largeur utile, et leur houe retombe sur la terre, jamais à côté
 const posChamp=u=>{const L=un.filter(o=>o.s==u.s&&o.job=='nour'&&o.hp>0),k=Math.max(0,L.indexOf(u)),n=Math.max(1,L.length),d=S[u.s].dir,w=CHW/2-34;return cxf(u.s)-d*14+(n<2?0:(k/(n-1)*2-1)*w)};
-const champX=(s,x)=>{const o=occupe(s),d=S[s].dir;for(const c of[x+FC*d,x-FC*d])if(libre(s,c,CHW,o)&&Math.abs(c-x)>=.72*(CHW/2+BIMG_W('ferme')/2))return c;return null}; // le champ se met à côté de la ferme, du côté où il y a la place
+const champX=(s,x)=>{const o=occupe(s),C=cxs(s,{x});return C.every(c=>libre(s,c,CHW,o))?C[0]:null}; // il faut la place pour les DEUX champs, de chaque côté de la ferme
 const placeOK=(s,x,k)=>{if(k=='feu')return feuOK(s,x);const w=BIMG_W(k);if(!libre(s,x,w,occupe(s)))return 0;return k=='ferme'?champX(s,x)!=null:1};
 const maisonOK=(s,x,v)=>placeOK(s,x,'maison'+(v||1));
 const tailleCh=h=>h.k=='mur'?1:Math.max(.8,Math.min(2.2,(BIMG_W(h.k=='maison'?'maison'+(h.v||1):h.k)||150)/150)); // bâtiment large = chantier plus long
@@ -191,15 +195,17 @@ const vill=(u,dt)=>{const b=S[u.s],d=b.dir,v=TY.vill.v,g=u.s?OPT.dif:1,bon=1+.25
   if(!saison().pousse)return abri(u,F.x,dt); // hiver sec et rude : rien ne pousse, les agriculteurs se replient dans la ferme
   if(u.st=='abri')return sortAbri(u,dt); // fin de l'hiver : ils ressortent
   if(u.st=='aller'){const P=parcs(u.s);if(u.pcn==null||!P[u.pcn]||P[u.pcn].u!==u){let L=P.map((p,i)=>i).filter(i=>!P[i].u||P[i].u.hp<=0||P[i].u.pcn!==i);if(!L.length)L=P.map((p,i)=>i);L.sort((a,c)=>(P[c].g>=1)-(P[a].g>=1)||(P[a].g>=1?Math.abs(parcX(u.s,a)-u.x)-Math.abs(parcX(u.s,c)-u.x):P[c].g-P[a].g));u.pcn=L[0];P[L[0]].u=u}
-   const pc=P[u.pcn];if(!u.seau&&pc&&pc.g<1&&(pc.eau??.5)<ARROSE.seuil&&typeof abreuvoirX=='function'){u.st='seau';return} // terre sèche : il va d'abord remplir son seau à l'abreuvoir de l'éolienne
+   const pc=P[u.pcn];if(!u.seau&&pc&&pc.g<1&&(pc.eau??.5)<ARROSE.seuil&&!(typeof pl_!='undefined'&&pl_>.3)&&typeof abreuvoirX=='function'){u.st='seau';return} // sous la pluie il n'a pas besoin du seau // terre sèche : il va d'abord remplir son seau à l'abreuvoir de l'éolienne
    if(va(u,parcX(u.s,u.pcn)-d*14,dt)){if(u.seau&&pc&&pc.g<1){u.st='arrose';u.tm=ARROSE.duree;return}u.st='recolte';u.soin=P[u.pcn].g<1;u.tm=u.soin?2.4:3.2*saison().recolte}}
   else if(u.st=='seau'){if(va(u,abreuvoirX(u.s),dt)){u.st='remplit';u.tm=ARROSE.remplit;u.face=S[u.s].dir}}
   else if(u.st=='remplit'){u.etat='idle';u.face=S[u.s].dir;if((u.tm-=dt)<=0){u.seau=1;u.st='aller'}}
   else if(u.st=='arrose'){u.etat='arrose';u.face=d;if((u.tm-=dt)<=0){const p=parcs(u.s)[u.pcn];if(p)p.eau=1;u.seau=0;u.st='recolte';u.soin=1;u.tm=1.6}}
   else if(u.st=='recolte'){u.etat='frappe';u.cad=.85;u.face=d;const k=(u.at*u.cad)%1;if(k>.6&&!u.hit){u.hit=1;for(let i=0;i<5;i++)fx.push({x:u.x+d*(18+Math.random()*10),y:GY-2-Math.random()*4,r:1.6+Math.random()*1.6,l:.35+Math.random()*.2,a:1,c:i%2?'#6b4426':'#4a2f1a',vx:(Math.random()-.3)*d*60,vy:-(25+Math.random()*50),g:260})}if(k<.3)u.hit=0;
-   if((u.tm-=dt*fat(u))<=0){const p=parcs(u.s)[u.pcn];if(p&&p.g>=1){u.cg=Math.max(1,Math.round((RECOLTE_BASE+3*lv(u.s,'houe'))*bon*g*rendement()*CULT[p.c].val));u.port='nour';u.st='retour';p.g=0;p.c=cultureDe(u.s,u.pcn)||p.c}else{if(p)p.g=Math.min(1,p.g+.12);u.st='aller'}libereP(u)}}
+   if((u.tm-=dt*fat(u))<=0){const p=parcs(u.s)[u.pcn];if(p&&p.g>=1){u.cg=Math.max(1,Math.round((RECOLTE_BASE+3*lv(u.s,'houe'))*bon*g*rendement()*CULT[p.c].val));u.port='nour';u.cult=p.c;u.st='retour';p.g=0;p.c=cultureDe(u.s,u.pcn)||p.c}else{if(p)p.g=Math.min(1,p.g+.12);u.st='aller'}libereP(u)}}
   else if(u.st=='grange'){if(typeof grangeVie=='function')grangeVie(u,dt);else u.st='aller'} // dans la grange : il monte vider sa récolte (jeu/grangeint.js)
-  else{const gr=bati(u.s,'grenier'),porte=gr?b.bat.grenier.x-d*34:F.x;if(va(u,porte,dt)){b.nour+=u.cg;tx.push({x:u.x,y:u.y-VH-16,t:'+'+u.cg+'🌾',l:1.3});if(!gr&&!u.s&&typeof grangeEntre=='function')grangeEntre(u);else{u.port=null;u.st='aller'}}}
+  else{const gr=bati(u.s,'grenier'),foin=u.cult=='ble'||!gr,porte=foin?F.x:b.bat.grenier.x-d*34; // le FOIN (blé) se range dans la grange, tout le reste de la nourriture au grenier (s'il n'y a pas de grenier : dans la grange)
+   if(va(u,porte,dt)){let q=u.cg;if(!gr&&u.cult!='ble'&&typeof GRANGE!='undefined'){b.gStock=b.gStock||0;q=Math.max(0,Math.min(q,GRANGE.cap-b.gStock));b.gStock+=q;if(q<u.cg)tx.push({x:u.x,y:u.y-VH-30,t:'Grange pleine : construis un grenier',l:1.6})} // sans grenier, les légumes s'entassent mal dans la grange et pourrissent (jeu/ferme.js : GRANGE)
+    b.nour+=q;if(q)tx.push({x:u.x,y:u.y-VH-16,t:'+'+q+(u.cult=='ble'?'🌾':'🥕'),l:1.3});if(foin&&!u.s&&typeof grangeEntre=='function')grangeEntre(u);else{u.port=null;u.st='aller'}}}
   return}
  if(u.st=='aller'){ // 2 bûcherons maximum par arbre : un côté gauche, un côté droit ; le suivant choisit un autre arbre
   let n=u.nd&&u.nd.t==u.job&&u.nd.q>0&&u.nd.s==u.s&&(u.sl?!places(u.nd,u)[u.sl<0?0:1]:!places(u.nd,u).every(Boolean))?u.nd:null; // il garde son arbre et sa place tant qu'ils sont libres

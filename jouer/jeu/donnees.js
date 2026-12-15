@@ -140,4 +140,5 @@ const SAIS_JOURS=3,SAIS=[
  {n:'Automne',e:'🍂',cultures:['chou','citrouille'],jour:140,veg:[24,.9,.02],rend:[.9,1.15],pousse:1,recolte:1,pluie:.3,neige:0,filtre:'sepia(.85) saturate(2.1) hue-rotate(-28deg) brightness(1.02)'},
  {n:'Hiver',e:'❄️',cultures:[],jour:95,veg:[-1,.22,.1],rend:[0,0],pousse:0,recolte:1,pluie:0,neige:1,gel:1,filtre:'saturate(.22) brightness(1.16) hue-rotate(185deg)'}];
 // cultures du champ : 5 étapes de pousse (assets/champ/<img>_1..5.webp). pousse = secondes pour mûrir ; val = valeur nourricière de la récolte. La culture plantée dépend de la saison (SAIS.cultures).
-const NPARC=5,PARCW=31,CULT={ble:{n:'Blé',img:'ble',pousse:70,val:1},patate:{n:'Pomme de terre',img:'patate',pousse:90,val:1.2},carotte:{n:'Carotte',img:'carotte',pousse:80,val:.9},chou:{n:'Salade (chou)',img:'chou',pousse:100,val:1},citrouille:{n:'Courge',img:'citrouille',pousse:120,val:1.4}};
+const NPARC=8,PSIDE=4,PARCW=31, // 8 parcelles : 4 de CHAQUE côté, les fermiers cultivent toute la zone de la ferme
+ CULT={ble:{n:'Blé',img:'ble',pousse:70,val:1},patate:{n:'Pomme de terre',img:'patate',pousse:90,val:1.2},carotte:{n:'Carotte',img:'carotte',pousse:80,val:.9},chou:{n:'Salade (chou)',img:'chou',pousse:100,val:1},citrouille:{n:'Courge',img:'citrouille',pousse:120,val:1.4}};
