@@ -327,7 +327,7 @@ const dHalos=(X,cam,vw)=>{if(!LAMP0.length)return;X.save();X.globalCompositeOper
 const perso=u=>PERSOS[u.ty!='vill'?u.ty:u.job=='or'?'min':u.job=='nour'?'fermier':u.job=='forge'||u.job=='peche'?u.job:'buch'];
 // ---- bûcheron : sprites image par image (assets/bucheron/), machine à états : debout (idle / marche / course / hache) <-> accroupi <-> assis ou allongé (dort) ----
 const BCH=new WeakMap(),bim=(T,n)=>Spr.img(T.dir+n+'.webp'),BVOIS={D:['K','S'],K:['D','A','T'],A:['K'],T:['K','C'],C:['T'],S:['D']}, // S : assis sur son tabouret (forgeron) // D debout, K accroupi, A assis, T allongé (transition), C couché
- bsuite=(de,vers)=>{const q=[[de]],vu={[de]:1};while(q.length){const c=q.shift(),l=c[c.length-1];if(l==vers)return c[1]||de;for(const v of BVOIS[l])if(!vu[v]){vu[v]=1;q.push([...c,v])}}return de};
+ bsuite=(de,vers,G=BVOIS)=>{const q=[[de]],vu={[de]:1};while(q.length){const c=q.shift(),l=c[c.length-1];if(l==vers)return c[1]||de;for(const v of G[l])if(!vu[v]){vu[v]=1;q.push([...c,v])}}return de};
 const BPOSE={K:'accroupi',A:'assis',T:'allonge',C:'dort'};
 // forgeron assis sur son tabouret : 3 images (assets/forgeron/tabouret_1..3, même cadrage, tabouret calé au même endroit), enchaînées en fondu lent
 // TABS = ordre des images, TABD = secondes par image, TABF = durée du fondu
@@ -338,10 +338,10 @@ function tabouret(X,T,u,x,y,fc,a,B){B.tb=(B.tb||0)+(mode=='play'&&!fin?M.rdt:0);
  X.restore()}
 // bûcheron : debout (repos, marche, coupe, transport, mort) = squelette animé par le moteur, comme le mineur, sur tes nouvelles images ;
 // assis / accroupi / couché = tes images, enchaînées en fondu
-const HUM={bois:{dir:'assets/bucheron/',k:BU.k},forge:{dir:'assets/forgeron/',k:VH/218},peche:{dir:'assets/bucheron/',k:BU.k},or:{dir:'assets/mineur/',k:MK},nour:{dir:'assets/fermier/',k:FERK}}, // les deux : mêmes poses, mêmes transitions ; lampe = position de la lampe à huile dans l'image (poses au sol)
+const HUM={bois:{dir:'assets/bucheron/',k:BU.k},forge:{dir:'assets/forgeron/',k:VH/218},peche:{dir:'assets/bucheron/',k:BU.k},or:{dir:'assets/mineur/',k:MK},nour:{vois:{D:['K','S'],K:['D','C'],C:['K'],S:['D']},dir:'assets/fermier/',k:FERK}}, // les deux : mêmes poses, mêmes transitions ; lampe = position de la lampe à huile dans l'image (poses au sol)
  dBuch=(X,u,cam,vw)=>{const T=HUM[u.job],jeu=mode=='play'&&!fin,dt=jeu?M.rdt:mode=='pause'?0:M.rdt;let B=BCH.get(u);if(!B)BCH.set(u,B={n:'D',p:'D',f:1,t:0,fs:u.face||1,ph:Math.random()*6});
  const mort=u.etat=='mort',but=!mort&&u.etat=='tabouret'?'S':!mort&&u.etat=='dort'?(auFeu(u)?'D':'C'):'D'; // au feu de camp : il reste DEBOUT (poses assises en attente, standby), sinon il s'allonge par terre
- if(B.n!=but&&B.f>=1){B.t+=dt;if(B.t>=(but=='D'?BU.releve:BU.chute)){B.p=B.n;B.n=bsuite(B.n,but);B.t=0;B.f=0}}else if(B.n==but)B.t=0;
+ if(B.n!=but&&B.f>=1){B.t+=dt;if(B.t>=(but=='D'?BU.releve:BU.chute)){B.p=B.n;B.n=bsuite(B.n,but,T.vois||BVOIS);B.t=0;B.f=0}}else if(B.n==but)B.t=0;
  B.f=Math.min(1,B.f+dt/BU.fondu);const e=B.f*B.f*(3-2*B.f),aN=Math.min(1,2*e),aP=B.f>=1?0:Math.min(1,2-2*e);
  {const e0=u.etat;if(e0=='dort'&&but=='D')u.etat='idle'; // au feu : debout, pas accroupi
  (TRAV[u.job]?dTrav:dsq)(X,u,cam,vw,(B.n=='D'?aN:0)+(B.p=='D'?aP:0));u.etat=e0} // debout : planches ChatGPT (TRAV) si elles existent, sinon le squelette est toujours calculé (pas de saut quand il réapparaît)
@@ -423,9 +423,10 @@ M.onDraw=(X,cam,vw)=>{const y0=M.y0,y1=M.y1,BJ=Spr.img('assets/fond-jour.webp'),
  for(const q of pl)fleche(X,q.x,GY-1,q.r,Math.min(1,q.l));
  const brou=!CH.carte;
  dHalos(X,cam,vw);
- [...un].sort((a,b)=>a.y-b.y).forEach(u=>{if((brou&&u.s&&u.x>VIS+20)||(u.al??1)<.02){u.rx=u.x;u.ry=u.y;return}const chv=(u.st=='tire'||u.st=='cretour')&&u.job=='or'&&u.hp>0&&(u.rx??u.x)>cam-130&&(u.rx??u.x)<cam+vw+130;if(chv)charrette(X,u,1);dsol(X,u,cam,vw);if(chv){charrette(X,u,2);poingTimon(X,u)}if(u.hp>0&&u.rx>cam-40&&u.rx<cam+vw+40){const h=u.ty=='vill'?VH+4:TY[u.ty].h,by=u.ry-h-(u.etat=='dort'?-22:3);X.fillStyle='#0008';X.fillRect(u.rx-12,by,24,2.6);X.fillStyle=u.som>FAT.lent?'#6fb6ff':'#ff9a3c';X.fillRect(u.rx-12,by,24*u.som,2.6); // barre de sommeil
+ [...un].sort((a,b)=>a.y-b.y).forEach(u=>{if((brou&&u.s&&u.x>VIS+20)||(u.al??1)<.02){u.rx=u.x;u.ry=u.y;return}const dm=typeof derriereMur=='function'?derriereMur(u):null;if(dm){X.save();X.beginPath();X.rect(dm[0],dm[1],dm[2]-dm[0],GY+40-dm[1]);X.clip()} // derrière la barricade : visible seulement dans la porte
+  const chv=(u.st=='tire'||u.st=='cretour')&&u.job=='or'&&u.hp>0&&(u.rx??u.x)>cam-130&&(u.rx??u.x)<cam+vw+130;if(chv)charrette(X,u,1);if(!(typeof dGrimpe=='function'&&dGrimpe(X,u)))dsol(X,u,cam,vw);if(chv){charrette(X,u,2);poingTimon(X,u)}if(u.hp>0&&u.rx>cam-40&&u.rx<cam+vw+40){const h=u.ty=='vill'?VH+4:TY[u.ty].h,by=u.ry-h-(u.etat=='dort'?-22:3);X.fillStyle='#0008';X.fillRect(u.rx-12,by,24,2.6);X.fillStyle=u.som>FAT.lent?'#6fb6ff':'#ff9a3c';X.fillRect(u.rx-12,by,24*u.som,2.6); // barre de sommeil
    if(u.etat=='dort'){const t=(M.t*.6+u.i*.37)%1;X.globalAlpha=1-t;X.fillStyle='#dfeaff';X.font='bold '+(9+t*7)+'px Fredoka,sans-serif';X.fillText('z',u.rx+8+t*10,u.ry-h+30-t*26);X.globalAlpha=1}}if(u.boss&&u.hp>0){const h=TY[u.ty].h*1.5;X.fillStyle='#000a';X.fillRect(u.rx-34,u.ry-h-14,68,7);X.fillStyle='#ff3b3b';X.fillRect(u.rx-34,u.ry-h-14,68*u.hp/u.mx,7);X.font='bold 13px Fredoka,sans-serif';X.textAlign='center';X.lineWidth=3;X.strokeStyle='#1a0d05';const nb=u.skin&&BOSS_SKIN[u.skin]&&BOSS_SKIN[u.skin].n?'👑 '+BOSS_SKIN[u.skin].n:'👑 Chef ennemi';X.strokeText(nb,u.rx,u.ry-h-20);X.fillStyle='#ffd27a';X.fillText(nb,u.rx,u.ry-h-20)}
-  else if(u.hp<u.mx&&u.hp>0){const h=u.ty=='vill'?VH+4:TY[u.ty].h;X.fillStyle='#0009';X.fillRect(u.rx-14,u.ry-h-8,28,4);X.fillStyle=u.s?'#ff5d5d':'#4fd18b';X.fillRect(u.rx-14,u.ry-h-8,28*u.hp/u.mx,4)}});if(typeof murAvant=='function'){murAvant(X,0);if(!SOLO)murAvant(X,1)} // archers derrière les pieux / créneaux
+  else if(u.hp<u.mx&&u.hp>0){const h=u.ty=='vill'?VH+4:TY[u.ty].h;X.fillStyle='#0009';X.fillRect(u.rx-14,u.ry-h-8,28,4);X.fillStyle=u.s?'#ff5d5d':'#4fd18b';X.fillRect(u.rx-14,u.ry-h-8,28*u.hp/u.mx,4)}if(dm)X.restore()});if(typeof murAvant=='function'){murAvant(X,0);if(!SOLO)murAvant(X,1)} // archers derrière les pieux / créneaux
  for(const q of pj){if(q.k=='fleche')fleche(X,q.x,q.y,Math.atan2(q.vy,q.vx));else{X.fillStyle='#9a9285';X.strokeStyle=O;X.lineWidth=1.6;X.beginPath();X.arc(q.x,q.y,3.6,0,7);X.fill();X.stroke()}}
  for(const a of fx){X.globalAlpha=(a.a||1)*Math.min(1,a.l/.3);const g=X.createRadialGradient(a.x,a.y,0,a.x,a.y,a.r);g.addColorStop(0,a.c);g.addColorStop(.6,a.c);g.addColorStop(1,'#0000');X.fillStyle=g;X.beginPath();X.arc(a.x,a.y,a.r,0,7);X.fill();X.globalAlpha=1}
  const FB=Spr.img('assets/boule-de-feu.png');for(const m of mt){X.save();X.translate(m.x,m.y);X.rotate(Math.atan2(m.vy,m.vx));if(FB.width)X.drawImage(FB,-60,-20,80,40);X.restore()}

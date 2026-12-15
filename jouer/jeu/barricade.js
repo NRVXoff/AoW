@@ -16,7 +16,7 @@ const postesMur=s=>{const m=S[s].mur,R=MUR[m.lv];if(!R||m.ch&&!m.lv||m.hp<=0)ret
  for(let k=0;k<(R.tour||0);k++)P.push({x:tx+(k?14:-14),y:GY-GEO.tour.top,ax:tx,tour:1}); // sommet de la tour
  return P};
 let PMC={t:-1,L:null};
-const posteMur=u=>{if(u.ty!='fron'||u.s||GARN.o!='tenir'||u.ordre||!murOK(0)||S[0].mur.hp<=0)return null;
+const posteMur=u=>{if(u.ty!='fron'||u.s||!u.arme||GARN.o!='tenir'||u.ordre||!murOK(0)||S[0].mur.hp<=0)return null;
  if(PMC.t!==T){PMC.t=T;const P=postesMur(0),L=un.filter(o=>!o.s&&o.ty=='fron'&&o.hp>0&&!o.dedans&&!o.ordre).sort((a,b)=>a.i-b.i);PMC.L=new Map(L.slice(0,P.length).map((o,k)=>[o,P[k]]))}
  return PMC.L.get(u)||null};
 // ---------- obstacles ----------
@@ -178,3 +178,35 @@ function murAvant(X,s){const b=S[s];if(!b)return;const m=b.mur;if(!m||!m.lv||m.h
  const ti=BOK('traverse');if(ti)X.drawImage(ti,x-W/2-6,py-26,W+12,20);else{X.fillStyle=COL.boisF;X.fillRect(x-W/2,py-22,W,9)}
  if(dl>=2&&BOK('fer'))X.drawImage(BOK('fer'),x-W/2,py-22,W,12);
  X.restore();banniere(X,x-W*.3,y-H*.92,t);banniere(X,x+W*.3,y-H*.92,t+1.3)}
+
+// ===== soldats au sol qui traversent la barricade : ils passent DERRIÈRE (on ne les voit plus) et réapparaissent dans l'ouverture de la porte =====
+// renvoie [x gauche, haut, x droite] de la porte (zone où on les voit) si l'unité est derrière le rempart, sinon null
+function derriereMur(u){if(u.ty=='vill'||u.surMur||u.grimpe||u.boss)return null;const b=S[u.s];if(!b)return null;const m=b.mur;if(!m||!m.lv||m.hp<=0)return null;
+ const x=murx0(u.s),G=GEO[m.lv],d=b.dir,rx=u.rx??u.x,o=d*(rx-x),gw=m.lv>=3?78:74,g=gw/2, // o : distance à la porte, comptée vers l'extérieur
+  debut=m.lv>=3?G.W/2+GEO.tour.W+6:G.W/2+16; // il disparaît en arrivant à l'échelle (ou à la tour)
+ if(o<-debut||o>g)return null; // avant l'échelle, ou sorti par la porte : visible, devant la barricade
+ if(o<-g)return[x,0,x]; // dans la barricade : caché
+ return[x-g,GY-128-4,x+g]} // dans la porte : on le voit sortir par l'ouverture
+
+// ===== descente du rempart : un soldat en hauteur ne peut pas marcher dans le vide (mur invisible) =====
+// s'il n'a plus de poste (fin d'alerte, ordre changé, il va s'équiper ou rentrer à la Tour de garde), il marche sur la plateforme
+// jusqu'à l'échelle (ou la porte de la tour), redescend, et seulement ensuite il repart. Renvoie 1 tant qu'il est occupé à descendre.
+function descMur(u,dt){if(!(u.surMur||(u.grimpe&&u.grimpe.bas)))return 0;const m=S[u.s].mur;
+ if(!m||!m.lv||m.hp<=0){u.y=u.y0??GY;u.surMur=0;u.grimpe=null;return 0} // rempart détruit : il tombe avec
+ const PM=typeof posteMur=='function'?posteMur(u):null,C=S[u.s].bat.caserne,garde=enDanger()||u.ordre||!C||!C.done;
+ const veutArme=!u.arme&&typeof depot=='function'&&depot(u.s)&&SOLD[u.ty]&&SOLD[u.ty].armes.slice(0,SOLD[u.ty].armes.indexOf(voulue(0,u.ty))+1).some(k=>(V(S[u.s]).stock[k]||0)>0); // pas équipé alors que des armes l'attendent : il descend s'équiper
+ if(PM&&garde&&!veutArme&&!u.grimpe)return 0; // il garde son poste
+ const ax=u.murAx??(PM?PM.ax:u.x);
+ if(!u.grimpe){u.y=u.murY??u.y;if(!va(u,ax,dt))return 1;u.grimpe={t:0,bas:1,tour:u.murTour,y0:u.y,yb:u.y0??GY}}
+ const G=u.grimpe,k0=Math.min(1,G.t);G.t+=dt/(G.tour?3.2:1.5);const k=Math.min(1,G.t);u.y=G.y0+(G.yb-G.y0)*k;u.etat='marche';
+ if(G.tour){const z=Math.sin(k*Math.PI*6)*22;u.face=Math.sign(z-Math.sin(k0*Math.PI*6)*22)||u.face;u.x=ax+z}else u.x=ax;
+ if(k>=1){u.surMur=0;u.grimpe=null;u.y=G.yb;u.x=ax}return 1}
+
+// ===== archer qui monte / descend l'ÉCHELLE (pas l'escalier de la tour) : planche ChatGPT, vu de dos, 4 poses en fondu =====
+// aligné pile au milieu de l'échelle (u.x = x de l'échelle) ; à la descente, la même animation joue à l'envers
+const ECH={n:4,k:62/273,pied:280,cycles:2.5};
+function dGrimpe(X,u){const G=u.grimpe;if(!G||G.tour||u.s)return 0;const im=[1,2,3,4].map(i=>Spr.img('assets/armee/archer_echelle_'+i+'.webp'));if(im.some(i=>!i.width))return 0;
+ const k=Math.min(1,G.t),p=(G.bas?1-k:k)*ECH.cycles*ECH.n,i0=Math.floor(p)%ECH.n,f=p-Math.floor(p),i1=(i0+1)%ECH.n,x=u.x,y=u.y,ua=u.al??1;u.rx=x;u.ry=y;
+ for(const[i,a]of[[i0,1],[i1,f]]){const I=im[i],w=I.width*ECH.k,h=I.height*ECH.k;X.globalAlpha=ua*a;X.drawImage(I,x-w/2,y-ECH.pied*ECH.k,w,h)}X.globalAlpha=1;return 1}
+// préchargement : les images de la barricade et de l'échelle sont prêtes avant qu'on en ait besoin (pas de dessin de secours au premier affichage)
+setTimeout(()=>{try{['rondin','traverse','fer','porte','pierre','creneau','herse','plancher','echelle','tour','tour-haut','tour-int','pieux','frise','torche','banniere'].forEach(n=>BI(n));[1,2,3,4].forEach(i=>Spr.img('assets/armee/archer_echelle_'+i+'.webp'))}catch(e){}},0);

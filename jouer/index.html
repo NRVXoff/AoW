@@ -190,6 +190,9 @@ html.ios-barres,html.ios-barres body{touch-action:pan-y}
 @keyframes tourne{0%,20%{transform:rotate(0)}50%,75%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 #rot p{margin:1rem 0 0;font-size:1.5rem}#rot small{display:block;color:var(--mut);font-size:1.05rem;margin-top:.4rem}
 #defmenu{position:fixed;inset:0;display:grid;place-items:center;background:#0008;z-index:60}#defmenu[hidden]{display:none}#defmenu .dbox{background:#2a1a0e;border:2px solid #8a5a2b;border-radius:12px;padding:14px 16px;max-width:min(92vw,520px);color:#fbe9c6;font-family:Fredoka,sans-serif}#defmenu h3{margin:0 0 10px}#defmenu .dl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}#defmenu .dl b{min-width:62px}#defmenu button{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #8a5a2b;background:#4a2e17;color:#fbe9c6;cursor:pointer}#defmenu button:disabled{opacity:.45;cursor:default}#defmenu .dst{font-size:.85em;opacity:.85;margin:8px 0}
+
+/* taille de l'interface (Options) : la barre du haut, les alertes/conseils, la barre d'actions et les menus grossissent ensemble */
+#top,#veille,#bar,#ov,#choix,#aide,#fin{zoom:var(--ui,1)}
 </style></head><body data-m="intro">
 <canvas id="c"></canvas>
 <div id="top"><span class="p" title="Or">💰 <b id="g"></b></span><span class="p" title="Bois">🪵 <b id="w"></b></span><span class="p" title="Nourriture">🌾 <b id="n"></b></span><span class="p" id="pfe" title="Fer et argent" hidden><img class="mi" src="assets/chariot/ic_fer.webp" alt="Fer"> <b id="fe"></b> <img class="mi" src="assets/chariot/ic_ag.webp" alt="Argent"> <b id="ag"></b></span><span class="p" title="Population">🏠 <b id="pp"></b></span><span class="p" title="Base">🏰 <b id="tr"></b></span><span class="p" title="Salves d'ennemis">🌫 <b id="sv"></b></span><span class="p" id="hr" title="Jour / nuit"></span><span class="p" title="Soldats">⚔ <b id="ng"></b></span><span class="sp"></span><span id="tnav">

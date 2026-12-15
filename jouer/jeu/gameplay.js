@@ -213,6 +213,7 @@ const lim=u=>{const b=S[u.s],e=1-u.s,en=S[e],d=b.dir,a=b.bx+d*(hw(u.s)-40),z=mur
 const degat=(c,dm)=>{if(CH.inv&&(c.o?c.o.s==0:c.s==0))return;if(c.o){c.o.hp-=dm*(c.o.surMur?BARR.protege:1);return}const en=S[c.s];if(c.k=='mur'){const m=en.mur;if(m.hp>0)m.hp-=dm;else m.s2=Math.max(0,(m.s2||0)-dm);fx.push({x:murx(c.s),y:GY-30,r:14,l:.2,a:.6,c:'#e8d6b0'})}else en.hp-=dm};
 const tir=(k,x,y,c,dm,v,g)=>{const X=c.o?c.o.x:c.k=='mur'?murx(c.s):S[c.s].bx-S[c.s].dir*hw(c.s)*.5,Y=c.o?c.o.y-34:GY-46,dx=X-x,dy=Y-y,t=Math.max(.16,Math.hypot(dx,dy)/v);pj.push({k,x,y,vx:dx/t,vy:dy/t-g*t/2,g,t,c,dm})}; // projectile en cloche (flèche, pierre)
 const guerre=(u,dt)=>{const D=TY[u.ty],b=S[u.s],e=1-u.s,en=S[e],d=b.dir,ar=u.ordre||u.raid,N=nuit();
+ if(!u.s&&typeof descMur=='function'&&descMur(u,dt))return; // sur le rempart : il doit redescendre par l'échelle / la tour avant d'aller ailleurs (jeu/barricade.js)
  if(!u.s&&soldatVillage(u,dt,N))return; // s'équiper à l'armurerie, s'entraîner ou dormir à la caserne : jeu/village.js
  if(u.ty=='sham'){u.hc-=dt;if(u.hc<=0){let n=0;for(const o of un)if(o!==u&&o.s==u.s&&o.hp>0&&o.hp<o.mx&&Math.abs(o.x-u.x)<=130){o.hp=Math.min(o.mx,o.hp+D.dg*(1+.1*b.t)*DGM.sham(u.s));n=1;fx.push({x:o.x,y:o.y-30,r:18,l:.3,a:.5,c:'#5dff9b'})}if(n){u.hc=2;u.hs=.6;if(!u.s)snd('heal')}}
   const q=u.s?W-u.x:u.x,fr=FRn[u.s],px=b.bx+d*(hw(u.s)+14);if(fr>-1e8&&!(N&&fr<(u.s?W-px:px)+140)){if(q<fr-70)va(u,u.x+d*20,dt)}else if(Math.abs(u.x-px)>6)va(u,px,dt);else if(N)u.etat='dort';
@@ -220,7 +221,7 @@ const guerre=(u,dt)=>{const D=TY[u.ty],b=S[u.s],e=1-u.s,en=S[e],d=b.dir,ar=u.ord
  if(SOLO&&!u.s&&!u.raid){const PM=typeof posteMur=='function'?posteMur(u):null, // archer posté sur le rempart ou dans la tour (jeu/barricade.js)
   fx=PM?PM.x:drapeauX()+((u.i%7)-3)*14*(-d),R0=(sansArme(u)?34:D.rg+(u.ty=='fron'&&lv(u.s,'arme_fron')>=2?60:0))+(PM&&u.surMur?BARR.portee:0),rep=GARN.o=='repli';
   if(PM&&!u.surMur){ // il monte : échelle de la plateforme, ou escalier intérieur de la tour (vue en coupe, jeu/barricade.js)
-   if(!u.grimpe){if(va(u,PM.ax,dt))u.grimpe={t:0,tour:PM.tour,y0:u.y0??GY}}
+   if(!u.grimpe){if(va(u,PM.ax,dt)){u.grimpe={t:0,tour:PM.tour,y0:u.y0??GY};u.murAx=PM.ax;u.murTour=PM.tour;u.murY=PM.y}}
    else{const G=u.grimpe,k0=Math.min(1,G.t);G.t+=dt/(G.tour?3.2:1.5);const k=Math.min(1,G.t);u.y=G.y0-(G.y0-PM.y)*k;u.etat='marche';
     if(G.tour){const z=Math.sin(k*Math.PI*6)*22;u.face=Math.sign(z-Math.sin(k0*Math.PI*6)*22)||u.face;u.x=PM.ax+z}else u.x=PM.ax;if(k>=1){u.surMur=1;u.grimpe=null;u.x=PM.ax}}
    return}
