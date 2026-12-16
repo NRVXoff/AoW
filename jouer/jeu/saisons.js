@@ -2,7 +2,8 @@
 // Données (durées, rendements, cultures) : SAIS dans donnees.js. Ici : l'état de la saison, la météo, et les fonctions utilisées par les fermiers et le décor.
 // FORCE : réglages du mode admin/testeur (null = automatique). sais : 0 à 3 ; pluie et neige : 1 forcé, 0 coupé
 const FORCE={sais:null,pluie:null,neige:null,nuages:null,chaleur:null,lucioles:null};
-const saisonI=()=>FORCE.sais!=null?FORCE.sais:Math.floor((jourN()-1)/SAIS_JOURS)%4,saison=()=>SAIS[saisonI()],
+let SO=0; // saison de départ de la partie (0 à 3), tirée au hasard au lancement : printemps, été, automne ou hiver
+const saisonI=()=>FORCE.sais!=null?FORCE.sais:(Math.floor((jourN()-1)/SAIS_JOURS)+SO)%4,saison=()=>SAIS[saisonI()],
  saisonProg=()=>(((jourN()-1)%SAIS_JOURS)+heure()/CYC)/SAIS_JOURS; // 0 à 1 dans la saison en cours
 const cultureDe=(s,i)=>{const L=saison().cultures;return L.length?L[i%L.length]:null}; // culture de la parcelle i (alternance sur les cultures de la saison)
 const rendement=()=>{const[a,b]=saison().rend;return a+(b-a)*Math.random()}; // printemps : tirage dans [a,b] ; été : fixe et faible
@@ -13,9 +14,22 @@ const NF=220,NP=240,NS=90,flo={x:new Float32Array(NF),y:new Float32Array(NF),v:n
 const hh=x=>{x=Math.sin(x*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 for(let i=0;i<NF;i++){flo.x[i]=Math.random();flo.y[i]=Math.random()*600-300;flo.v[i]=22+Math.random()*30;flo.p[i]=Math.random()*6}
 for(let i=0;i<NP;i++){gou.x[i]=Math.random();gou.y[i]=Math.random()*600-300;gou.v[i]=520+Math.random()*180;gou.g[i]=GY-9+Math.random()*10}
-const pluieCible=()=>{if(FORCE.pluie!=null)return FORCE.pluie;const s=saison();if(!s.pluie)return 0;return hh(Math.floor((T+TO)/55)*3.7+saisonI()*50+jourN())<s.pluie?1:0}; // fenêtres de pluie de 55 s, tirées au hasard mais identiques à chaque partie
-const neigeCible=()=>FORCE.neige!=null?FORCE.neige:saison().neige?1:0;
-const meteoMaj=dt=>{gelMaj();sn+=(neigeCible()-sn)*Math.min(1,dt*.6);pl_+=(pluieCible()-pl_)*Math.min(1,dt*.5);if(!neigeCible()&&sn<.02)sn=0;if(!pluieCible()&&pl_<.02)pl_=0;
+// ---- épisodes météo, vraiment au hasard : une averse arrive, dure un moment, puis il fait sec un bon moment ----
+// sec : secondes de temps sec entre deux épisodes ; dure : durée d'un épisode ; force : intensité tirée au hasard (0.4 = bruine, 1 = déluge)
+const METEO={debut:[45,110], // jamais de pluie ni de neige dès le lancement : il faut d'abord voir le ciel se couvrir
+ pluie:{0:{sec:[70,170],dure:[25,60]},2:{sec:[50,130],dure:[30,75]}},   // printemps, automne (l'été : pas de pluie)
+ neige:{3:{sec:[25,70],dure:[50,120]}},                                 // hiver : chutes de neige fréquentes, mais pas en continu
+ force:[.45,1]};
+const MT={k:null,on:0,t:null,f:1,sais:-1}; // état : type (pluie/neige), en cours ou non, temps restant, force
+function meteoTire(){const si=saisonI(),P=METEO.pluie[si],N=METEO.neige[si];MT.sais=si;MT.k=N?'neige':P?'pluie':null;MT.on=0;
+ const r=(a)=>a[0]+Math.random()*(a[1]-a[0]);MT.t=MT.t==null?r(METEO.debut):MT.k?r((P||N).sec):60}
+function meteoAvance(dt){if(MT.t==null||MT.sais!==saisonI())meteoTire();MT.t-=dt;if(MT.t>0||!MT.k)return;
+ const C=(METEO.pluie[saisonI()]||METEO.neige[saisonI()]),r=a=>a[0]+Math.random()*(a[1]-a[0]);
+ if(MT.on){MT.on=0;MT.t=r(C.sec)}else{MT.on=1;MT.t=r(C.dure);MT.f=r(METEO.force)}}
+const pluieCible=()=>FORCE.pluie!=null?FORCE.pluie:MT.on&&MT.k=='pluie'?MT.f:0;
+const neigeCible=()=>FORCE.neige!=null?FORCE.neige:MT.on&&MT.k=='neige'?MT.f:0;
+const ciel_couvert=()=>MT.t!=null&&MT.k&&(MT.on||MT.t<14); // le ciel se couvre ~14 s avant l'averse
+const meteoMaj=dt=>{gelMaj();if(mode=='play'&&!fin)meteoAvance(dt);sn+=(neigeCible()-sn)*Math.min(1,dt*.6);pl_+=(pluieCible()-pl_)*Math.min(1,dt*.5);if(!neigeCible()&&sn<.02)sn=0;if(!pluieCible()&&pl_<.02)pl_=0;
  for(const a of spl)if(a.t<SPLD)a.t+=dt;const dv=typeof AIR!='undefined'?AIR.f*AIR.dir*.09*dt:0;
  const y0=M.y0||-200,n=Math.floor(pl_*NP);
  for(let i=0;i<NP;i++){if(i>=n){if(gou.y[i]>=gou.g[i])continue}gou.y[i]+=gou.v[i]*dt;gou.x[i]=(gou.x[i]+dv+1)%1;if(gou.y[i]>=gou.g[i]){if(i<n){const a=spl[iSpl++%NS];a.t=0;a.x=gou.x[i];a.y=gou.g[i];a.k=.7+Math.random()*.6;a.o=Math.random()<.45}gou.y[i]=i<n?y0-Math.random()*60:gou.g[i];gou.x[i]=Math.random()}}  // impact : la goutte est recyclée et une éclaboussure naît au point d'impact
@@ -80,9 +94,12 @@ const gelMare=(X,x0,y0,w,h,F,cx,cy,rx,ry)=>{X.save();X.fillStyle='rgba(205,228,2
  X.beginPath();X.ellipse(cx,cy,w*rx,h*ry,0,0,7);X.fillStyle='rgba(222,240,252,.97)';X.fill();X.strokeStyle='rgba(120,165,205,.8)';X.lineWidth=1.2;X.stroke();X.strokeStyle='rgba(255,255,255,.8)';X.lineWidth=.8;X.beginPath();for(let i=0;i<4;i++){const a=cx+w*rx*(hh(i*2.3)*1.4-.7),b=cy+h*ry*(hh(i*4.1)*1.2-.6);X.moveTo(a,b);X.lineTo(a+w*rx*.3*(hh(i)-.5)*2,b+h*ry*.3)}X.stroke();X.restore()};
 // ---- ciel nuageux : l'hiver de jour, et l'automne quand il pleut. Nuages en dérive lente, déjà fabriqués en gris (cache). ----
 let cl_=0;const NCL=[['n4',.05,.30,0],['n5',.07,.12,1],['n6',.04,.55,2],['n4',.06,.78,3],['n5',.05,.92,4],['n6',.08,.35,5]],NCC={};
-const nuagesCible=()=>FORCE.nuages!=null?FORCE.nuages:(gel()&&!nuit())||(saisonI()==2&&pluieCible()>0)?1:0;
+const nuagesCible=()=>FORCE.nuages!=null?FORCE.nuages:ciel_couvert()||saisonI()==2||(gel()&&!nuit())||pl_>.05||sn>.05?1:0; // nuages dès qu'il pleut ou neige ; l'automne le ciel reste couvert
 const nuageImg=n=>{const i=Spr.img('assets/nuages/'+n+'.webp');if(!i.complete||!i.width)return null;const k=n+(gel()?'w':'a');if(NCC[k])return NCC[k];const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');if('filter' in x)x.filter=gel()?'brightness(1.75) saturate(.3)':'brightness(.62) saturate(.5)';x.drawImage(i,0,0);return NCC[k]=c};
-const ciel=(X,cam,vw,y0)=>{cl_+=(nuagesCible()-cl_)*.02;if(cl_<.02)return;X.save();X.globalAlpha=Math.min(.85,cl_);const t=M.t;for(const[n,v,py,i]of NCL){const im=nuageImg(n);if(!im)continue;const w=im.width*.72,h=im.height*.72,L=vw+w*2,x=((i*.29*L+t*v*60)%L)-w,y=y0+22+py*130;X.drawImage(im,cam+x,y,w,h)}X.restore()};
+// les nuages sont posés sur l'ÉCRAN (pas dans le monde) : zoom ou dézoom, ils gardent la même taille et la même place, ils dérivent juste doucement
+const ciel=(X,cam,vw,y0)=>{cl_+=(nuagesCible()-cl_)*.02;if(cl_<.02)return;const cv=M.cv,W=cv.clientWidth||1600,H=cv.clientHeight||900,dpr=cv.width/W,e=H/900,t=M.t;
+ X.save();X.setTransform(dpr,0,0,dpr,0,0);X.globalAlpha=Math.min(.85,cl_)*(1-.45*obsc());
+ for(const[n,v,py,i]of NCL){const im=nuageImg(n);if(!im)continue;const w=im.width*.55*e,h=im.height*.55*e,L=W+w*2,x=((i*.29*L-t*v*40-cam*.02)%L+L)%L-w,y=16*e+py*120*e;X.drawImage(im,x,y,w,h)}X.restore()};
 // ---- été : effet de chaleur (ondulation thermique près de l'horizon + voile chaud) ----
 let ch_=0;const chaleurCible=()=>FORCE.chaleur!=null?FORCE.chaleur:saison().chaleur&&!nuit()?1:0;
 // v1.12 : refait. Avant : 46 bandes de 5 px recopiées sur le canevas lui-même, décalées au pixel près = effet en escalier, saccadé, personnages illisibles.

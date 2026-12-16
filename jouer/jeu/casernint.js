@@ -20,7 +20,7 @@ const CIA={W:1774,H:1215,
  attBas:[470,545,620,400], // Hadlathen en trop : ils attendent près de l'escalier
  nuitHaut:[1240,1330,1420,1510,1600,1680,1150,1060], nuitBas:[420,500,580,660,860,940],
  torches:[[607,307],[1561,327],[160,814],[774,767],[1601,807]],
- soin:.03};          // part de la vie rendue par seconde dans la Tour de garde
+ soin:.08};          // part de la vie rendue par seconde dans la Tour de garde
 const CI={on:0,vue:0},ciImg=()=>Spr.img('assets/caserne/interieur.webp');
 const dansCaserne=()=>un.filter(u=>!u.s&&u.hp>0&&u.dedans=='caserne');
 // ---- la place que chaque soldat doit rejoindre à l'intérieur ----
@@ -80,11 +80,14 @@ function ciDessine(L,dt){const X=CI.X,t=CI.tt,ob=typeof obsc=='function'?obsc():
  // soldats : l'étage d'abord, puis le rez-de-chaussée ; même corps animé que dehors (marche, coups en fondu)
  for(const u of [...L].sort((a,b)=>(a.cz?a.cz.y:0)-(b.cz?b.cz.y:0))){const z=u.cz;if(!z||z.a<=.01)continue;
   const p=u._cp||(u._cp={s:0,i:u.i,ty:u.ty,face:1,etat:'idle',at:0,hp:1,mx:1,x:0,y:0,ox:null,oy:null,_dec:3});
-  Object.assign(p,{ty:u.ty,arme:u.arme,skin:u.skin,hp:u.hp,mx:u.mx,face:z.face,etat:z.etat,at:z.at,al:z.a,x:z.x/k0(p),y:0});
+  Object.assign(p,{ty:u.ty,arme:u.ty=='fron'?(u.arme||'arc'):u.arme, // l'archer s'entraîne AVEC son arc (son arme de guerre reste rangée à l'armurerie)
+  skin:u.skin,hp:u.hp,mx:u.mx,face:z.face,etat:z.etat,at:z.at,al:z.a,x:z.x/k0(p),y:0});
   const sk=skinJ(p);p._sk=sk;const Bk=sk&&BOSS_SKIN[sk];if(!Bk)continue;const k=CIA.h/Bk.h;p.x=z.x/k;p.y=0;
   X.save();X.translate(0,z.y);X.scale(k,k);dBoss(X,p,-1e6,2e6);X.restore();
   // tir à l'arc sur les cibles : une flèche part à chaque coup
   const P=casPlace(u,nuit());if(z.etat=='frappe'&&P.act=='tir'){const c=(z.at*TY.fron.cad)%1;if(c>.6&&!z.tire){z.tire=1;const[cx,cy]=CIA.cibles[P.c];CI.fl.push({x:z.x+40,y:z.y-CIA.h*.62,tx:cx-10+Math.random()*20,ty:cy-10+Math.random()*20,t:0})}if(c<.3)z.tire=0}
+  if(u.hp<u.mx-.5&&z.a>.5){const bw=70,bx=z.x-bw/2,by=z.y-CIA.h-26;X.fillStyle='#000a';X.fillRect(bx-2,by-2,bw+4,12);X.fillStyle='#4fd18b';X.fillRect(bx,by,bw*u.hp/u.mx,8); // il se soigne : sa barre de vie remonte
+   X.globalAlpha=.55+.45*Math.sin(t*4+u.i);X.fillStyle='#7dff9e';X.font='bold 30px system-ui';X.fillText('+',z.x+bw/2+6,by+10-6*((t*1.3+u.i*.37)%1));X.globalAlpha=1}
   if(nuit()&&z.etat=='idle'){X.font='bold 34px system-ui';X.fillStyle=`rgba(230,230,255,${.6+.3*Math.sin(t*2+u.i)})`;X.fillText('z',z.x+20,z.y-CIA.h-10-8*Math.sin(t*1.5+u.i));X.font='bold 24px system-ui';X.fillText('z',z.x+44,z.y-CIA.h-38-8*Math.sin(t*1.5+u.i+1))}}
  // flèches : vol droit jusqu'à la cible, puis restent plantées un instant
  CI.fl=CI.fl.filter(a=>{a.t+=dt;const T=.32,k=Math.min(1,a.t/T),x=a.x+(a.tx-a.x)*k,y=a.y+(a.ty-a.y)*k,an=Math.atan2(a.ty-a.y,a.tx-a.x);

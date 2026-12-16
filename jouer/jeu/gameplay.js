@@ -136,15 +136,15 @@ const tailleCh=h=>h.k=='mur'?1:Math.max(.8,Math.min(2.2,(BIMG_W(h.k=='maison'?'m
 const RC=[null,null]; // chantier de réparation de chaque base (jamais sauvegardé : recréé au besoin)
 const menace=s=>un.some(e=>e.s!=s&&e.hp>0&&e.ty!='vill'&&Math.abs(e.x-S[s].bx)<REPAR.zone);
 const reparCh=s=>{const b=S[s],m=b.mur,r=RC[s]||(RC[s]={k:'repar',s,x:b.bx,done:true,u:null,p:0,dur:1}); // d'abord la base, puis le rempart (et sa barricade de second plan)
- const murA=m.lv&&!m.ch&&(m.hp<m.mx||(m.s2mx||0)>(m.s2||0)),ci=b.hp<b.mx?'base':murA?'mur':'',orM=ci=='mur'&&m.lv>=3?1:0;
+ const murA=m.lv&&!m.ch&&(m.hp<m.mx),ci=b.hp<b.mx?'base':murA?'mur':'',orM=ci=='mur'&&m.lv>=3?1:0;
  if(r.cible&&r.cible!=ci&&r.u&&ci){r.u.cs=null}r.cible=ci;r.x=ci=='mur'?murx0(s):b.bx;r.pourquoi=!ci?'':menace(s)?'alerte':b.bois<REPAR.reserve+REPAR.bois||b.or<orM?'bois':'';r.done=!ci||!!r.pourquoi;return r};
 const chantiers=b=>b.mur.ch?[...b.mais,...Object.values(b.bat),b.mur.ch]:[...b.mais,...Object.values(b.bat)];
 // rempart devant la base : palissade puis muraille. Les ennemis doivent le détruire pour passer.
 const murx0=s=>S[s].mur.x??S[s].bx+S[s].dir*(hw(s)+P.mur), // ligne du rempart (posée par le joueur, jeu/barricade.js)
- murSec=s=>{const m=S[s].mur;return m.lv>=3&&m.hp<=0&&(m.s2||0)>0}, // brèche : la barricade de second plan tient encore
+ murSec=s=>0, // plus de barricade de second plan // brèche : la barricade de second plan tient encore
  murx=s=>murx0(s)-(murSec(s)?S[s].dir*BARR.recul:0),murOK=s=>{const m=S[s].mur;return m.lv>0&&(m.hp>0||murSec(s))};
 const rempart=s=>{const b=S[s],m=b.mur,R=MUR[m.lv+1];if(!R||m.ch||b.bois<R.bois||b.or<R.or)return 0;b.bois-=R.bois;b.or-=R.or;m.ch={k:'mur',lv:m.lv+1,x:murx(s),p:0,done:false,u:null,dur:R.t};rase(m.ch.x,(m.lv+1>=3?260:200)+ARB_DECOR.marge);return 1};
-const termine=(s,h)=>{const b=S[s];h.done=true;if(h.u){h.u.ch=null;h.u.st='aller';h.u=null}if(h.k=='mur'){const m=b.mur;m.lv=h.lv;m.mx=m.hp=MUR[h.lv].hp*FORT(s);m.s2mx=m.s2=(MUR[h.lv].second||0)*FORT(s);m.breche=0;m.ch=null;if(!s&&SOLO){GARN.x=drapeauBase();GARN.o=GARN.o=='repli'?'repli':'tenir';tx.push({x:GARN.x,y:GY-120,t:'🚩 La garnison tient devant la porte',l:2})}}tx.push({x:h.x,y:GY-110,t:h.k=='maison'?'🏠 +'+MAISON[h.v||1].places:h.k=='mur'?'🧱 '+MUR[h.lv].n:BAT[h.k].e+' '+BAT[h.k].n,l:1.8});if(!s)snd('buy')};
+const termine=(s,h)=>{const b=S[s];h.done=true;if(h.u){h.u.ch=null;h.u.st='aller';h.u=null}if(h.k=='mur'){const m=b.mur;m.lv=h.lv;m.mx=m.hp=MUR[h.lv].hp*FORT(s);m.s2mx=m.s2=0;m.breche=0;m.ch=null;if(!s&&SOLO){GARN.x=drapeauBase();GARN.o=GARN.o=='repli'?'repli':'tenir';tx.push({x:GARN.x,y:GY-120,t:'🚩 La garnison tient devant la porte',l:2})}}tx.push({x:h.x,y:GY-110,t:h.k=='maison'?'🏠 +'+MAISON[h.v||1].places:h.k=='mur'?'🧱 '+MUR[h.lv].n:BAT[h.k].e+' '+BAT[h.k].n,l:1.8});if(!s)snd('buy')};
 // ---- actions du joueur ----
 const ok=()=>!fin&&mode=='play';
 const buy=(ty,job)=>{if(ok()&&recrute(0,ty,job))snd('buy')};
@@ -172,6 +172,7 @@ const vill=(u,dt)=>{const b=S[u.s],d=b.dir,v=TY.vill.v,g=u.s?OPT.dif:1,bon=1+.25
  if(!N&&!u.rep&&u.dom){u.dom=null;u.fx=null}
  if(u.st=='chantier'&&u.ch&&u.ch.k=='repar')reparCh(u.s);
  if(u.st=='chantier'&&(N||u.rep||!u.ch||u.ch.done)){if(u.ch){u.ch.u=null;u.ch=null}u.st='aller'}
+ if((N||u.rep)&&u.job=='nour'&&(u.st=='aller'||u.st=='abri')&&!u.port&&b.bat.ferme&&b.bat.ferme.done)return abri(u,b.bat.ferme.x+((u.i%5)-2)*6,dt); // les fermiers dorment dans la GRANGE (sur le foin), pas dans les maisons
  if((N||u.rep)&&u.st=='aller'&&!u.port){u.sl=0; // la nuit, ou épuisé en pleine journée : la maison libre la plus proche (il y récupère très vite), ou par terre si elle est trop loin (il récupère lentement)
   if(!u.dom){const h=b.mais.filter(h=>h.done&&Math.abs(h.x-u.x)<HDIST&&occ(h)<MAISON[h.v||1].places).sort((a,c)=>Math.abs(a.x-u.x)-Math.abs(c.x-u.x))[0];u.dom=h||'sol';const F=h?null:feuProche(u);u.fx=F?F.x+autour(u):u.x+((u.i%6)-2.5)*56}
   if(u.dom==='sol'){if(u.fx!=null&&!va(u,u.fx,dt))return;const F=feuProche(u);if(F&&u.fx!=null)u.face=Math.sign(F.x-u.x)||u.face;u.etat='dort';return} // pas de maison libre : il va près d'un feu de camp s'il y en a un, sinon il dort sur place
@@ -187,7 +188,7 @@ const vill=(u,dt)=>{const b=S[u.s],d=b.dir,v=TY.vill.v,g=u.s?OPT.dif:1,bon=1+.25
    if(u.cph=='ramasse'||u.cph=='leve'){if(u.cc>=1){if(u.cph=='ramasse')u.cph='genou';else{u.cph='debout';u.cs*=-1;u.etat='marche'}u.cc=0;u.nc=0;u.hit=1}}
    else{const k=u.cc%1;
     if(k>.6&&!u.hit){u.hit=1;u.nc=(u.nc||0)+1;
-     if(h.k=='repar'){reparCh(u.s);if(!h.done&&h.cible=='mur'){const m=b.mur;b.bois-=REPAR.bois;if(m.lv>=3)b.or-=1;if(m.hp<m.mx)m.hp=Math.min(m.mx,m.hp+REPAR.pv*2);else m.s2=Math.min(m.s2mx,(m.s2||0)+REPAR.pv*2);fx.push({x:h.x+u.cs*(lw-30)+(Math.random()-.5)*20,y:GY-30-Math.random()*30,r:9,l:.18,a:.8,c:'#f3e2b8'});if(!u.s)snd('hit');if(!u.s&&m.hp>=m.mx&&(m.s2||0)>=(m.s2mx||0))tx.push({x:h.x,y:GY-200,t:'✔ Rempart réparé',l:1.8})}else if(!h.done){b.bois-=REPAR.bois;b.hp=Math.min(b.mx,b.hp+REPAR.pv);fx.push({x:h.x+u.cs*(lw-30)+(Math.random()-.5)*20,y:GY-30-Math.random()*30,r:9,l:.18,a:.8,c:'#f3e2b8'});if(!u.s)snd('hit');if(!u.s&&b.hp>=b.mx)tx.push({x:b.bx,y:GY-200,t:'✔ Base réparée',l:1.8})}else if(!u.s&&h.pourquoi)tx.push({x:b.bx,y:GY-200,t:h.pourquoi=='bois'?'Réparation en pause : réserve de bois atteinte':'Réparation en pause : ennemis en vue',l:2.2});reparCh(u.s)}else{
+     if(h.k=='repar'){reparCh(u.s);if(!h.done&&h.cible=='mur'){const m=b.mur;b.bois-=REPAR.bois;if(m.lv>=3)b.or-=1;if(m.hp<m.mx)m.hp=Math.min(m.mx,m.hp+REPAR.pv*2);else m.s2=0;fx.push({x:h.x+u.cs*(lw-30)+(Math.random()-.5)*20,y:GY-30-Math.random()*30,r:9,l:.18,a:.8,c:'#f3e2b8'});if(!u.s)snd('hit');if(!u.s&&m.hp>=m.mx&&(m.s2||0)>=(m.s2mx||0))tx.push({x:h.x,y:GY-200,t:'✔ Rempart réparé',l:1.8})}else if(!h.done){b.bois-=REPAR.bois;b.hp=Math.min(b.mx,b.hp+REPAR.pv);fx.push({x:h.x+u.cs*(lw-30)+(Math.random()-.5)*20,y:GY-30-Math.random()*30,r:9,l:.18,a:.8,c:'#f3e2b8'});if(!u.s)snd('hit');if(!u.s&&b.hp>=b.mx)tx.push({x:b.bx,y:GY-200,t:'✔ Base réparée',l:1.8})}else if(!u.s&&h.pourquoi)tx.push({x:b.bx,y:GY-200,t:h.pourquoi=='bois'?'Réparation en pause : réserve de bois atteinte':'Réparation en pause : ennemis en vue',l:2.2});reparCh(u.s)}else{
      h.p=Math.min(1,h.p+fat(u)/(h.dur*tailleCh(h)));fx.push({x:h.x+u.cs*(lw-30)+(Math.random()-.5)*20,y:GY-(u.cph=='genou'?8:30)-Math.random()*20,r:9,l:.18,a:.8,c:'#f3e2b8'});if(!u.s)snd('hit');if(h.p>=.999)termine(u.s,h)}
      if((u.cph=='debout'&&u.nc>=3)||(u.cph=='genou'&&u.nc>=2))u.fin=1} // dernier coup de la phase : il finit son geste (retour à la pose de départ) avant de changer
     if(k<.3){u.hit=0;if(u.fin){u.fin=0;u.cph=u.cph=='debout'?'ramasse':'leve';u.cc=0;u.nc=0;u.hit=1}}}}else u.etat='marche';return} // chaque coup de marteau fait avancer le chantier
@@ -224,19 +225,25 @@ const FRn=[-1e9,-1e9];
 // limites : un soldat reste entre l'arrière de sa base et l'avant de la base ennemie (ou de son rempart tant qu'il tient).
 const lim=u=>{const b=S[u.s],e=1-u.s,en=S[e],d=b.dir,a=b.bx+d*(hw(u.s)-40),z=murOK(e)?murx(e)-d*150:en.bx-d*(hw(e)+8);u.x=d>0?Math.max(a,Math.min(z,u.x)):Math.min(a,Math.max(z,u.x))};
 const degat=(c,dm)=>{if(CH.inv&&(c.o?c.o.s==0:c.s==0))return;if(c.o){c.o.hp-=dm*(c.o.surMur?BARR.protege:1);return}const en=S[c.s];if(c.k=='mur'){const m=en.mur;if(m.hp>0)m.hp-=dm;else m.s2=Math.max(0,(m.s2||0)-dm);fx.push({x:murx(c.s),y:GY-30,r:14,l:.2,a:.6,c:'#e8d6b0'})}else en.hp-=dm};
-const tir=(k,x,y,c,dm,v,g)=>{const X=c.o?c.o.x:c.k=='mur'?murx(c.s):S[c.s].bx-S[c.s].dir*hw(c.s)*.5,Y=c.o?c.o.y-34:GY-46,dx=X-x,dy=Y-y,t=Math.max(.16,Math.hypot(dx,dy)/v);pj.push({k,x,y,vx:dx/t,vy:dy/t-g*t/2,g,t,c,dm})}; // projectile en cloche (flèche, pierre)
+// le vent souffle de la brume (les ennemis) vers notre base : une flèche qui vole avec lui va plus vite et frappe plus fort,
+// une flèche qui remonte le vent est freinée (vol plus long : la cible a le temps de bouger, elle peut rater). L'hiver, très venteux, devient dangereux.
+const VFLE={vite:.45,degat:.35,freine:.35}; // par force de vent (AIR.f de 0 à 1)
+const tir=(k,x,y,c,dm,v,g)=>{const X=c.o?c.o.x:c.k=='mur'?murx(c.s):S[c.s].bx-S[c.s].dir*hw(c.s)*.5,Y=c.o?c.o.y-34:GY-46,dx=X-x,dy=Y-y;
+ if(k=='fleche'&&typeof AIR!='undefined'&&AIR.f>.1){const w=AIR.f;if(Math.sign(dx)==AIR.dir){v*=1+VFLE.vite*w;dm*=1+VFLE.degat*w}else v*=1-VFLE.freine*w}
+ const t=Math.max(.16,Math.hypot(dx,dy)/v);pj.push({k,x,y,vx:dx/t,vy:dy/t-g*t/2,g,t,c,dm})}; // projectile en cloche (flèche, pierre)
 const guerre=(u,dt)=>{const D=TY[u.ty],b=S[u.s],e=1-u.s,en=S[e],d=b.dir,ar=u.ordre||u.raid,N=nuit();
+ if(!u.s&&!u.surMur&&!u.grimpe&&u.y<(u.y0??GY)-2)u.y=u.y0??GY; // filet de sécurité : un soldat qui n'est ni en haut ni sur l'échelle a toujours les pieds au sol
  if(!u.s&&typeof descMur=='function'&&descMur(u,dt))return; // sur le rempart : il doit redescendre par l'échelle / la tour avant d'aller ailleurs (jeu/barricade.js)
- if(!u.s&&soldatVillage(u,dt,N))return; // s'équiper à l'armurerie, s'entraîner ou dormir à la caserne : jeu/village.js
+ if(!u.s&&!u.surMur&&soldatVillage(u,dt,N))return; // en haut du rempart, il ne part pas à l'armurerie ou à la caserne en marchant dans le vide // s'équiper à l'armurerie, s'entraîner ou dormir à la caserne : jeu/village.js
  if(u.ty=='sham'){u.hc-=dt;if(u.hc<=0){let n=0;for(const o of un)if(o!==u&&o.s==u.s&&o.hp>0&&o.hp<o.mx&&Math.abs(o.x-u.x)<=130){o.hp=Math.min(o.mx,o.hp+D.dg*(1+.1*b.t)*DGM.sham(u.s));n=1;fx.push({x:o.x,y:o.y-30,r:18,l:.3,a:.5,c:'#5dff9b'})}if(n){u.hc=2;u.hs=.6;if(!u.s)snd('heal')}}
   const q=u.s?W-u.x:u.x,fr=FRn[u.s],px=b.bx+d*(hw(u.s)+14);if(fr>-1e8&&!(N&&fr<(u.s?W-px:px)+140)){if(q<fr-70)va(u,u.x+d*20,dt)}else if(Math.abs(u.x-px)>6)va(u,px,dt);else if(N)u.etat='dort';
   if(u.hs>0){u.hs-=dt;u.etat='soigne'}lim(u);return}
  if(SOLO&&!u.s&&!u.raid){const PM=typeof posteMur=='function'?posteMur(u):null, // archer posté sur le rempart ou dans la tour (jeu/barricade.js)
   fx=PM?PM.x:drapeauX()+((u.i%7)-3)*14*(-d),R0=(sansArme(u)?34:D.rg+(u.ty=='fron'&&lv(u.s,'arme_fron')>=2?60:0))+(PM&&u.surMur?BARR.portee:0),rep=GARN.o=='repli';
   if(PM&&!u.surMur){ // il monte : échelle de la plateforme, ou escalier intérieur de la tour (vue en coupe, jeu/barricade.js)
-   if(!u.grimpe){if(va(u,PM.ax,dt)){u.grimpe={t:0,tour:PM.tour,y0:u.y0??GY};u.murAx=PM.ax;u.murTour=PM.tour;u.murY=PM.y}}
-   else{const G=u.grimpe,k0=Math.min(1,G.t);G.t+=dt/(G.tour?3.2:1.5);const k=Math.min(1,G.t);u.y=G.y0-(G.y0-PM.y)*k;u.etat='marche';
-    if(G.tour){const z=Math.sin(k*Math.PI*6)*22;u.face=Math.sign(z-Math.sin(k0*Math.PI*6)*22)||u.face;u.x=PM.ax+z}else u.x=PM.ax;if(k>=1){u.surMur=1;u.grimpe=null;u.x=PM.ax}}
+   if(!u.grimpe){if(va(u,PM.ax,dt)){u.grimpe={t:0,tour:PM.tour,y0:u.y0??GY,yt:PM.y,ax:PM.ax};u.murAx=PM.ax;u.murTour=PM.tour;u.murY=PM.y}}
+   else{const G=u.grimpe,k0=Math.min(1,G.t);G.t+=dt/(G.tour?3.2:1.5);const k=Math.min(1,G.t),yt=G.yt??PM.y,ax=G.ax??PM.ax;u.y=G.y0-(G.y0-yt)*k;u.etat='marche';
+    if(G.tour){const z=Math.sin(k*Math.PI*6)*22;u.face=Math.sign(z-Math.sin(k0*Math.PI*6)*22)||u.face;u.x=ax+z}else u.x=ax;if(k>=1){u.surMur=1;u.grimpe=null;u.x=ax;u.y=yt}}
    return}
   if(!PM&&(u.surMur||u.grimpe)){u.y=u.y0??GY;u.surMur=0;u.grimpe=null} // ordre changé : il redescend
   let tg=null,bd=1e9;for(const o of un)if(o.s!=u.s&&o.hp>0){const q=Math.abs(o.x-u.x),pf=Math.abs(o.x-GARN.x);if((rep||PM?q<=R0+12:(q<280&&pf<GARN.portee+R0))&&q<bd){bd=q;tg=o}}

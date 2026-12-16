@@ -3,8 +3,8 @@
 // Tout est en px du monde, origine = milieu du pied du bâtiment (y négatif = vers le haut). Change les nombres ici pour retoucher.
 const FERME={
  W:206,          // largeur de la grange
- mur:100,        // hauteur des murs (jusqu'à la poutre)
- toit:78,        // hauteur du pignon au-dessus des murs
+ mur:82,         // hauteur du bas du toit de chaume (gouttières, toit des corbeaux)
+ toit:94,        // de là jusqu'au faîte du toit
  debord:14,      // le toit dépasse des murs
  socle:16,       // soubassement en pierre
  porte:[84,84],  // grande porte double (largeur, hauteur)
@@ -73,31 +73,22 @@ function plie(X,n,x,y,w,ph,t){const i=FMOK(n);if(!i)return;const h=w*i.height/i.
 function fermeDessin(X,t){const F=FERME,W=F.W,Hm=F.mur,y0=0;t=t??(M.t||0);
  // éolienne et pompe derrière la grange
  eolienne(X,t);
- // murs en bardage rouge
- const B=fPat(X,'bardage',.3);X.fillStyle=B||'#8a2a20';X.fillRect(-W/2,-Hm,W,Hm);
- // pignon (triangle de façade) et toit qui déborde
- fImg(X,'pignon',-W/2-F.debord,-Hm-F.toit+2,W+F.debord*2,F.toit);
- fImg(X,'poutre',-W/2-8,-Hm-6,W+16,14);
- // soubassement en pierre
- const P=fPat(X,'pierre_bat',.52); // même pierre et même échelle que la Tour de garde
-X.fillStyle=P||'#9b8f78';X.fillRect(-W/2-2,-F.socle,W+4,F.socle);
- X.strokeStyle='#2a1a10';X.lineWidth=2;X.strokeRect(-W/2,-Hm,W,Hm);
- // fenêtres, trappe du fenil, grande porte au milieu
- for(const s of[-1,1])fImg(X,'fenetre',s*F.fenX-F.fenetre[0]/2,F.fenY-F.fenetre[1]/2,F.fenetre[0],F.fenetre[1]);
- fImg(X,'fenil',-F.fenil[0]/2,F.fenilY-F.fenil[1]/2,F.fenil[0],F.fenil[1]);
- fImg(X,'porte',-F.porte[0]/2,-F.porte[1],F.porte[0],F.porte[1]);
+ // la grange : un seul dessin (colombages, chaume, pierre), dans le style des autres bâtiments ; elle remplace l'ancienne grange rouge en morceaux
+ const Gi=FMOK('grange');if(Gi){const w=W+F.debord*2,h=w*Gi.height/Gi.width;X.drawImage(Gi,-w/2,-h,w,h)}
+ else{X.fillStyle='#d8c09a';X.fillRect(-W/2,-Hm,W,Hm);X.fillStyle='#c99a3e';X.beginPath();X.moveTo(-W/2-F.debord,-Hm);X.lineTo(0,-Hm-F.toit);X.lineTo(W/2+F.debord,-Hm);X.fill()}
  // tas de fumier + mouches, pompe et abreuvoir, foin, sac
  const Fm=F.fumier;fImg(X,'fumier',Fm.x-Fm.w/2,-Fm.h+3,Fm.w,Fm.h);mouches(X,Fm.x,-Fm.h*.6,t);
  pompe(X,t);
  fImg(X,'foin',-W/2+6,-30,46);fImg(X,'sac',W/2-40,-28*189/178+3,28); // sac posé sur le sol
- eImg(X,'outils',F.porte[0]/2+8,-56,30);eImg(X,'cloture',-W/2-110,-30,46);eImg(X,'cloture',-W/2-150,-30,42);
- lanterne(X,-F.porte[0]/2-12,-F.mur+8,t);
+ eImg(X,'outils',W/2-16,-56,30); // outils posés contre le poteau d'angle, à droite de la fenêtreeImg(X,'cloture',-W/2-110,-30,46);eImg(X,'cloture',-W/2-150,-30,42);
+ X.fillStyle='#2b2118';X.fillRect(-45,-79,2,6);X.fillRect(-45,-79,6,2); // potence en fer sous la grosse poutre
+ lanterne(X,-44,-73,t); // la lanterne pend sur le poteau entre la fenêtre et la porte
  // verdure et pierres au pied, comme les autres bâtiments
  plie(X,'herbe',-W/2-14,4,40,1,t);plie(X,'buisson',-62,6,52,2,t);plie(X,'herbe',58,5,36,3,t);plie(X,'buisson',W/2+6,6,46,4,t);plie(X,'herbe',FERME.eol.x+64,4,34,5,t);
  fImg(X,'pierres',-W/2-62,-14,44);fImg(X,'rocher',FERME.eol.x-30,-20,34)}
 
 // préchargement
-setTimeout(()=>{try{['tour','plateforme','tete','rotor','moyeu','queue','tige','tuyau_droit','bloc_pompe','abreuvoir','echelle','cloture','outils','seau','lanterne'].forEach(EI);['bardage','toit','poutre','porte','pierre_bat','fenetre','pignon','fenil','pale','moyeu','treillis','queue','pompe','fumier','foin','sac','buisson','herbe','rocher','pierres'].forEach(FMI)}catch(e){}},0);
+setTimeout(()=>{try{['tour','plateforme','tete','rotor','moyeu','queue','tige','tuyau_droit','bloc_pompe','abreuvoir','echelle','cloture','outils','seau','lanterne'].forEach(EI);['grange','pale','moyeu','treillis','queue','pompe','fumier','foin','sac','buisson','herbe','rocher','pierres'].forEach(FMI)}catch(e){}},0);
 
 // ===== ARROSAGE : le fermier remplit un seau à l'abreuvoir (l'eau vient de l'éolienne) et arrose ses parcelles =====
 // Une terre arrosée pousse plus vite et devient plus sombre ; elle sèche avec le temps.
@@ -138,7 +129,8 @@ function champHumide(X,s,cx,cote=0){const P=parcs(s);for(let i=cote*PSIDE;i<(cot
 // Toutes les images sont posées sur la même toile (440 x 340, pieds en (190, 336)) : elles s'enchaînent sans saut.
 // Marche (16 images) et coup de houe (12 images) : poses ChatGPT + images intermédiaires du moteur (outils-animation/animer.py).
 // Entre deux gestes différents, l'ancien s'efface en fondu (système Haine-Gine).
-const F2={dir:'assets/fermier2/',ax:190,ay:336,k:65/298, // même échelle que le bûcheron et le mineur qui marchent (TRAV : 66 et 63 px de haut)
+const F2={dir:'assets/fermier2/',ax:190,ay:336,k:65/298,dortK:.8, // dortK : allongé, l'image est plus longue que le corps debout -> réduite à 80 % pour garder la même taille de bonhomme
+ // même échelle que le bûcheron et le mineur qui marchent (TRAV : 66 et 63 px de haut)
  pas:64, // pas : px parcourus pour un cycle de marche complet
  bord:[272,238]}; // bord du seau penché dans l'image : l'eau sort de là
 const F2I=n=>Spr.img(F2.dir+'f_'+n+'.webp');
@@ -168,7 +160,7 @@ function dFermier2(X,u,cam,vw){if(u.dedans||u.dansA)return 1;const test=F2I('idl
  const marche=B.cur=='M'||B.cur=='SAC'||B.cur=='SM'||B.cur=='FOIN',bob=0, // le haut-bas du corps est déjà dans le cycle de marche
  resp=B.cur=='idle'||B.cur=='dort'?1+.012*Math.sin((M.t||0)*1.8+B.ph):1;
  X.save();X.globalAlpha=ua*.9;X.fillStyle='rgba(0,0,0,.18)';X.beginPath();X.ellipse(x,y+1,(B.cur=='dort'?30:20)*VH/72,3.5*VH/72,0,0,7);X.fill();X.restore();
- const dessine=(n,a)=>{if(!n||a<=.01)return;const im=f2Img(u,B,n);if(!im.width)return;X.save();X.globalAlpha=a*ua;X.translate(x,y+1+(n==B.cur?bob:0));X.scale(fc,resp);X.drawImage(im,-F2.ax*k,-F2.ay*k,im.width*k,im.height*k);X.restore()};
+ const dessine=(n,a)=>{if(!n||a<=.01)return;const im=f2Img(u,B,n);if(!im.width)return;X.save();X.globalAlpha=a*ua;X.translate(x,y+1+(n==B.cur?bob:0));X.scale(fc,resp);const kk=k*(n=='dort'?F2.dortK:1);X.drawImage(im,-F2.ax*kk,-F2.ay*kk,im.width*kk,im.height*kk);X.restore()};
  const e=B.f*B.f*(3-2*B.f);if(B.prev&&e<1)dessine(B.prev,1-e);dessine(B.cur,B.prev?Math.min(1,e*1.6):1);
  if(B.cur=='seme'&&mode=='play'&&Math.random()<dt*6)FEAU.push({x:x+fc*16,y:y-20,vx:fc*20,vy:-10,r:.9,t:0,sol:GY+2,graine:1}); // graines qui tombent
  return 1}

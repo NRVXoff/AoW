@@ -33,7 +33,7 @@ const BAT={ferme:{n:'Ferme',e:'🌾',bois:50,or:0,t:9,req:0,d:'Débloque les agr
  grenier:{n:'Grenier',e:'🧺',bois:60,or:0,t:9,req:0,d:'Stocke la nourriture : réserve max 150 → 600.'},
  mare:{n:'Mare',e:'🎣',bois:40,or:0,t:7,req:0,d:'Un point d’eau poissonneux : débloque le pêcheur.'}};
 // BARRICADE (v1.12, nouveau système) : 3 niveaux. arch = places d'archers sur le rempart ; tour = places de gardes dans la tour au pied de la porte ; second = PV de la barricade de second plan
-const MUR=[null,{n:'Palissade en bois',bois:70,or:0,hp:700,t:9,arch:2},{n:'Palissade renforcée',bois:160,or:80,hp:1600,t:12,arch:3},{n:'Rempart de pierre',bois:240,or:260,hp:3000,t:16,arch:4,tour:2,second:1200}];
+const MUR=[null,{n:'Palissade en bois',bois:70,or:0,hp:700,t:9,arch:2},{n:'Palissade renforcée',bois:160,or:80,hp:1600,t:12,arch:3},{n:'Rempart de pierre',bois:240,or:260,hp:3000,t:16,arch:4,tour:2}]; // plus de barricade de second plan (chevaux de frise) : supprimée à la demande
 // min / max : où on peut poser la ligne (px devant la base) ; recul : la barricade de second plan est posée derrière le rempart ;
 // portee : bonus de portée des archers en hauteur ; protege : part des dégâts reçus par un archer sur le rempart ; breche : PV (part du max) à réparer pour refermer une brèche
 const BARR={min:200,max:1850,recul:340,devant:70,portee:60,protege:.5,breche:.3,

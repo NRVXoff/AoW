@@ -58,7 +58,10 @@ function epouvantails(X){const t=M.t||0;(SOLO?[0]:[0,1]).forEach(s=>{const E=epo
 
 // ---------- corbeaux ----------
 // points d'appui sur le toit de la grange (px du monde)
-function toitPoint(s){const F=S[s].bat.ferme,Fm=FERME,half=Fm.W/2+Fm.debord,lx=ORnd(-half*.75,half*.75),ly=-Fm.mur-Fm.toit*(1-Math.abs(lx)/half)+3;return[F.x+(s?-1:1)*lx,GY+PIED+ly]}
+// dessus du chaume de la grange, mesuré sur l'image (x depuis le centre, hauteur au-dessus du sol) : les corbeaux se posent SUR le toit, pas dans le vide
+const TOIT_G=[[8,162.5],[16,159.8],[24,156.2],[32,152.1],[40,150.3],[48,146.5],[56,141.8],[64,136.8],[72,131.6],[80,124.2]];
+function toitHaut(ax){for(let i=1;i<TOIT_G.length;i++){const[a,ha]=TOIT_G[i-1],[b,hb]=TOIT_G[i];if(ax<=b)return ha+(hb-ha)*Math.max(0,(ax-a)/(b-a))}return TOIT_G[TOIT_G.length-1][1]}
+function toitPoint(s){const F=S[s].bat.ferme,lx=(Math.random()<.5?-1:1)*ORnd(14,74),ly=-toitHaut(Math.abs(lx))+2.5;return[F.x+(s?-1:1)*lx,GY+PIED+ly]}
 function corbeauxMaj(dt){
  if(mode!='play'||fin)return;const s=0,F=fermeOK(s);
  corbT-=dt;if(F&&corbT<=0){corbT=ORnd(...CORB.attente);
@@ -70,7 +73,9 @@ function corbeauxMaj(dt){
  for(const c of CO){c.t+=dt;
   if(c.e=='vol'){const dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);c.face=Math.sign(dx)||c.face||1;if(d<4){c.e='pose';c.t=0;c.x=c.tx;c.y=c.ty}else{const v=Math.min(d,CORB.vit*dt);c.x+=dx/d*v;c.y+=dy/d*v+Math.sin(c.t*4+c.ph)*.3}}
   else if(c.e=='pose'){ // posé : sur le champ il picore et la récolte recule ; un fermier proche ou un épouvantail planté le font fuir
-   if(!c.toit){const p=parcs(c.s)[c.parc];if(c.pic=(Math.sin(c.t*2.6+c.ph)>-.2)){if(p&&p.g>=.25)p.g=Math.max(.25,p.g-CORB.mange*dt)}
+   if(!c.toit){const p=parcs(c.s)[c.parc];if(c.pic=(Math.sin(c.t*2.6+c.ph)>-.2)){if(p&&p.g>=.25)p.g=Math.max(.25,p.g-CORB.mange*dt)
+     const k=Math.floor(c.t*5+c.ph);if(k!==c.pk){c.pk=k;if(k%2==1&&!c.s&&mode=='play'){const f=c.face||1,cul=p&&p.g>.4; // chaque coup de bec : un peu de terre et des brins de la récolte volent
+      for(let q=0;q<3;q++)fx.push({x:c.x+f*8,y:GY,r:1.3+Math.random()*1.4,l:.35+Math.random()*.25,a:.95,c:q==0&&cul?(p.c=='ble'?'#e2bf55':'#6f9a3a'):'#6b4a2b',vx:f*(10+Math.random()*30)+(Math.random()-.5)*20,vy:-40-Math.random()*45,g:260})}}}
     if(un.some(u=>u.s==c.s&&u.job=='nour'&&u.hp>0&&!u.dedans&&Math.abs(u.x-c.x)<CORB.peur)||protege(c.s,c.parc<PSIDE?0:1))c.dur=0;
     if(Math.random()<dt*.4){c.x+=ORnd(-6,6);c.saut=.25}}
    if(c.saut)c.saut=Math.max(0,c.saut-dt);

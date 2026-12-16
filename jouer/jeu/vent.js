@@ -9,7 +9,14 @@ ang:0,L:[],
  attente:[9,22],       // secondes de calme entre deux rafales
  duree:[4,8],          // durée d'une rafale (s)
  tourne:[.35,5],       // vitesse des pales (rad/s) : au calme, en pleine rafale
- traits:7};           // traînées d'air par seconde en pleine rafale
+ traits:7,           // traînées d'air par seconde en pleine rafale
+ // selon la saison : le vent vient par ÉPISODES (quelques rafales rapprochées), puis s'arrête un bon moment.
+ // episode : durée d'une période venteuse (s) ; pause : calme total entre deux périodes ; attente/duree : entre et pendant les rafales d'une période
+ SAIS:[{episode:[20,40],pause:[90,180],attente:[6,14],duree:[4,7],calme:[.02,.07]},   // printemps : il passe un moment, puis plus rien longtemps
+       {episode:[12,25],pause:[120,220],attente:[8,16],duree:[3,6],calme:[.02,.06]},  // été : rare et court
+       null,                                                                           // automne : pas de vent, les nuages restent dans le ciel
+       {episode:[50,110],pause:[20,50],attente:[3,8],duree:[5,10],calme:[.08,.18]}],  // hiver : souvent là, souvent fort
+ ep:0,pause:null};
 
 const vRnd=(a,b)=>a+Math.random()*(b-a);
 const SVENT=new Audio('assets/son/vent.mp3');SVENT.loop=true;SVENT.preload='auto';
@@ -17,8 +24,13 @@ const vgv=typeof route=='function'?route(SVENT):null;
 const volVent=v=>{v=Math.max(0,Math.min(1,v));if(vgv)vgv.gain.value=v;else SVENT.volume=v};
 
 function ventMaj(dt){
- AIR.t-=dt;
- if(AIR.t<=0){if(AIR.cible>.3){AIR.cible=vRnd(...AIR.calme);AIR.t=vRnd(...AIR.attente)}else{AIR.cible=vRnd(...AIR.rafale);AIR.t=vRnd(...AIR.duree)}}
+ const Z=AIR.SAIS[typeof saisonI=='function'?saisonI():0];
+ if(!Z){AIR.cible=.015;AIR.ep=0;AIR.pause=null}                       // automne : air immobile
+ else{if(AIR.pause==null)AIR.pause=vRnd(...Z.pause)*.5;               // début de partie : un premier calme plus court
+  if(AIR.ep>0){AIR.ep-=dt;AIR.t-=dt;
+   if(AIR.t<=0){if(AIR.cible>.3){AIR.cible=vRnd(...Z.calme);AIR.t=vRnd(...Z.attente)}else{AIR.cible=vRnd(...AIR.rafale);AIR.t=vRnd(...Z.duree)}}
+   if(AIR.ep<=0){AIR.pause=vRnd(...Z.pause);if(AIR.cible>.3)AIR.cible=vRnd(...Z.calme)}}   // fin de la période venteuse
+  else{AIR.cible=Math.min(AIR.cible,Z.calme[0]);AIR.pause-=dt;if(AIR.pause<=0){AIR.ep=vRnd(...Z.episode);AIR.t=0;AIR.cible=Z.calme[1]}}}
  AIR.f+=(AIR.cible-AIR.f)*Math.min(1,dt*(AIR.cible>AIR.f?.9:.45)); // la rafale monte vite, retombe doucement
  AIR.ang+=dt*(AIR.tourne[0]+(AIR.tourne[1]-AIR.tourne[0])*AIR.f);
  // traînées d'air et feuilles, autour de la caméra

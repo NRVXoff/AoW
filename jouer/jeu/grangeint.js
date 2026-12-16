@@ -60,7 +60,7 @@ function boucleGI(n){if(!GI.vue)return;const dt=Math.max(0,Math.min(.1,(n-GI.lt)
  const L=dansGrange();giDessine(L,dt);
  const N=typeof nuit=='function'&&nuit(),hiv=L.some(u=>u.st=='abri'),sig=L.length+'|'+N+'|'+hiv+'|'+(S[0].nour|0);
  if(sig!=GI.sig){GI.sig=sig;const p=s=>`<span style="padding:3px 9px;background:#2a1d12cc;border:1px solid #e7c27a66;border-radius:6px">${s}</span>`;
-  GI.bar.innerHTML=p(`🌾 Réserve : ${S[0].nour|0} nourriture`)+p(hiv?(N?'❄️ hiver : ils dorment sur le foin':'❄️ hiver : rien ne pousse, ils rangent la grange'):'⬆ ils montent vider leur récolte sur le tas de foin');
+  GI.bar.innerHTML=p(`🌾 Réserve : ${S[0].nour|0} nourriture`)+p(N&&hiv?'🌙 la nuit : ils dorment sur le foin':hiv?(N?'❄️ hiver : ils dorment sur le foin':'❄️ hiver : rien ne pousse, ils rangent la grange'):'⬆ ils montent vider leur récolte sur le tas de foin');
   GI.t.innerHTML=`<span>🌾 Ferme · ${L.length} fermier${L.length>1?'s':''} à l’intérieur</span><span>Échap pour fermer</span>`}
  GI.raf=requestAnimationFrame(boucleGI)}
 function giDessine(L,dt){const X=GI.X,t=GI.tt,ob=typeof obsc=='function'?obsc():0;
@@ -79,7 +79,7 @@ function giDessine(L,dt){const X=GI.X,t=GI.tt,ob=typeof obsc=='function'?obsc():
   if(bouge){z.d=(z.d||0)+GIA.vit*dt;const L=n=='foin'?(F2I(F2FOIN[0]).width?F2FOIN:null):F2M;if(!L){n='foin'}else n=L[Math.floor(z.d/(F2.pas/F2.k*k)*16)%16]} // même cycle de marche que dehors (avec ou sans sac)
   const im=F2I(n);if(!im.width)continue;const a=z.ph=='entre'?Math.min(1,z.t*3):z.ph=='sort'?Math.min(1,Math.abs(z.x-GIA.porte)/60+.05):1,bob=0;
   X.save();X.globalAlpha=a*.8;X.fillStyle='rgba(0,0,0,.22)';X.beginPath();X.ellipse(z.x,z.y+2,n=='dort'?60:38,8,0,0,7);X.fill();X.globalAlpha=a;
-  X.translate(z.x,z.y+bob);X.scale(z.face||1,1);X.drawImage(im,-F2.ax*k,-F2.ay*k,im.width*k,im.height*k);X.restore();
+  X.translate(z.x,z.y+bob);X.scale(z.face||1,1);const kk=k*(n=='dort'?F2.dortK:1);X.drawImage(im,-F2.ax*kk,-F2.ay*kk,im.width*kk,im.height*kk);X.restore();
   if(z.ph=='vide'&&z.t>.4&&z.t<.9){for(let q=0;q<3;q++)GI.poussiere.push({x:z.x+40+Math.random()*30,y:z.y-70,vx:20+Math.random()*40,vy:-20+Math.random()*30,t:0,c:Math.random()<.5?'#e0b84e':'#c9973a'})} // foin qui tombe du sac
   if(z.dort){X.font='bold 34px system-ui';X.fillStyle=`rgba(230,230,255,${.6+.3*Math.sin(t*2+u.i)})`;X.fillText('z',z.x+30,z.y-70-8*Math.sin(t*1.5+u.i))}}
  // garde-corps de l'étage PAR-DESSUS les fermiers : ils sont derrière, comme dans une vraie grange
@@ -89,3 +89,10 @@ function giDessine(L,dt){const X=GI.X,t=GI.tt,ob=typeof obsc=='function'?obsc():
  // lueur des lanternes
  X.save();X.globalCompositeOperation='lighter';for(const[x,y]of GIA.lanternes){const fl=.85+.1*Math.sin(t*9+x),g=X.createRadialGradient(x,y,6,x,y,260);g.addColorStop(0,`rgba(255,170,70,${(.12+.18*ob)*fl})`);g.addColorStop(1,'rgba(255,130,40,0)');X.fillStyle=g;X.fillRect(x-260,y-260,520,520)}X.restore();
  if(ob>0){X.fillStyle=`rgba(8,10,28,${.3*ob})`;X.fillRect(0,0,GIA.W,GIA.H)}}
+// ---- « n/total » au-dessus de la grange quand des fermiers sont dedans (même pastille que les maisons, taille fixe à l'écran) ----
+{const od=M.onDraw;M.onDraw=(X,cam,vw)=>{od(X,cam,vw);if(typeof INT!='undefined'&&INT.vue)return;const F=S[0].bat.ferme;if(!F||!F.done||F.x<cam-200||F.x>cam+vw+200)return;
+ const T_=un.filter(u=>!u.s&&u.hp>0&&u.job=='nour'),n=T_.filter(u=>u.st=='abri'&&u.ab).length;if(!n)return;
+ const u=(M.cv.width/(M.cv.clientWidth||M.cv.width))/M.k,y=Math.max(GY+PIED-FERME.mur-FERME.toit-16*u,M.y0+78*u),t=n+'/'+T_.length,plein=n>=T_.length;
+ X.save();X.textAlign='center';X.textBaseline='middle';X.font='bold '+(13*u)+'px system-ui,sans-serif';const w=X.measureText(t).width+22*u,hh=19*u,x0=F.x-w/2;
+ X.fillStyle='rgba(22,15,9,.82)';X.strokeStyle=plein?'#ffb347':'#e7c27a';X.lineWidth=1.6*u;X.beginPath();X.roundRect(x0,y-hh/2,w,hh,6*u);X.fill();X.stroke();
+ X.fillStyle=plein?'#ffb347':'#fff';X.fillText(t,F.x+5*u,y+.5*u);X.fillStyle='#e7c27a';X.beginPath();X.arc(x0+8*u,y-2.5*u,2.6*u,0,7);X.fill();X.fillRect(x0+5*u,y+1*u,6*u,4*u);X.restore()}}

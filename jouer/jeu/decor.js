@@ -458,6 +458,7 @@ const bouton=(tab,act,lib,dis,pr)=>{const b=document.createElement('button');b.o
  else bouton(1,vague,()=>L('🚩 Envoyer la vague','🚩 Vague'),()=>!un.some(u=>u.s==0&&u.hp>0&&u.ty!='vill'&&u.ty!='sham'&&!u.ordre));
  bouton(2,()=>choixMaison(),()=>L(`🏠 Placer une maison · dès ${COUT_MAISON} 🪵`,`🏠 ${COUT_MAISON}🪵`),()=>s.mais.length>=MAISONS_MAX||s.bois<COUT_MAISON);
  bouton(2,()=>typeof bEpou=='function'&&bEpou(),()=>typeof labelEpou=='function'?labelEpou():'🎃',()=>!(typeof peutEpou=='function'&&peutEpou())); // épouvantail (jeu/oiseaux.js)
+ bouton(2,()=>typeof demolir=='function'&&demolir(),()=>typeof labelDem=='function'?labelDem():'🪓',()=>0); // démolir un bâtiment / annuler un chantier (jeu/demolir.js)
  bouton(2,bFeu,()=>L(`🔥 Feu de camp · ${FEU.bois} 🪵`,`🔥 ${FEU.bois}🪵`),()=>s.feux.length>=FEU.max||s.bois<FEU.bois);
  bouton(2,()=>ouvreForge(),()=>bati(0,'forge')?L('⚒️ Ouvrir la forge','⚒️ Forge'):L('🔒 Forge (à construire)','🔒⚒️'),()=>!bati(0,'forge'));
  Object.keys(BAT).forEach(k=>{const B=BAT[k];bouton(2,()=>bBat(k),()=>s.bat[k]?L(`✔ ${B.n}`,'✔'+B.e):s.t<B.req?L(`🔒 ${B.n} (${NOMS[B.req]})`,'🔒'+B.e):L(`${B.e} ${B.n} · ${cout(B.or,0,B.bois)}`,`${B.e} ${cout(B.or,0,B.bois)}`),()=>!!s.bat[k]||s.t<B.req||s.bois<B.bois||s.or<B.or)});

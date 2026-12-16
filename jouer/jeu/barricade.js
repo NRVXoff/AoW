@@ -17,8 +17,17 @@ const postesMur=s=>{const m=S[s].mur,R=MUR[m.lv];if(!R||m.ch&&!m.lv||m.hp<=0)ret
  return P};
 let PMC={t:-1,L:null};
 const posteMur=u=>{if(u.ty!='fron'||u.s||!u.arme||GARN.o!='tenir'||u.ordre||!murOK(0)||S[0].mur.hp<=0)return null;
- if(PMC.t!==T){PMC.t=T;const P=postesMur(0),L=un.filter(o=>!o.s&&o.ty=='fron'&&o.hp>0&&!o.dedans&&!o.ordre).sort((a,b)=>a.i-b.i);PMC.L=new Map(L.slice(0,P.length).map((o,k)=>[o,P[k]]))}
- return PMC.L.get(u)||null};
+ if(PMC.t!==T){PMC.t=T;const P=postesMur(0),L=un.filter(o=>!o.s&&o.ty=='fron'&&o.hp>0&&!o.dedans&&!o.ordre).sort((a,b)=>a.i-b.i);const pris=new Set(),M_=new Map();
+  for(const o of L)if(o.pk!=null&&o.pk<P.length&&!pris.has(o.pk)&&(o.surMur||o.grimpe)){pris.add(o.pk);M_.set(o,P[o.pk])} // déjà en haut ou en train de monter : il garde sa place
+  for(const o of L){if(M_.has(o))continue;let k=0;while(k<P.length&&pris.has(k))k++;if(k>=P.length){o.pk=null;continue}pris.add(k);o.pk=k;M_.set(o,P[k])}
+  PMC.L=M_}
+ const p=PMC.L.get(u)||null;if(p&&!(u.surMur||u.grimpe)&&!veutPoste(u))return null; // il ne monte que s'il va vraiment rester en haut
+ return p};
+// un archer reste (ou monte) sur le rempart seulement s'il y a du danger (ou pas de Tour de garde où rentrer) et qu'aucune arme ne l'attend à l'armurerie.
+// Même règle pour monter et pour redescendre : avant, il montait (poste libre) puis redescendait aussitôt (pas de danger), à l'infini.
+function veutPoste(u){const C=S[u.s].bat.caserne,garde=enDanger()||!C||!C.done;
+ const veutArme=!u.arme&&typeof depot=='function'&&depot(u.s)&&SOLD[u.ty]&&SOLD[u.ty].armes.slice(0,SOLD[u.ty].armes.indexOf(voulue(0,u.ty))+1).some(k=>(V(S[u.s]).stock[k]||0)>0);
+ return garde&&!veutArme}
 // ---------- obstacles ----------
 const obsDe=s=>S[s].obs||(S[s].obs=[]);
 const lentObs=u=>{const L=S[1-u.s]&&S[1-u.s].obs;if(!L||!L.length||u.ty=='vill')return 1;let k=1;for(const o of L)if(o.k=='fosse'&&Math.abs(u.x-o.x)<BARR.obst.fosse.larg/2)k=Math.min(k,u.ty=='dino'?BARR.obst.fosse.lentDino:BARR.obst.fosse.lent);return k};
@@ -129,7 +138,7 @@ function tourPierre(X,tx,y,pr,t,coupe){const T=GEO.tour,W=T.W,H=T.H*pr,x0=tx-W/2
   torche(X,tx,y-H*.55,t,.8);X.restore();X.save();X.globalAlpha=coupe;X.strokeStyle=COL.joint;X.lineWidth=2;X.strokeRect(x0+7,y-H+10,W-14,H-12);X.restore()}}
 function rempartPierre(X,x,d,G,pr,m,t,s){const W=G.W,H=G.H*pr,y=GY+4,tx=x-d*(W/2+GEO.tour.W/2+6);
  // la barricade de second plan, derrière (côté base)
- if(pr>=1&&(m.s2||0)>0)barricadeSecond(X,x-d*BARR.recul,t);
+ // (barricade de second plan supprimée)
  const coupe=m.coupe||0;tourPierre(X,tx,y,pr,t,coupe);
  if(m.lv&&m.hp<=0&&pr>=1){pierre(X,x-W/2,y-H*.3,W,H*.3,COL.pierre);gravats(X,x,W,COL.pierre);return}
  pierre(X,x-W/2,y-H,W,H,COL.pierre);X.fillStyle=COL.pierreF;X.fillRect(x-W/2-6,y-H,W+12,9);X.strokeStyle=COL.joint;X.strokeRect(x-W/2-6,y-H,W+12,9);creneaux(X,x-W/2,y-H,W,COL.pierre);
@@ -153,7 +162,7 @@ function murDessin(X,s){const b=S[s],m=b.mur,c=m.ch,x=murx0(s),d=b.dir,t=M.t;if(
  X.restore();
  if(m.lv&&m.hp>0){const k=m.hp<m.mx*.5?1-m.hp/(m.mx*.5):0;fissures(X,x,GY,Gd.W*.9,Gd.H*.85,k);fumee(X,x,Gd.W,Gd.H,m.hp<m.mx*.3?1-m.hp/(m.mx*.3):0,t)}
  if(m.lv&&!c&&(m.hp<m.mx||m.breche)){X.fillStyle='#0009';X.fillRect(x-30,GY-Gd.H-26,60,6);X.fillStyle=s?'#ff5d5d':'#4fd18b';X.fillRect(x-30,GY-Gd.H-26,60*Math.max(0,m.hp/m.mx),6);
-  if(m.lv>=3&&m.s2mx){X.fillStyle='#0009';X.fillRect(x-d*BARR.recul-20,GY-80,40,4);X.fillStyle='#e8c46a';X.fillRect(x-d*BARR.recul-20,GY-80,40*Math.max(0,(m.s2||0)/m.s2mx),4)}}}
+  if(0){X.fillStyle='#0009';X.fillRect(x-d*BARR.recul-20,GY-80,40,4);X.fillStyle='#e8c46a';X.fillRect(x-d*BARR.recul-20,GY-80,40*Math.max(0,(m.s2||0)/m.s2mx),4)}}}
 function obsDessin(X,s){const L=S[s].obs;if(!L)return;for(const o of L){const O=BARR.obst[o.k];X.save();
  if(o.k=='fosse'){X.fillStyle='#2a1a0e';X.beginPath();X.ellipse(o.x,GY+6,O.larg/2,9,0,0,7);X.fill();X.fillStyle='#4a3220';X.beginPath();X.ellipse(o.x,GY+4,O.larg/2-4,5,0,0,Math.PI,true);X.fill();X.strokeStyle='#5f4429';X.lineWidth=2;X.beginPath();X.ellipse(o.x,GY+6,O.larg/2,9,0,0,7);X.stroke()}
  else if(BOK('pieux')){const i=BOK('pieux'),us=(o.us??O.usure)/O.usure,h=(46)*(.6+.4*us),w=O.larg+14;X.translate(o.x,GY+4);if(S[s].dir<0)X.scale(-1,1);X.drawImage(i,-w/2,-h,w,h)}
@@ -193,9 +202,9 @@ function derriereMur(u){if(u.ty=='vill'||u.surMur||u.grimpe||u.boss)return null;
 // jusqu'à l'échelle (ou la porte de la tour), redescend, et seulement ensuite il repart. Renvoie 1 tant qu'il est occupé à descendre.
 function descMur(u,dt){if(!(u.surMur||(u.grimpe&&u.grimpe.bas)))return 0;const m=S[u.s].mur;
  if(!m||!m.lv||m.hp<=0){u.y=u.y0??GY;u.surMur=0;u.grimpe=null;return 0} // rempart détruit : il tombe avec
- const PM=typeof posteMur=='function'?posteMur(u):null,C=S[u.s].bat.caserne,garde=enDanger()||u.ordre||!C||!C.done;
- const veutArme=!u.arme&&typeof depot=='function'&&depot(u.s)&&SOLD[u.ty]&&SOLD[u.ty].armes.slice(0,SOLD[u.ty].armes.indexOf(voulue(0,u.ty))+1).some(k=>(V(S[u.s]).stock[k]||0)>0); // pas équipé alors que des armes l'attendent : il descend s'équiper
- if(PM&&garde&&!veutArme&&!u.grimpe)return 0; // il garde son poste
+ const PM=typeof posteMur=='function'?posteMur(u):null,reste=PM&&veutPoste(u);
+ u.libreT=reste?0:(u.libreT||0)+dt; // il attend 3 s sans danger avant de redescendre : pas de va-et-vient si l'alerte clignote
+ if(PM&&!u.grimpe&&(reste||u.libreT<3))return 0; // il garde son poste (sans poste du tout, ordre donné : il descend tout de suite)
  const ax=u.murAx??(PM?PM.ax:u.x);
  if(!u.grimpe){u.y=u.murY??u.y;if(!va(u,ax,dt))return 1;u.grimpe={t:0,bas:1,tour:u.murTour,y0:u.y,yb:u.y0??GY}}
  const G=u.grimpe,k0=Math.min(1,G.t);G.t+=dt/(G.tour?3.2:1.5);const k=Math.min(1,G.t);u.y=G.y0+(G.yb-G.y0)*k;u.etat='marche';
