@@ -1,7 +1,7 @@
 // ===== CONSEILLER (v1.12) : petites indications sur le côté gauche, façon Age of Empires =====
 // Non invasif : 3 conseils au maximum, sous le bandeau des salves, mis à jour chaque seconde. Clic = ouvre le bon menu.
 // Chaque règle : [priorité, test, icône, texte, action au clic]. La priorité la plus basse passe en premier.
-const CONSEIL={max:3,orBeaucoup:600,boisPeu:15,pvBas:.5};
+const CONSEIL={max:3,orBeaucoup:600,boisPeu:15,pvBas:.5,stockPres:.8};
 // Appel anticipé d'une salve : bonus d'or = secondes gagnées × BONUS_APPEL
 const BONUS_APPEL=.4;
 const bonusAppel=()=>SOLO&&SV.n<SV.liste.length&&!SV.file.length&&!SV.enc?Math.round(Math.max(0,SV.t)*BONUS_APPEL):0;
@@ -26,6 +26,10 @@ const conseils=()=>{
  add(11,bati(0,'ferme')&&!bati(0,'grenier')&&!b.bat.grenier&&(b.gStock||0)>4,'🥕','Tes légumes pourrissent dans la grange : construis un grenier',ouvre(2));
  add(9,typeof CO!='undefined'&&CO.some(c=>c.e=='pose'&&!c.toit),'🐦','Des corbeaux mangent tes récoltes : plante un épouvantail',ouvre(2));
  add(13,typeof capNour=='function'&&b.nour>=capNour(0),'🌾',bati(0,'grenier')?'Grenier plein : dépense la nourriture (Armée, Entraînement)':'Nourriture au maximum : construis un grenier',bati(0,'grenier')?ouvre(1):ouvre(2));
+ // stockage : la base seule ne garde pas grand-chose ; on prévient AVANT que ce soit plein (CONSEIL.stockPres : part de la limite)
+ if(typeof capRes=='function'&&typeof entrepots=='function'){const ent=entrepots(0).some(h=>h.done),pres=['bois','or','fer','argent'].filter(r=>(b[r]||0)>=capRes(0,r)*CONSEIL.stockPres),nm={bois:'bois',or:'or',fer:'fer',argent:'argent'};
+  add(3.5,!ent&&pres.length,'📦',(pres.some(r=>(b[r]||0)>=capRes(0,r)-1)?'Base pleine':'Base presque pleine')+' ('+pres.map(r=>nm[r]).join(', ')+') : construis un entrepôt pour stocker plus',ouvre(2));
+  add(3.6,ent&&pres.some(r=>(b[r]||0)>=capRes(0,r)-1),'📦','Entrepôt plein ('+pres.filter(r=>(b[r]||0)>=capRes(0,r)-1).map(r=>nm[r]).join(', ')+') : agrandis-le ou dépense',ouvre(2))}
  add(14,b.bois<CONSEIL.boisPeu&&vil('bois')<2,'🪵','Bois presque vide : engage un bûcheron de plus',ouvre(0));
  add(15,COUT_UP[b.t]!=null&&b.bois>=COUT_UP[b.t]&&b.or>=COUT_UP_OR[b.t],'🏰','Tu peux agrandir ta base (U)',ouvre(2));
  add(16,bati(0,'forge')&&b.or>=CONSEIL.orBeaucoup&&Object.keys(UPK).some(k=>{const c=coutUp(0,k);return c&&assez(0,c)}),'💰','Beaucoup d’or : améliore à la Forge',forge);

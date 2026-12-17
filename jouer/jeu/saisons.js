@@ -50,8 +50,8 @@ const meteoDraw=(X,cam,vw,y0,y1)=>{if(sn<=0&&pl_<=0&&!spl.some(a=>a.t<SPLD))retu
   else{X.strokeStyle='rgba(200,222,255,.8)';X.lineWidth=1;X.beginPath();for(let i=0;i<n;i++){if(gou.y[i]<y0)continue;const x=cam+gou.x[i]*vw;X.moveTo(x,gou.y[i]);X.lineTo(x-3,gou.y[i]-14)}X.stroke()}
   const E=ECL.map(im),O=OND.map(im);
   for(const a of spl){if(a.t>=SPLD)continue;const x=cam+a.x*vw;
-   if(E[0]){if(a.t<.3){const f=Math.min(3,Math.floor(a.t/.3*4)),e=E[f],ew=14*a.k,eh=ew*e.height/e.width;X.globalAlpha=.85;X.drawImage(e,x-ew/2,a.y-eh+1,ew,eh)}   // couronne d'éclaboussure en 4 temps
-    if(a.o&&O[0]){const k=a.t/SPLD,f=Math.min(3,Math.floor(k*4)),o=O[f],ow=(8+12*k)*a.k,oh=ow*o.height/o.width;X.globalAlpha=(1-k)*.55;X.drawImage(o,x-ow/2,a.y-oh/2+1,ow,oh)}} // onde dans la flaque
+   if(E[0]){if(a.t<.3){const f=Math.min(3,Math.floor(a.t/.3*4)),e=E[f]||E[0],ew=14*a.k,eh=ew*e.height/e.width;X.globalAlpha=.85;X.drawImage(e,x-ew/2,a.y-eh+1,ew,eh)}   // couronne d'éclaboussure en 4 temps
+    if(a.o&&O[0]){const k=a.t/SPLD,f=Math.min(3,Math.floor(k*4)),o=O[f]||O[0],ow=(8+12*k)*a.k,oh=ow*o.height/o.width;X.globalAlpha=(1-k)*.55;X.drawImage(o,x-ow/2,a.y-oh/2+1,ow,oh)}} // onde dans la flaque
    else if(a.t<.5){const k=a.t/.5;X.globalAlpha=(1-k)*.8;X.strokeStyle='#cfe4ff';X.lineWidth=1;X.beginPath();X.ellipse(x,a.y,2+8*k*a.k,1+2.6*k*a.k,0,0,7);X.stroke()}
    X.globalAlpha=1}
   if(typeof gouttieres=='function')gouttieres(X,cam,vw,t)}

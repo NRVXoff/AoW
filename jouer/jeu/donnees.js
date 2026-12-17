@@ -24,7 +24,8 @@ const COUT_MAISON=MAISON[1].bois,MAISONS_MAX=8,POP_BASE=6; // COUT_MAISON : prix
 // Fixes : la mine, les deux forêts (arbres, arbres2), la base et la barricade devant elle.
 // v1.12 : la base est au milieu, dans la clairière entre les deux forêts ; entre la base et la barricade on construit ce qu'on veut (maisons, tour de garde...).
 // front = ancienne place de la base : le nuage ennemi reste à la même distance. mur = distance par défaut de la barricade devant la base.
-const POSITIONS={forge:288,ecurie:581,hutte:862,caserne:1204,ferme:1580,champ:1900,maisons:[2130,2370,2610,2850,3090,3330],mine:3594,armurerie:5420,grenier:3440,mare:5600,arbres:[3799,3904,4009,4114,4219,4324],arbres2:[4900,5015,5130,5245],base:4620,front:5576,mur:1246};
+const POSITIONS={forge:288,ecurie:581,hutte:862,caserne:1204,ferme:1580,champ:1900,maisons:[2130,2370,2610,2850,3090,3330],mine:3594,armurerie:5420,grenier:3440,mare:5600,arbres:[3799,3904,4009,4114,4219,4324],arbres2:[4900,5015,5130,5245],arbres0:[900,1010,1120,1230,1500,1610,1720,1830,2150,2260,2370,2480,2800,2910,3020,3130,3240], // arbres0 : la grande forêt de gauche (v1.12), présente dès le début
+base:4620,front:5576,mur:1246};
 // bâtiments : coût, t = nombre de coups de marteau pour le construire, étape de base requise (req), ce qu'ils débloquent
 const BAT={ferme:{n:'Ferme',e:'🌾',bois:50,or:0,t:9,req:0,d:'Débloque les agriculteurs et la nourriture.'},caserne:{n:'Tour de garde',e:'⚔️',bois:70,or:0,t:10,req:0,d:'Débloque les Mennadir et les Hadlathen.'},
  hutte:{n:'Hutte du chaman',e:'🔮',bois:90,or:40,t:10,req:1,d:'Débloque les Musnion.'},ecurie:{n:'Écurie',e:'🦖',bois:130,or:70,t:12,req:2,d:'Débloque le cavalier : les Rochamnay.'},

@@ -1,21 +1,40 @@
 // ===== AoW – habillage : intro Haine-Gine, chargement, menus, sauvegardes, options, sons, cinématique =====
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const OPT=Object.assign({mus:.35,sfx:.6,clo:.3,amb:.35,ui:1,q:MOB?1:2,dif:1.1,fs:1},jget('aow_opt',{}));
+const OPT=Object.assign({mus:.5,sfx:.6,clo:.3,amb:.35,ui:1,q:MOB?1:2,dif:1.1,fs:1},jget('aow_opt',{}));
 let cur=-1,nm='',from='main',mute=0,pist='',vg=null,cb=0,cbT=0,mxInit=0; // cb : 1 tant que des ennemis sont là (musique de combat) ; mxInit : première image d'une partie
 const setMode=m=>{mode=m;document.body.dataset.m=m};
 // ---------- musique : AUCUNE pendant l'intro et le chargement ; menus = écran principal ; cinématique = bande annonce ; partie = musique de combat ----------
 const OST_BOSS='assets/son/ost-final-boss.mp3'; // OST du boss « Final Boss », jouée en boucle tant que le boss est en vie (vide = la musique de combat continue)
 const BOSSM=new Audio(OST_BOSS||undefined),MUS=new Audio(),TIR=new Audio('assets/son/tir-tour.mp3'),COM=new Audio('assets/son/combat.mp3'),CLOCHE=new Audio('assets/son/cloche.mp3');MUS.loop=true;COM.loop=true;COM.preload='auto';BOSSM.loop=true;BOSSM.preload='auto'; // COM : musique de combat, rejouée en boucle tant qu'il reste des ennemis ; CLOCHE : alarme d'une salve
-const PISTES={trailer:'assets/musique-bande-annonce.mp3',menu:'assets/musique-menu.mp3',jeu:['assets/musique.mp3','assets/musique-2.mp3','assets/musique-3.mp3','assets/musique-4.mp3']};let dern='';
-const auHasard=()=>{const L=PISTES.jeu.filter(x=>x!=dern);return dern=L[Math.floor(Math.random()*L.length)]}; // en partie : 4 musiques tirées au hasard, jamais deux fois la même de suite
-MUS.onended=()=>{if(pist=='jeu'&&!cb){MUS.src=auHasard();MUS.play().catch(()=>{})}};
+const PISTES={trailer:'assets/musique-bande-annonce.mp3',menu:'assets/musique-menu.mp3',jeu:['assets/musique.mp3','assets/musique-2.mp3','assets/musique-3.mp3','assets/musique-4.mp3','assets/musique-5.mp3']};let dern='';
+// en partie : la playlist est mélangée, chaque musique passe UNE fois, puis on remélange et ça recommence (jamais deux fois la même à la suite)
+let PLAYL=[];const auHasard=()=>{if(!PLAYL.length){PLAYL=PISTES.jeu.slice().sort(()=>Math.random()-.5);if(PLAYL.length>1&&PLAYL[PLAYL.length-1]==dern)PLAYL.unshift(PLAYL.pop())}return dern=PLAYL.pop()};
+// enchaînement des musiques en douceur (façon Spotify) : la fin de chaque morceau s'éteint en fondu, un court silence, puis le suivant monte doucement
+const MFON={fin:6,debut:5,silence:.8}; // secondes : fondu de fin, fondu de début, silence entre deux morceaux
+MUS.addEventListener('loadstart',()=>{MUS._fin=0});
+setInterval(()=>{if(pist!='jeu'||cb||MUS.paused||!isFinite(MUS.duration)||MUS._fin)return;const r=MUS.duration-MUS.currentTime;if(r>0&&r<=MFON.fin){MUS._fin=1;fondu(MUS,vg,0,Math.max(.5,r-.25))}},250);
+MUS.onended=()=>{if(pist=='jeu'&&!cb)setTimeout(()=>{if(pist=='jeu'&&!cb&&MUS.paused){MUS.src=auHasard();MUS._k=0;MUS._to=null;mixV(MUS,vg);MUS.play().catch(()=>{});fondu(MUS,vg,1,MFON.debut)}},MFON.silence*1000)};
+MUS.onerror=()=>{if(pist=='jeu'&&!cb)setTimeout(()=>{if(pist=='jeu'&&!cb){MUS.src=auHasard();MUS.play().catch(()=>{})}},500)}; // fichier illisible : on passe à la suivante au lieu de rester muet
+// garde-fou : en partie, hors combat et hors boss, si la musique s'est arrêtée (coupée, fondu resté à zéro, lecture bloquée), elle repart sur la suivante
+let musT=0,musPos=-1;setInterval(()=>{if(pist!='jeu'||typeof mode=='undefined'||mode!='play'||cb||bm||mute||document.hidden||OPT.mus<=0){musT=0;return}
+ const bloque=!MUS.paused&&MUS.currentTime===musPos;musPos=MUS.currentTime;
+ if(MUS.paused||(MUS._to==null&&(MUS._k??1)<.05)||bloque)musT+=1.5;else musT=0;
+ if(musT>=3){musT=0;AC.resume?.();reprendAmbiance()}},1500);
 const AC=new(window.AudioContext||window.webkitAudioContext)();
 const route=el=>{if(MOB&&!location.protocol.startsWith('file')){const g=AC.createGain();AC.createMediaElementSource(el).connect(g).connect(AC.destination);return g}return null}; // iOS ignore audio.volume : on passe par WebAudio
 vg=route(MUS);const vgc=route(COM),vgb=route(CLOCHE),vgx=route(BOSSM);
 // ambiance d'oiseaux (très calme) : en fond pendant la partie, PAR-DESSUS la musique, réglage à part (Options > Ambiance)
 const AMB=new Audio('assets/son/ambiance-oiseaux.mp3');AMB.loop=true;AMB.preload='auto';const vga=route(AMB);
-const volAmb=()=>{const v=Math.max(0,Math.min(1,OPT.amb));if(vga)vga.gain.value=v;else AMB.volume=v};
-setInterval(()=>{const on=pist=='jeu'&&typeof mode!='undefined'&&mode=='play'&&!mute&&OPT.amb>0;if(on&&AMB.paused){AC.resume?.();volAmb();AMB.play().catch(()=>{})}else if(!on&&!AMB.paused)AMB.pause()},400);
+const AMB_K=.4; // les bruits d'ambiance (oiseaux, vent) passent SOUS la musique : à curseurs égaux, ils sont ~8 dB plus bas
+// les bruits du terrain baissent quand on dézoome (vu de loin, on ne les entend presque plus) : 1 au zoom normal, 0.1 tout dézoomé
+const ambZoom=()=>{const z=typeof M!='undefined'&&M.z!=null?M.z:.7;return .1+.9*Math.max(0,Math.min(1,(z-.3)/(.7-.3)))};
+// hiver : les oiseaux se font rares, un vent d'hiver prend leur place (fondu doux au changement de saison)
+const VHIV=new Audio('assets/son/vent-hiver.mp3');VHIV.loop=true;VHIV.preload='auto';const vgh=route(VHIV);const AMBS={o:1,h:0,hiv:.9}; // hiv : volume du vent d'hiver
+const volAmb=()=>{const b=Math.max(0,Math.min(1,OPT.amb))*AMB_K*ambZoom(),v=b*AMBS.o,h=Math.min(1,b*AMBS.h*AMBS.hiv);if(vga)vga.gain.value=v;else AMB.volume=Math.min(1,v);if(vgh)vgh.gain.value=h;else VHIV.volume=h};
+setInterval(()=>{const on=pist=='jeu'&&typeof mode!='undefined'&&mode=='play'&&!mute&&OPT.amb>0,hiv=typeof saisonI=='function'&&saisonI()==3;
+ AMBS.o+=((hiv?.12:1)-AMBS.o)*.06;AMBS.h+=((hiv?1:0)-AMBS.h)*.06;volAmb();
+ if(on&&AMB.paused){AC.resume?.();AMB.play().catch(()=>{})}else if(!on&&!AMB.paused)AMB.pause();
+ if(on&&AMBS.h>.01&&VHIV.paused){AC.resume?.();VHIV.play().catch(()=>{})}else if((!on||AMBS.h<=.01)&&!VHIV.paused)VHIV.pause()},200);
 // taille de l'interface (comme Minecraft) : Petite / Normale / Grande / Très grande
 const UI_T=[[.85,'Petite'],[1,'Normale'],[1.2,'Grande'],[1.4,'Très grande']];
 // la barre du haut ne doit jamais sortir de l'écran : si elle ne tient pas à la taille choisie, elle grossit juste ce qu'elle peut
@@ -28,9 +47,9 @@ const volCloche=()=>{const v=Math.max(0,Math.min(1,OPT.clo));if(vgb)vgb.gain.val
 const mixV=(el,g)=>{const v=Math.max(0,Math.min(1,OPT.mus*(el._k??1)));if(g)g.gain.value=v;else el.volume=v};
 function fondu(el,g,to,sec,fin){el._to=to;el._g=g;el._r=Math.abs(to-(el._k??1))/Math.max(.05,sec);el._f=fin}
 setInterval(()=>{for(const el of[MUS,COM,BOSSM]){if(el._to==null)continue;const k=el._k??1,d=el._to-k,st=el._r*.05;if(Math.abs(d)<=st){el._k=el._to;el._to=null;mixV(el,el._g);const f=el._f;el._f=null;f&&f()}else{el._k=k+Math.sign(d)*st;mixV(el,el._g)}}},50);
-const setTrack=n=>{if(pist==n)return Promise.resolve(1);if(pist=='jeu')mixStop();pist=n;if(n=='jeu')mxInit=1;MUS._k=1;MUS._to=null;MUS.loop=n!='jeu';MUS.src=n=='jeu'?auHasard():PISTES[n];mixV(MUS,vg);return MUS.play().then(()=>1,()=>0)};
+const setTrack=n=>{if(pist==n)return Promise.resolve(1);if(pist=='jeu')mixStop();pist=n;if(n=='jeu')mxInit=1;MUS._k=n=='jeu'?0:1;MUS._to=null;MUS.loop=n!='jeu';MUS.src=n=='jeu'?auHasard():PISTES[n];mixV(MUS,vg);if(n=='jeu')fondu(MUS,vg,1,MFON.debut);return MUS.play().then(()=>1,()=>0)};
 const music=()=>{AC.resume?.();if(pist&&MUS.paused&&!cb)MUS.play().catch(()=>{})};
-const tmute=()=>{mute=!mute;MUS.muted=COM.muted=CLOCHE.muted=BOSSM.muted=mute;$('mu').textContent=mute?'🔇':'🔊'};
+const tmute=()=>{mute=!mute;MUS.muted=COM.muted=CLOCHE.muted=BOSSM.muted=VHIV.muted=mute;$('mu').textContent=mute?'🔇':'🔊'};
 const applyOpt=()=>{M.dprMax=[1,1.5,2][OPT.q]||2;Anim.Rig.ecran=OPT.q==0?12:8;M.resize(); // qualité basse : personnages découpés en cellules plus grandes (plus léger)
  mixV(MUS,vg);mixV(COM,vgc);mixV(BOSSM,vgx);volCloche();volAmb();document.documentElement.style.setProperty('--ui',OPT.ui||1);zoomTop();jset('aow_opt',OPT)};
 // ---------- ambiance de combat ----------
@@ -45,7 +64,7 @@ function mixer(pres,bo){if(pist!='jeu')return;
 function alerte(){cb=1;fondu(MUS,vg,0,.5,()=>{if(cb)MUS.pause()});if(!mute){CLOCHE.currentTime=0;volCloche();CLOCHE.play().catch(()=>{})}clearTimeout(cbT);cbT=setTimeout(lanceCombat,VAGUE_SON.cloche*1000)}
 function lanceCombat(){if(!cb||bm)return;COM._k=0;COM._to=null;mixV(COM,vgc);COM.currentTime=0;COM.play().catch(()=>{});fondu(COM,vgc,1,2.5)}
 function finCombat(){cb=0;clearTimeout(cbT);fondu(COM,vgc,0,1.8,()=>{if(!cb)COM.pause()});reprendAmbiance()}
-function reprendAmbiance(){if(pist!='jeu')return;MUS.src=auHasard();MUS._k=0;mixV(MUS,vg);MUS.play().catch(()=>{});fondu(MUS,vg,1,3)}
+function reprendAmbiance(){if(pist!='jeu')return;MUS.src=auHasard();MUS._k=0;mixV(MUS,vg);MUS.play().catch(()=>{});fondu(MUS,vg,1,MFON.debut)}
 function mixStop(){cb=0;bm=0;BOSSM.pause();BOSSM._to=null;clearTimeout(cbT);COM.pause();COM._to=null;CLOCHE.pause();MUS._k=1;MUS._to=null;howStop()}
 function mixReset(){const was=cb||MUS.paused;mixStop();if(pist=='jeu'&&was)reprendAmbiance()} // nouvelle partie : plus d'ennemis, retour à l'ambiance
 // ---------- hurlement des ennemis : un « bloc invisible » suit le groupe ; le son vient de lui (volume = distance à la caméra, stéréo = de quel côté il est) ----------
@@ -85,9 +104,9 @@ const SL=()=>jget('aow2_slots',[null,null,null]),stamp=()=>new Date().toLocaleDa
 const nu=h=>({...h,u:null});
 function snap(){return{v:8,SV,ZC,T,TO,SO:typeof SO!='undefined'?SO:0,ai,raid,S:S.map(b=>({...b,mais:b.mais.map(nu),bat:Object.fromEntries(Object.entries(b.bat).map(([k,h])=>[k,nu(h)])),mur:{...b.mur,ch:b.mur.ch?nu(b.mur.ch):null}})),nd:nd.map(n=>({...n})),rase:RASE.slice(),
  un:un.filter(u=>u.hp>0).map(u=>{let ch=null;if(u.ch)S.forEach((b,i)=>{const k=b.mais.indexOf(u.ch);if(k>=0)ch=[i,'m',k];else if(b.mur.ch===u.ch)ch=[i,'r',0];else if(b.bat[u.ch.k]===u.ch)ch=[i,'b',u.ch.k]});return{...u,nd:u.nd?nd.indexOf(u.nd):-1,ch,dom:u.dom==='sol'?'sol':u.dom?S[u.s].mais.indexOf(u.dom):-1}})}}
-function restore(z){cineStop(1);ARCH=[[],[]];S.forEach((b,i)=>Object.assign(b,{fer:0,argent:0,up:{},feux:[]},z.S[i]));nd=z.nd;if(typeof carteV2=='function')carteV2();decorInit(z.rase||rasesDeBatiments());un=z.un.map(u=>{u.nd=u.nd>=0?nd[u.nd]:null;const c=u.ch;u.ch=c?(c[1]=='m'?S[c[0]].mais[c[2]]:c[1]=='r'?S[c[0]].mur.ch:S[c[0]].bat[c[2]]):null;if(u.ch)u.ch.u=u;u.dom=u.dom==='sol'?'sol':u.dom>=0?S[u.s].mais[u.dom]:null;return u});T=z.T;TO=z.TO||0;if(typeof SO!='undefined'){SO=z.SO||0;MT.t=null}if(z.SV)SV=z.SV;ZC=z.ZC||0;if(SOLO){S[1].bx=NUAGE+hw(1);S[1].hp=S[1].mx=1e9}ai=z.ai;raid=z.raid;tx=[];fx=[];mt=[];pj=[];pl=[];fin=0;$('fin').style.display='none';M.vers(S[0].bx-150)}
+function restore(z){cineStop(1);ARCH=[[],[]];S.forEach((b,i)=>Object.assign(b,{fer:0,argent:0,up:{},feux:[]},z.S[i]));nd=z.nd;if(typeof carteV2=='function')carteV2();decorInit(z.rase||rasesDeBatiments());un=z.un.map(u=>{u.nd=u.nd>=0?nd[u.nd]:null;const c=u.ch;u.ch=c?(c[1]=='m'?S[c[0]].mais[c[2]]:c[1]=='r'?S[c[0]].mur.ch:S[c[0]].bat[c[2]]):null;if(u.ch)u.ch.u=u;u.dom=u.dom==='sol'?'sol':u.dom>=0?S[u.s].mais[u.dom]:null;return u});T=z.T;TO=z.TO||0;if(typeof SO!='undefined'){SO=z.SO||0;MT.t=null;if(typeof orageReset=='function')orageReset()}if(z.SV)SV=z.SV;ZC=z.ZC||0;if(SOLO){S[1].bx=NUAGE+hw(1);S[1].hp=S[1].mx=1e9}ai=z.ai;raid=z.raid;tx=[];fx=[];mt=[];pj=[];pl=[];fin=0;$('fin').style.display='none';M.vers(S[0].bx-150)}
 function saveBattle(){if(cur<0||(mode!='play'&&mode!='pause'))return;const a=SL(),p=a[cur];if(!p)return;p.battle=fin?null:snap();p.best=Math.max(p.best||0,S[0].t);p.last=stamp();jset('aow2_slots',a)}
-function reset(){cineStop(1);if(typeof bilanReset=='function')bilanReset();mixReset();ARCH=[[],[]];for(const k in CH)CH[k]=0;window.POPX=0;S.forEach(b=>Object.assign(b,{hp:2000,mx:2000,t:0,or:DEPART.or,bois:DEPART.bois,nour:DEPART.nour,fer:0,argent:0,up:{},fc:0,tc:0,arc:0,mais:[],feux:[],obs:[],bat:{},exp:0,mur:{lv:0,hp:0,mx:0,ouv:0,ch:null}}));un=[];tx=[];fx=[];mt=[];pj=[];pl=[];T=0;TO=0;if(typeof SO!='undefined'){const r=Math.random();SO=r<.02?3:Math.floor(r*3.06)%3;MT.t=null;MT.on=0}fin=0;ai=2;raid=45;monde();for(const j of DEPART.vill){mk(0,'vill',j);if(!SOLO)mk(1,'vill',j)}salveReset();$('fin').style.display='none';M.vers(S[0].bx-150)}
+function reset(){cineStop(1);if(typeof bilanReset=='function')bilanReset();mixReset();ARCH=[[],[]];for(const k in CH)CH[k]=0;window.POPX=0;S.forEach(b=>Object.assign(b,{hp:2000,mx:2000,t:0,or:DEPART.or,bois:DEPART.bois,nour:DEPART.nour,fer:0,argent:0,up:{},fc:0,tc:0,arc:0,mais:[],feux:[],obs:[],bat:{},exp:0,mur:{lv:0,hp:0,mx:0,ouv:0,ch:null}}));un=[];tx=[];fx=[];mt=[];pj=[];pl=[];T=0;TO=0;if(typeof SO!='undefined'){const r=Math.random();SO=r<.02?3:Math.floor(r*3.06)%3;MT.t=null;if(typeof orageReset=='function')orageReset();MT.on=0}fin=0;ai=2;raid=45;monde();for(const j of DEPART.vill){mk(0,'vill',j);if(!SOLO)mk(1,'vill',j)}salveReset();$('fin').style.display='none';M.vers(S[0].bx-150)}
 let gagnee=-1;
 function endGame(i){if(cb)finCombat();howStop();cineStop(1);gagnee=-1;if(SOLO&&i&&SV.bossMort){valideZone(ZC);gagnee=ZC} // la zone n'est validée que si le boss est vaincu
  if(gagnee>=0&&FIN_CINE[gagnee]&&!endGame.vu){endGame.vu=1;return cineSeq(FIN_CINE[gagnee],()=>endGame(i))}endGame.vu=0;
@@ -143,7 +162,7 @@ const SC={
  pause:()=>`<h2>Pause</h2><p class="m">Partie sauvegardée automatiquement</p>`+btn('▶ Reprendre','play()')+btn('↻ Recommencer','again()')+btn('⚙ Options',"go('options')")+btn('📖 Didacticiel','play();setTimeout(tuto,150)')+(SOLO?btn('🗺 Abandonner la zone','abandon()'):'')+btn('💾 Sauvegarder et quitter','quit()')+(WIN?'':btn('🛠 Admin','adminMob()')),
  chars:()=>`<h2>Personnages</h2><div class="cards">`+['guer','fron','dino','sham'].map(k=>{const D=TY[k];return carte(D.img,D.n,`${D.r} · ${D.c} 💰 ${D.nr} 🌾 · ${BAT[D.bat].n}`,DESC[k])}).join('')+carte(PNJ.bucheron.idle.f,'Bûcheron','Villageois · 25 💰','Coupe les arbres et livre le bois à la base.')+carte(PNJ.mineur.idle.f,'Mineur','Villageois · 25 💰','Descend dans la grotte et remonte l’or. Plus il creuse, plus la galerie s’allonge.')+carte('assets/fermier2/f_idle.webp','Agriculteur','Villageois · 25 💰 · Ferme','Cultive le champ et rapporte la nourriture. Il arrive avec une houe ou une pelle, au hasard.')+`</div>`+home,
  about:()=>`<h2>À propos</h2><img src="assets/intro/haine-gine.svg" alt="Haine-Gine" style="height:9rem;object-fit:contain"><p>Développé par <b>${EDIT.alias}</b> (${EDIT.nom}), créateur de contenu sur ${EDIT.plateformes}.</p><p><a href="https://www.twitch.tv/hainervexxlemr" target="_blank" rel="noopener" style="color:#ffe7a6">twitch.tv/hainervexxlemr</a></p><p>« ${EDIT.slogan} »</p><p class="m">Moteur graphique Haine-Gine, développé à l'aide de l'IA. Inspiré du jeu Flash Age of War. Personnages et décors originaux créés pour ce projet. Version ${EDIT.version}.</p><p class="m"><b>Musiques</b> · « Ale and Anecdotes » par Darren Curtis · « Lands » par Alex-Productions (alexproductionsnocopyright) · « Village Consort » (Medieval Song, No Copyright Music)</p>`+home};
-function go(s){if(HW.ch)HW.ch.g.gain.setTargetAtTime(0,AC.currentTime,.05);fermeForge();fermeArmu();annulePose();$('carte').hidden=true;if(s=='options')from=mode;if(s=='pause')saveBattle();const p=s=='pause'||(s=='options'&&from=='pause');if(!p)setTrack('menu');setMode(p?'pause':'menu');ov.hidden=false;ov.classList.toggle('pz',p);bx.innerHTML=SC[s]()}
+function go(s){if(HW.ch)HW.ch.g.gain.setTargetAtTime(0,AC.currentTime,.05);fermeForge();fermeArmu();annulePose();$('carte').hidden=true;if(s=='options')from=mode;if(s=='pause')saveBattle();const p=s=='pause'||s=='aides'||(s=='options'&&from=='pause');if(!p)setTrack('menu');setMode(p?'pause':'menu');ov.hidden=false;ov.classList.toggle('pz',p);bx.innerHTML=SC[s]()}
 function play(){$('carte').hidden=true;$('tri').hidden=true;annulePose();fermeForge();fermeArmu();setMode('play');ov.hidden=true;setTrack('jeu');music()}
 function pause(){if(mode=='play')go('pause');else if(mode=='pause')play()}
 const finCarte=()=>{saveBattle();ouvreCarte(gagnee);gagnee=-1},abandon=()=>{const a=SL();if(a[cur]){a[cur].battle=null;jset('aow2_slots',a)}ouvreCarte()};
@@ -167,10 +186,10 @@ function rendu(){const d=$('tri'),sc=d.scrollTop;d.innerHTML=WIN?'<b>Admin / Tes
  TRI.forEach(([n,a])=>{const b=document.createElement('button'),t=typeof a=='string';b.textContent=n;if(t&&CH[a])b.className='on';b.onclick=()=>{if(t){CH[a]=CH[a]?0:1;b.classList.toggle('on',!!CH[a])}else a();hud()};d.appendChild(b)});
  titreA(d,'Saison');SAIS.forEach((q,i)=>btnA(d,q.e+' '+q.n,FORCE.sais===i,()=>FORCE.sais=i));btnA(d,'Calendrier auto',FORCE.sais==null,()=>FORCE.sais=null);
  titreA(d,'Météo');btnA(d,'Pluie ON',FORCE.pluie===1,()=>FORCE.pluie=1);btnA(d,'Pluie OFF',FORCE.pluie===0,()=>FORCE.pluie=0);btnA(d,'Pluie auto',FORCE.pluie==null,()=>FORCE.pluie=null);btnA(d,'Neige ON',FORCE.neige===1,()=>FORCE.neige=1);btnA(d,'Neige OFF',FORCE.neige===0,()=>FORCE.neige=0);btnA(d,'Neige auto',FORCE.neige==null,()=>FORCE.neige=null);
- titreA(d,'Ciel et chaleur');btnA(d,'Nuages ON',FORCE.nuages===1,()=>FORCE.nuages=1);btnA(d,'Nuages OFF',FORCE.nuages===0,()=>FORCE.nuages=0);btnA(d,'Nuages auto',FORCE.nuages==null,()=>FORCE.nuages=null);btnA(d,'Chaleur ON',FORCE.chaleur===1,()=>FORCE.chaleur=1);btnA(d,'Chaleur OFF',FORCE.chaleur===0,()=>FORCE.chaleur=0);btnA(d,'Chaleur auto',FORCE.chaleur==null,()=>FORCE.chaleur=null);btnA(d,'Lucioles ON',FORCE.lucioles===1,()=>FORCE.lucioles=1);btnA(d,'Lucioles OFF',FORCE.lucioles===0,()=>FORCE.lucioles=0);btnA(d,'Lucioles auto',FORCE.lucioles==null,()=>FORCE.lucioles=null);
+ titreA(d,'Orage');btnA(d,'Orage ON',FORCE.orage===1,()=>FORCE.orage=1);btnA(d,'Orage OFF',FORCE.orage===0,()=>FORCE.orage=0);btnA(d,'Orage auto',FORCE.orage==null,()=>FORCE.orage=null);btnA(d,'Éclair proche',0,()=>{if(typeof orageFrappe=='function')orageFrappe(true)});btnA(d,'Éclair lointain',0,()=>{if(typeof orageFrappe=='function')orageFrappe(false)});titreA(d,'Ciel et chaleur');btnA(d,'Nuages ON',FORCE.nuages===1,()=>FORCE.nuages=1);btnA(d,'Nuages OFF',FORCE.nuages===0,()=>FORCE.nuages=0);btnA(d,'Nuages auto',FORCE.nuages==null,()=>FORCE.nuages=null);btnA(d,'Chaleur ON',FORCE.chaleur===1,()=>FORCE.chaleur=1);btnA(d,'Chaleur OFF',FORCE.chaleur===0,()=>FORCE.chaleur=0);btnA(d,'Chaleur auto',FORCE.chaleur==null,()=>FORCE.chaleur=null);btnA(d,'Lucioles ON',FORCE.lucioles===1,()=>FORCE.lucioles=1);btnA(d,'Lucioles OFF',FORCE.lucioles===0,()=>FORCE.lucioles=0);btnA(d,'Lucioles auto',FORCE.lucioles==null,()=>FORCE.lucioles=null);
  titreA(d,'Temps');[1,2,4,8,16].forEach(v=>btnA(d,'×'+v,M.vit==v,()=>{M.vit=v;$('spd').textContent='×'+v}));
  titreA(d,'Fermiers et récoltes');btnA(d,'Parcelles mûres',0,()=>parcs(0).forEach(p=>p.g=1));btnA(d,'Parcelles vides',0,()=>parcs(0).forEach(p=>p.g=0));btnA(d,'Replanter selon la saison',0,()=>parcs(0).forEach((p,i)=>{p.g=0;p.c=cultureDe(0,i)||p.c}));btnA(d,'+5 agriculteurs',0,()=>{for(let i=0;i<5;i++)mk(0,'vill','nour')});btnA(d,'Réveiller les fermiers',0,()=>un.forEach(u=>{if(u.job=='nour'){u.st='aller';u.pcn=null;u.al=1;u.ab=0}}));
- titreA(d,'Debug');btnA(d,'Encart d’infos',DBG,()=>DBG=DBG?0:1);btnA(d,'Quitter le mode admin',0,()=>{ADMIN=false;FORCE.sais=FORCE.pluie=FORCE.neige=FORCE.nuages=FORCE.chaleur=FORCE.lucioles=null;DBG=0;d.hidden=true});
+ titreA(d,'Debug');btnA(d,'Encart d’infos',DBG,()=>DBG=DBG?0:1);btnA(d,'Quitter le mode admin',0,()=>{ADMIN=false;FORCE.sais=FORCE.pluie=FORCE.neige=FORCE.nuages=FORCE.chaleur=FORCE.lucioles=FORCE.orage=null;DBG=0;d.hidden=true});
  const s=document.createElement('small');s.textContent='Les triches vertes restent actives jusqu’à ce que tu les recliques ou que tu quittes la partie.';d.appendChild(s);d.scrollTop=sc}
 function toastA(t){const e=document.createElement('div');e.textContent=t;e.style.cssText='position:fixed;z-index:9;top:3.6rem;left:50%;transform:translateX(-50%);background:#000c;color:#9f9;font:600 13px Fredoka,sans-serif;padding:6px 12px;border-radius:6px;pointer-events:none';document.body.appendChild(e);setTimeout(()=>e.remove(),1800)}
 function triche(){const d=$('tri');if(!d.hidden){d.hidden=true;return}if(mode!='play'||!WIN)return;if(!ADMIN)return invite();rendu();d.hidden=false}
@@ -254,7 +273,7 @@ $('hbar').onclick=()=>{document.body.classList.toggle('barf');snd('ui')};
 
 // ===================== DIDACTICIEL =====================
 // Se lance à la première entrée dans le Val-de-Brume (après la cinématique d'ouverture et la carte), une seule fois (aow_tuto).
-// Rejouable depuis le menu pause (« 📖 Didacticiel »). Le temps est arrêté (TUTO) et la musique de taverne « By the Rafters' Glow » (musique-4) joue.
+// Rejouable depuis le menu pause (« 📖 Didacticiel »). Le temps est arrêté (TUTO). Aucune musique n'est lancée : la playlist continue (v1.12).
 // Les textes s'adaptent au système : Windows / Mac / autre PC (souris, clavier) ou iPhone / Android (doigts, installation sur l'écran d'accueil).
 window.TUTO=0;
 const OSJ=(()=>{const ua=navigator.userAgent||'';if(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return'ios';if(/Android/i.test(ua))return'android';if(WIN)return'win';if(/Macintosh|Mac OS/.test(ua))return'mac';return'pc'})();
@@ -278,18 +297,19 @@ function tuEtapes(){const E=[
  E.push({c:()=>$('pz'),t:'À toi de jouer, chef',x:'⏸ met le jeu en pause (la partie est sauvegardée toute seule). Tu peux revoir ces conseils depuis le menu pause. Bonne chance !',fin:1});
  return E}
 let TU=null;
-function tuto(){if(mode!='play'||TU)return;window.TUTO=1;TU={E:tuEtapes(),i:0,ong:onglet};$('top').classList.remove('ouv');document.body.classList.remove('barf');
- if(pist=='jeu'&&!cb){dern='assets/musique-4.mp3';MUS.src=dern;MUS._k=1;mixV(MUS,vg);MUS.play().catch(()=>{})} // musique de taverne
+function tuto(E,cle){if(mode!='play'||TU)return;window.TUTO=1;TU={E:Array.isArray(E)?E:tuEtapes(),i:0,ong:onglet,cle:Array.isArray(E)?cle:'aow_tuto'};$('top').classList.remove('ouv');document.body.classList.remove('barf');
  const d=document.createElement('div');d.id='tuto';d.innerHTML='<div id="tu-spot"></div><div id="tu-bulle"><b id="tu-t"></b><p id="tu-x"></p><div id="tu-pied"><small id="tu-n"></small><span class="sp"></span><button id="tu-passe">Passer</button><button id="tu-ok">Suivant ▶</button></div></div>';document.body.appendChild(d);
  $('tu-ok').onclick=e=>{e.stopPropagation();tuSuite()};$('tu-passe').onclick=e=>{e.stopPropagation();tuFin()};d.onclick=()=>tuSuite();
  addEventListener('resize',tuPlace);tuMontre()}
-function tuMontre(){const s=TU.E[TU.i];if(s.o!=null){onglet=s.o;hud()}$('tu-t').textContent=s.t;$('tu-x').textContent=s.x;$('tu-n').textContent=(TU.i+1)+' / '+TU.E.length;$('tu-ok').textContent=s.fin?'À l’attaque !':'Suivant ▶';$('tu-passe').hidden=!!s.fin;snd('ui');requestAnimationFrame(tuPlace)}
-function tuPlace(){if(!TU)return;const s=TU.E[TU.i],el=s.c&&s.c(),sp=$('tu-spot'),b=$('tu-bulle'),W=innerWidth,H=innerHeight,r=el&&el.getBoundingClientRect();
+function tuMontre(){const s=TU.E[TU.i];if(s.o!=null){onglet=s.o;hud()}if(s.w){const r=s.w();if(r)M.vers((r[0]+r[1])/2)}$('tu-t').textContent=s.t;$('tu-x').textContent=s.x;$('tu-n').textContent=(TU.i+1)+' / '+TU.E.length;$('tu-ok').textContent=s.fin?'À l’attaque !':'Suivant ▶';$('tu-passe').hidden=!!s.fin;snd('ui');requestAnimationFrame(tuPlace)}
+// un rectangle du monde [x0,x1,yHaut,yBas] -> rectangle à l'écran (pour entourer un bâtiment, un champ...)
+const tuMonde=w=>{const c=M.cv.getBoundingClientRect(),sx=c.width/M.cv.width*M.k,sy=c.height/M.cv.height*M.k,l=c.left+(w[0]-M.cam)*sx,t=c.top+(w[2]-(M.y0||0))*sy;return{left:l,top:t,width:(w[1]-w[0])*sx,height:(w[3]-w[2])*sy,right:l+(w[1]-w[0])*sx,bottom:t+(w[3]-w[2])*sy}};
+function tuPlace(){if(!TU)return;const s=TU.E[TU.i],el=s.c&&s.c(),sp=$('tu-spot'),b=$('tu-bulle'),W=innerWidth,H=innerHeight,ww=s.w&&s.w(),r=ww?tuMonde(ww):el&&el.getBoundingClientRect();
  if(r&&r.width){const m=5;Object.assign(sp.style,{display:'block',left:r.left-m+'px',top:r.top-m+'px',width:r.width+2*m+'px',height:r.height+2*m+'px'})}else sp.style.display='none';
  const bw=Math.min(TACT?380:460,W-24);b.style.width=bw+'px';const bh=b.offsetHeight;let x,y;
  if(r&&r.width){x=Math.max(12,Math.min(W-bw-12,r.left+r.width/2-bw/2));y=r.top+r.height/2<H/2?r.bottom+14:r.top-bh-14;y=Math.max(8,Math.min(H-bh-8,y))}else{x=(W-bw)/2;y=(H-bh)/2}
  b.style.left=x+'px';b.style.top=y+'px';sp.classList.toggle('vide',!(r&&r.width))}
 function tuSuite(){if(!TU)return;if(TU.i<TU.E.length-1){TU.i++;tuMontre()}else tuFin()}
-function tuFin(){if(!TU)return;onglet=TU.ong;hud();TU=null;window.TUTO=0;jset('aow_tuto',1);const d=$('tuto');if(d)d.remove();removeEventListener('resize',tuPlace);snd('ui')}
+function tuFin(){if(!TU)return;onglet=TU.ong;hud();const k=TU.cle||'aow_tuto';TU=null;window.TUTO=0;jset(k,1);const d=$('tuto');if(d)d.remove();removeEventListener('resize',tuPlace);snd('ui')}
 addEventListener('keydown',e=>{if(!TU)return;e.stopImmediatePropagation();e.preventDefault();if(e.key=='Escape')tuFin();else if([' ','Enter','ArrowRight'].includes(e.key))tuSuite()},true);
 {const ez=entreZone;entreZone=function(i){ez(i);if(i==0&&!jget('aow_tuto',0))setTimeout(tuto,1600)}}

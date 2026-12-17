@@ -38,7 +38,7 @@ const salves=dt=>{const vivants=un.some(u=>u.s==1&&u.hp>0);
 }
  // victoire : vérifiée à chaque image, et plus seulement au moment où la salve est validée (sinon, si le boss meurt dans la même image, la mort n'était pas encore enregistrée et la victoire ne venait jamais)
  if(!fin&&SV.n>=SV.liste.length&&!SV.enc&&!SV.file.length&&!vivants&&(SV.bossMort||un.some(u=>u.boss&&u.s==1&&u.hp<=0))){SV.bossMort=1;fin=1;endGame(1)}};
-const monde=()=>{nd=[];(SOLO?[0]:[0,1]).forEach(s=>{nd.push({t:'or',x:f(s,P.mine),s,ex:0,pv:0,st:0,door:0,c:{s:0,ph:'attend',ch:0,t:0}});P.arbres.forEach((x,i)=>nd.push({t:'bois',x:f(s,x),s,q:120,mq:120,reg:0,v:i}));P.arbres2.forEach((x,i)=>nd.push({t:'bois',x:f(s,x),s,q:120,mq:120,reg:0,v:[3,1,5,0][i%4]}))});decorInit([])}; // forêt 1 (feuillus et sapins) puis forêt 2 près de la base (surtout des sapins), puis les arbres de décor
+const monde=()=>{nd=[];(SOLO?[0]:[0,1]).forEach(s=>{nd.push({t:'or',x:f(s,P.mine),s,ex:0,pv:0,st:0,door:0,c:{s:0,ph:'attend',ch:0,t:0}});P.arbres.forEach((x,i)=>nd.push({t:'bois',x:f(s,x),s,q:120,mq:120,reg:0,v:i}));P.arbres2.forEach((x,i)=>nd.push({t:'bois',x:f(s,x),s,q:120,mq:120,reg:0,v:[3,1,5,0][i%4]}));(P.arbres0||[]).forEach((x,i)=>nd.push({t:'bois',x:f(s,x),s,q:120,mq:120,reg:0,v:[0,2,4,1,3,5][i%6]}))});decorInit([])}; // forêt 1 (feuillus et sapins) puis forêt 2 près de la base (surtout des sapins), puis les arbres de décor
 // ---- arbres de décor (réglages : ARB_DECOR dans donnees.js). Même carte à chaque partie, jamais coupés par les bûcherons. rase(x,r) : les arbres à moins de r px de x tombent (on a construit dessus) ; RASE garde ces zones pour la sauvegarde. ----
 const zonesSansArbre=()=>{const bm=BASE_IMG[BASE_IMG.length-1].w*KB/2,Z=[[P.mine-210,P.mine+210],[P.arbres[0]-130,P.arbres[P.arbres.length-1]+130],[P.arbres2[0]-130,P.arbres2[P.arbres2.length-1]+130],[P.base-bm-40,P.base+bm+40],[P.base+bm+P.mur-90,P.base+bm+P.mur+140]];return SOLO?Z:Z.concat(Z.map(([a,b])=>[W-b,W-a]))}; // ni sur la mine, ni dans les forêts, ni sur la base et sa barricade
 const decorInit=liste=>{const A=ARB_DECOR,Z=zonesSansArbre(),fin=SOLO?NUAGE-260:W-80;DT=[];let pv=-1;
@@ -67,7 +67,8 @@ const chariot=(m,dt)=>{const c=m.c||(m.c={s:0,ph:'attend',ch:0,t:0}),L=clen(m);
 const pleine=m=>m.caisse&&m.caisse.or+m.caisse.fer+m.caisse.ag>=CAISSE&&!un.some(o=>o.haul&&o.hp>0&&o.nd===m); // la caisse est pleine et personne ne s'en occupe
 const mineur=(u,dt,N,bon,g)=>{const s=u.st,d=S[u.s].dir;
  if(s=='attele'){const m=u.nd||nd.find(n=>n.s==u.s&&n.t=='or'),d=S[u.s].dir;if(!m){u.haul=0;u.st='aller';return 1}u.nd=m;const xh=m.x+d*(CARX+CARDC);if(va(u,xh,dt)){u.x=xh;u.face=d;if(m.caisse){u.cgo=m.caisse;m.caisse=null;u.st='tire'}else{u.haul=0;u.st='aller'}}return 1} // il contourne le chariot garé, saisit le timon (poignée en T) et le charge sur ses épaules : le chariot part avec ce qu'il contenait
- if(s=='tire'){const b=S[u.s],c=u.cgo||{or:0,fer:0,ag:0};if(va(u,dropx(u.s),dt*TIRE)){b.or+=c.or;b.fer+=c.fer;b.argent+=c.ag;tx.push({x:u.x,y:u.y-VH-16,t:'+'+c.or+'💰'+(c.fer?' +'+c.fer+'🔩':'')+(c.ag?' +'+c.ag+'🥈':''),ics:[['or',c.or],...(c.fer?[['fer',c.fer]]:[]),...(c.ag?[['ag',c.ag]]:[])],l:1.8});u.cgo=null;u.haul=0;u.st='cretour'}return 1} // il tire le chariot plein jusqu'à la base, vide le minerai, puis le ramène VIDE à la mine
+ if(s=='tire'){const b=S[u.s],c=u.cgo||{or:0,fer:0,ag:0};if(va(u,typeof depotX=='function'?depotX(u):dropx(u.s),dt*TIRE)){if(typeof rangeR=='function'){const a=rangeR(u.s,'or',c.or),f_=rangeR(u.s,'fer',c.fer||0),g_=rangeR(u.s,'argent',c.ag||0);if(a+f_+g_<=0&&c.or+(c.fer||0)+(c.ag||0)>0){u.etat='idle';if(typeof pleinMsg=='function')pleinMsg(u,'or');return 1}c.or=a;c.fer=f_;c.ag=g_} // ce qui ne rentre pas dans l'entrepôt est perdu
+ b.or+=c.or;b.fer+=c.fer;b.argent+=c.ag;tx.push({x:u.x,y:u.y-VH-16,t:'+'+c.or+'💰'+(c.fer?' +'+c.fer+'🔩':'')+(c.ag?' +'+c.ag+'🥈':''),ics:[['or',c.or],...(c.fer?[['fer',c.fer]]:[]),...(c.ag?[['ag',c.ag]]:[])],l:1.8});u.cgo=null;u.haul=0;u.st='cretour'}return 1} // il tire le chariot plein jusqu'à la base, vide le minerai, puis le ramène VIDE à la mine
  if(s=='cretour'){const m=u.nd||nd.find(n=>n.s==u.s&&n.t=='or');if(!m){u.st='aller';return 1}u.nd=m;const d=S[u.s].dir,xt=m.x+d*(CARX-CARDC);if(va(u,xt,dt*TIRE_R)){u.x=xt;u.st='aller'}return 1} // chariot vide : il le gare devant la grotte (le centre de la caisse tombe sur CARX), puis retourne piocher
  if(s=='aller'){if(N||u.rep)return 0;const m=nd.find(n=>n.s==u.s&&n.t=='or');if(!m)return 1;u.nd=m;u.port=null;if(va(u,m.x,dt)){if(pleine(m)){u.haul=1;u.st='attele'}else{u.st='entre';u.tm=.7}}return 1}
  const m=u.nd;if(!m){u.st='aller';return 1}
@@ -101,7 +102,7 @@ const maison=(s,x,v)=>{const b=S[s];v=v||(b.bois>=MAISON[2].bois+30&&b.or>=MAISO
  if(b.mais.length>=(x==null?P.maisons.length:MAISONS_MAX)||b.bois<C.bois||b.or<C.or||(x!=null&&!maisonOK(s,x,v)))return 0;b.bois-=C.bois;b.or-=C.or;const i=b.mais.length,h={k:'maison',v,x:x??f(s,P.maisons[i]),rang:x==null?i%2:0,p:0,done:false,u:null,dur:7};b.mais.push(h);rase(h.x,BIMG_W(h.v)/2+ARB_DECOR.marge);return 1}; // x donné : maison posée par le joueur ; sinon emplacement prévu (IA)
 const batir=(s,k,x)=>{const b=S[s],B=BAT[k];if(b.bat[k]||b.t<B.req||b.bois<B.bois||b.or<B.or)return 0;let cx=null;
  if(x!=null){if(!placeOK(s,x,k))return 0;if(k=='ferme'){cx=champX(s,x);if(cx==null)return 0}} // x donné : emplacement choisi par le joueur ; sinon emplacement par défaut (ennemi, triche)
- b.bois-=B.bois;b.or-=B.or;b.bat[k]={k,x:x??f(s,P[k]),p:0,done:false,u:null,dur:B.t};if(cx!=null)b.bat[k].cx=cx;rase(b.bat[k].x,BIMG_W(k)/2+ARB_DECOR.marge);if(k=='ferme')for(const c of cxs(s,b.bat[k]))rase(c,CHW/2+ARB_DECOR.marge);return 1};
+ if(x==null&&P[k]==null)return 0;b.bois-=B.bois;b.or-=B.or;b.bat[k]={k,x:x??f(s,P[k]),p:0,done:false,u:null,dur:B.t};if(cx!=null)b.bat[k].cx=cx;rase(b.bat[k].x,BIMG_W(k)/2+ARB_DECOR.marge);if(k=='ferme')for(const c of cxs(s,b.bat[k]))rase(c,CHW/2+ARB_DECOR.marge);return 1};
 const coutUp=(s,k)=>{const u=UPK[k],l=lv(s,k);return l<u.max?u.c[l]:null},assez=(s,c)=>!!c&&Object.keys(c).every(r=>S[s][r]>=c[r]);
 const ameliore=(s,k)=>{const b=S[s],c=coutUp(s,k);if(!bati(s,'forge')||!assez(s,c))return 0;for(const r in c)b[r]-=c[r];b.up=b.up||{};const f0=FORT(s);b.up[k]=lv(s,k)+1;if(k=='rempart'){const r=FORT(s)/f0,m=b.mur;b.hp+=b.mx*(r-1);b.mx*=r;if(m.lv){m.hp+=m.mx*(r-1);m.mx*=r}}
  for(const u of un)if(u.s==s&&u.hp>0&&HPM[u.ty]){const r=u.hp/u.mx;u.mx=TY[u.ty].hp*HPM[u.ty](s);u.hp=u.mx*r} // les soldats déjà recrutés profitent aussi de l'armure
@@ -174,8 +175,10 @@ const vill=(u,dt)=>{const b=S[u.s],d=b.dir,v=TY.vill.v,g=u.s?OPT.dif:1,bon=1+.25
  if(u.st=='chantier'&&(N||u.rep||!u.ch||u.ch.done)){if(u.ch){u.ch.u=null;u.ch=null}u.st='aller'}
  if((N||u.rep)&&u.job=='nour'&&(u.st=='aller'||u.st=='abri')&&!u.port&&b.bat.ferme&&b.bat.ferme.done)return abri(u,b.bat.ferme.x+((u.i%5)-2)*6,dt); // les fermiers dorment dans la GRANGE (sur le foin), pas dans les maisons
  if((N||u.rep)&&u.st=='aller'&&!u.port){u.sl=0; // la nuit, ou épuisé en pleine journée : la maison libre la plus proche (il y récupère très vite), ou par terre si elle est trop loin (il récupère lentement)
+  if(!u.dom&&u.cab&&b.bat[u.cab]&&b.bat[u.cab].done&&occ(b.bat[u.cab])<(typeof STOCK!='undefined'?STOCK.places:5))u.dom=b.bat[u.cab]; // bûcheron ou mineur : il dort dans SA cabane
   if(!u.dom){const h=b.mais.filter(h=>h.done&&Math.abs(h.x-u.x)<HDIST&&occ(h)<MAISON[h.v||1].places).sort((a,c)=>Math.abs(a.x-u.x)-Math.abs(c.x-u.x))[0];u.dom=h||'sol';const F=h?null:feuProche(u);u.fx=F?F.x+autour(u):u.x+((u.i%6)-2.5)*56}
-  if(u.dom==='sol'){if(u.fx!=null&&!va(u,u.fx,dt))return;const F=feuProche(u);if(F&&u.fx!=null)u.face=Math.sign(F.x-u.x)||u.face;u.etat='dort';return} // pas de maison libre : il va près d'un feu de camp s'il y en a un, sinon il dort sur place
+  if(u.dom==='sol'){{const F=feuProche(u);if(F&&(u.fx==null||Math.abs(u.fx-F.x)>FEU.rayon*.8))u.fx=F.x+autour(u)} // un feu de camp allumé après coup (ou plus près) : il le rejoint au lieu de rester dormir par terre
+   if(u.fx!=null&&!va(u,u.fx,dt))return;const F=feuProche(u);if(F&&u.fx!=null)u.face=Math.sign(F.x-u.x)||u.face;u.etat='dort';return} // pas de maison libre : il va près d'un feu de camp s'il y en a un, sinon il dort sur place
   if(va(u,u.dom.x+(u.i-2.5)*4,dt)){u.st='dedans';u.al=1}return}
  if(u.job=='bois'&&u.st=='aller'&&!u.port){let h=chantiers(b).find(h=>!h.done&&!h.u);if(!h){const r=reparCh(u.s);if(!r.done&&!r.u){h=r;if(!u.s)tx.push({x:r.x,y:GY-200,t:r.cible=='mur'?'🔨 Réparation du rempart':'🔨 Réparation de la base',l:1.6})}}if(h){h.u=u;u.ch=h;u.st='chantier';u.hit=1;u.sl=0;u.cs=null;u.cph=null;u.nc=0;u.cc=0;u.fin=0}} // seuls les bûcherons construisent
  // CHANTIER : le bûcheron construit en tournant autour du bâtiment. Par côté : 3 coups debout, 2 coups à genou, puis il ramasse une planche et passe de l'autre côté.
@@ -211,15 +214,15 @@ const vill=(u,dt)=>{const b=S[u.s],d=b.dir,v=TY.vill.v,g=u.s?OPT.dif:1,bon=1+.25
     b.nour+=q;if(q)tx.push({x:u.x,y:u.y-VH-16,t:'+'+q+(u.cult=='ble'?'🌾':'🥕'),l:1.3});if(foin&&!u.s&&typeof grangeEntre=='function')grangeEntre(u);else{u.port=null;u.st='aller'}}}
   return}
  if(u.st=='aller'){ // 2 bûcherons maximum par arbre : un côté gauche, un côté droit ; le suivant choisit un autre arbre
-  let n=u.nd&&u.nd.t==u.job&&u.nd.q>0&&u.nd.s==u.s&&(u.sl?!places(u.nd,u)[u.sl<0?0:1]:!places(u.nd,u).every(Boolean))?u.nd:null; // il garde son arbre et sa place tant qu'ils sont libres
-  if(!n){u.sl=0;n=nd.filter(n=>n.s==u.s&&n.t==u.job&&n.q>0&&!places(n,u).every(Boolean)).sort((a,c)=>Math.abs(a.x-u.x)-Math.abs(c.x-u.x))[0];if(!n){u.nd=null;return}u.nd=n}
+  let n=u.nd&&u.nd.t==u.job&&u.nd.q>0&&u.nd.s==u.s&&(typeof cabX!='function'||cabX(u)==null||Math.abs(u.nd.x-cabX(u))<500)&& /* rattaché à une cabane : il lâche un arbre trop loin d'elle */(u.sl?!places(u.nd,u)[u.sl<0?0:1]:!places(u.nd,u).every(Boolean))?u.nd:null; // il garde son arbre et sa place tant qu'ils sont libres
+  if(!n){u.sl=0;const R=typeof cabX=='function'?cabX(u)??u.x:u.x;n=nd.filter(n=>n.s==u.s&&n.t==u.job&&n.q>0&&!places(n,u).every(Boolean)).sort((a,c)=>Math.abs(a.x-R)-Math.abs(c.x-R))[0];if(!n){u.nd=null;return}u.nd=n}
   if(!u.sl){const[g,d2]=places(n,u);u.sl=g?1:d2?-1:u.x<n.x?-1:1}
   if(va(u,n.x+u.sl*BU.stand,dt)){u.st='recolte';u.tm=2.2/(1+.15*lv(u.s,'bhache'))}}
  else if(u.st=='recolte'){const m=u.nd;if(m.t=='bois'&&m.q<=0){u.hit=0;u.st='aller';u.sl=0;return} // arbre déjà abattu par un collègue : il en cherche un autre (sinon la souche et le tronc se relanceraient)
   u.etat='frappe';u.cad=1.1;u.face=m.t=='or'?d:Math.sign(m.x-u.x)||u.face;
   if(m.t=='bois'){const k=(u.at*u.cad)%1;if(k>.6&&!u.hit){u.hit=1;m.sh=1;m.sd=Math.sign(m.x-u.x)||1;if(!u.s)snd('hit');for(let i=0;i<4;i++)fx.push({x:m.x+(u.sl||0)*8,y:GY-34-Math.random()*26,r:2.3,l:.5,a:1,c:'#dcae6c',vx:(u.sl||-1)*(25+Math.random()*55),vy:-(25+Math.random()*60),g:240})}if(k<.3)u.hit=0} // chaque coup de hache secoue l'arbre
   if((u.tm-=dt*fat(u))<=0){if(m.t=='or'){u.cg=Math.round(22*bon*g);m.ex+=15;u.st='monte'}else{const q=Math.min(m.q,10+4*lv(u.s,'bhache'));m.q-=q;if(m.q<=0){m.reg=70;m.tb=0;m.sd=Math.sign(m.x-u.x)||1;m.k=(m.k|0)+1}u.cg=Math.round(q*bon*g);u.st='retour'}u.port=u.job}}
- else if(va(u,dropx(u.s),dt)){b[u.job]+=u.cg;tx.push({x:u.x,y:u.y-VH-16,t:'+'+u.cg+ICO[u.job],l:1.3});u.port=null;u.st='aller';u.sl=0}};
+ else if(va(u,typeof depotX=='function'?depotX(u):dropx(u.s),dt)){const q=typeof rangeR=='function'?rangeR(u.s,u.job,u.cg):u.cg;if(q<=0){u.etat='idle';if(typeof pleinMsg=='function')pleinMsg(u,u.job);return}b[u.job]+=q;u.cg-=q;tx.push({x:u.x,y:u.y-VH-16,t:'+'+q+ICO[u.job],l:1.3});if(u.cg>0){u.etat='idle';return}u.port=null;u.st='aller';u.sl=0}}; // plein : il attend avec sa charge qu'il y ait de la place
 const places=(n,me)=>{let g=0,d=0;for(const o of un)if(o!==me&&o.hp>0&&o.job=='bois'&&o.nd===n&&o.sl&&(o.st=='aller'||o.st=='recolte')){if(o.sl<0)g=1;else d=1}return[g,d]}; // [côté gauche pris, côté droit pris]
 const FRn=[-1e9,-1e9];
 // limites : un soldat reste entre l'arrière de sa base et l'avant de la base ennemie (ou de son rempart tant qu'il tient).
@@ -320,7 +323,8 @@ M.onUpdate=dt=>{if(mode=='play'&&!fin&&!window.TUTO)maj(dt)}; // TUTO : didactic
 // ---- vieille sauvegarde (base à l'ancienne place) : la base passe dans la clairière, les forêts reprennent leurs places,
 // et un bâtiment qui se retrouve sous la nouvelle base est déplacé au plus près, là où il y a de la place ----
 function carteV2(){(SOLO?[0]:[0,1]).forEach(s=>{const b=S[s];b.bx=f(s,P.base);
- const X=[...P.arbres,...P.arbres2];let k=0;for(const n of nd)if(n.t=='bois'&&n.s==s&&k<X.length)n.x=f(s,X[k++]);
+ const X=[...P.arbres,...P.arbres2,...(P.arbres0||[])];let k=0;for(const n of nd)if(n.t=='bois'&&n.s==s&&k<X.length)n.x=f(s,X[k++]);
+ for(;k<X.length;k++)nd.push({t:'bois',x:f(s,X[k]),s,q:120,mq:120,reg:0,v:[0,2,4,1,3,5][k%6]}); // forêt de gauche ajoutée aux anciennes parties
  const dans=(x,w)=>Math.abs(x-b.bx)<BMAX()+w/2;
  const bouge=(h,cle,ote,remet)=>{if(!dans(h.x,BIMG_W(cle)))return;ote();let nx=null;for(let d=0;d<4000&&nx==null;d+=20)for(const x of[h.x-d,h.x+d])if(nx==null&&placeOK(s,x,cle))nx=x;remet();if(nx!=null){h.x=nx;if(cle=='ferme'&&h.cx!=null)h.cx=champX(s,nx)??h.cx}};
  for(const k2 in b.bat){const h=b.bat[k2];bouge(h,k2,()=>delete b.bat[k2],()=>b.bat[k2]=h)}

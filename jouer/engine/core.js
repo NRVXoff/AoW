@@ -15,7 +15,8 @@ class Moteur{
   cv.addEventListener('pointerleave',()=>this.souris=null);
   cv.addEventListener('wheel',e=>{e.preventDefault();this.onCam();const r=cv.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width;this.zoom(this.z*Math.exp(-e.deltaY*.0012),fx)},{passive:false}); // molette : zoom centré sur le curseur
   addEventListener('keydown',e=>this.keys[e.key]=1);addEventListener('keyup',e=>this.keys[e.key]=0);
-  let l=performance.now(),acc=0;const f=n=>{const d=Math.min(.1,(n-l)/1000)*this.vit;acc+=d;l=n;while(acc>=1/60){this.maj(1/60);acc-=1/60}this.al=acc*60;this.rdt=d;this.rendre();requestAnimationFrame(f)};requestAnimationFrame(f)}
+  let l=performance.now(),acc=0;let nErr=0;const err=e=>{if(nErr++<20)console.error('Haine-Gine',e)}; // v1.12 : une erreur dans une image ne fige plus tout le jeu (avant, la boucle s'arrêtait pour de bon)
+  const f=n=>{requestAnimationFrame(f);const d=Math.min(.1,(n-l)/1000)*this.vit;acc+=d;l=n;while(acc>=1/60){try{this.maj(1/60)}catch(e){err(e)}acc-=1/60}this.al=acc*60;this.rdt=d;try{this.rendre()}catch(e){err(e)}};requestAnimationFrame(f)}
  resize(){const d=Math.min(this.dprMax||2,devicePixelRatio||1),r=this.cv.getBoundingClientRect();this.cv.width=Math.round(r.width*d);this.cv.height=Math.round(r.height*d);this.k0=this.cv.height/this.H;this.k=this.k0*this.z;this.vw=this.cv.width/this.k;this.y0=-this.sol*(1-this.z)/this.z;this.y1=this.y0+this.cv.height/this.k;this.clamp()}
  zoom(z,fx=.5){z=Math.max(this.zmin,Math.min(this.zmax,z));const wx=this.cam+fx*this.vw;this.z=z;this.k=this.k0*z;this.vw=this.cv.width/this.k;this.y0=-this.sol*(1-z)/z;this.y1=this.y0+this.cv.height/this.k;this.cam=wx-fx*this.vw;this.clamp();this.pcam=this.cam} // le sol reste à la même hauteur d'écran
  monde(e){const r=this.cv.getBoundingClientRect(),sx=(e.clientX-r.left)*this.cv.width/r.width/this.k,sy=(e.clientY-r.top)*this.cv.height/r.height/this.k;return[this.cam+sx,(this.y0||0)+sy]} // écran -> monde

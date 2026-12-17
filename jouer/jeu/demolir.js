@@ -1,5 +1,5 @@
 // ===== DÉMOLIR / ANNULER (v1.12, moteur Haine-Gine) =====
-// Bouton « Démolir » (onglet Construire, touche X) : on vise un bâtiment, une maison, un feu de camp, un épouvantail, un obstacle ou la barricade,
+// Bouton « Démolir » (onglet Construire, touche Suppr) : on vise un bâtiment, une maison, un feu de camp, un épouvantail, un obstacle ou la barricade,
 // un 1er clic le sélectionne, un 2e clic confirme. Un CHANTIER pas fini est annulé et rendu en entier ; un bâtiment fini est démoli et rend la moitié.
 // Clic droit, Échap ou le bouton « ✖ Annuler » arrêtent tout mode de pose (bâtiment, barricade, obstacle) ou de démolition.
 const DEM={on:0,sel:null,rend:.5}; // rend : part du coût rendue pour un bâtiment terminé (un chantier est rendu à 100 %)
@@ -49,7 +49,7 @@ function demClic(wx,wy){const c=demVise(wx,wy);if(!c){DEM.sel=null;snd('ui');dem
 let demDroit=0;M.cv.addEventListener('pointerdown',e=>{demDroit=e.button==2});M.cv.addEventListener('contextmenu',e=>{e.preventDefault();if(modePose())annuleTout()});
 {const oc=M.onClic;M.onClic=(wx,wy)=>{if(demDroit){demDroit=0;if(modePose())annuleTout();return}if(DEM.on&&mode=='play')return demClic(wx,wy);return oc(wx,wy)}}
 // Échap
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k=='escape'&&DEM.on){finDem();e.stopImmediatePropagation()}else if(k=='x'&&mode=='play'&&!e.repeat&&document.activeElement.tagName!='INPUT')demolir()},true);
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k=='escape'&&DEM.on){finDem();e.stopImmediatePropagation()}else if(k=='delete'&&mode=='play'&&!e.repeat&&document.activeElement.tagName!='INPUT')demolir()},true);
 // bouton « ✖ Annuler » sous la bulle d'aide (indispensable au doigt : pas d'Échap ni de clic droit sur téléphone)
 {const a=document.createElement('button');a.id='annulPose';a.textContent='✖ Annuler';a.hidden=true;a.onclick=e=>{e.stopPropagation();annuleTout();snd('ui')};
  a.style.cssText='position:fixed;z-index:7;top:8.2rem;left:50%;transform:translateX(-50%);padding:.35rem .9rem;font:600 14px Fredoka,system-ui,sans-serif;color:#ffe9c4;background:#5a2318;border:2px solid #c9874a;border-radius:8px;cursor:pointer;zoom:var(--ui,1)';

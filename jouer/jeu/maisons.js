@@ -5,8 +5,15 @@
 
 // ---- réglages (modifiables) ----
 // Fenêtres de chaque maison, en pixels de son image (assets/bat/maison1.webp, maison2.webp) : la lumière en sort la nuit quand quelqu'un est dedans.
-const TOIT={1:118,2:80}; // haut du toit (sous la fumée), en pixels de l'image : l'indicateur « 2/3 » se pose juste au-dessus
-const FEN={1:[[85,281,1],[155,279,1],[223,178,.8],[236,262,1.4]],2:[[90,162,.9],[226,187,.9],[231,279,1],[84,283,1.3]]}; // [x, y, taille]
+const TOIT={1:230,2:150}; // haut du toit (sous la fumée), en pixels de l'image : l'indicateur « 2/3 » se pose juste au-dessus
+const FEN={1:[[172,560,1.1],[318,560,1.1],[450,355,.8],[480,565,1.3]],2:[[210,320,.9],[450,375,.8],[470,530,1],[180,570,1.1],[575,590,1.2]]}; // [x, y, taille]
+// fumée des cheminées, dessinée par le moteur (les nouvelles images n'ont plus de fumée figée) : CHEM = haut de la cheminée, en pixels de l'image
+const CHEM={1:[388,128],2:[340,78]},FUM={n:5,vie:5.5,taille:26,monte:85,alpha:.32};
+function fumeeMaisons(X,cam,vw){const t=M.t||0,w=typeof AIR!='undefined'?AIR.f*AIR.dir:0;X.save();
+ for(const s of SOLO?[0]:[0,1])for(const h of S[s].mais){if(!h.done||h.x<cam-200||h.x>cam+vw+200)continue;const c=CHEM[h.v||1];if(!c||!c[1])continue;const q=ptMaison(h,s,c[0],c[1]);if(!q)continue;
+  for(let i=0;i<FUM.n;i++){const u=((t/FUM.vie)+i/FUM.n+(h.x%97)/97)%1,im=Spr.img('assets/feu/fu'+(i%3+1)+'.webp');if(!im.width)continue;const sz=FUM.taille*(.45+1.3*u)*(h.rang?.92:1);
+   X.globalAlpha=FUM.alpha*Math.min(1,u*5)*(1-u);X.drawImage(im,q[0]+u*(12+w*60)+Math.sin(t*.9+i)*4-sz/2,q[1]-u*FUM.monte-sz*.7,sz,sz*im.height/im.width)}}
+ X.restore()}
 // ---- lueur : sprite calculé une seule fois, même teinte que les lampes des mineurs ----
 let GLO=null;const glo=()=>{if(GLO)return GLO;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,185,85,1)');g.addColorStop(.4,'rgba(255,150,60,.42)');g.addColorStop(1,'rgba(255,130,40,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return GLO=c};
 
@@ -18,7 +25,7 @@ const ptMaison=(h,s,px,py)=>{const k='maison'+(h.v||1),im=bimg(k);if(!im.width)r
 
 const INT={on:0,vue:0,h:null};
 {const od=M.onDraw;M.onDraw=(X,cam,vw)=>{if(INT.vue)return; // vue intérieure ouverte : on ne dessine pas le plateau (il est caché derrière le fond flou)
- occN();od(X,cam,vw);const ob=obsc(),G=glo();
+ occN();od(X,cam,vw);fumeeMaisons(X,cam,vw);const ob=obsc(),G=glo();
  // la nuit : lumière des fenêtres des maisons habitées (plus forte quand la maison est pleine), vacillante comme les lampes
  if(ob>0){X.save();X.globalCompositeOperation='lighter';(SOLO?[0]:[0,1]).forEach(s=>{const b=S[s];if(s&&!SOLO&&brou&&b.bx>S[0].exp)return;for(const h of b.mais){if(!h.done||!h.n||h.x<cam-200||h.x>cam+vw+200)continue;const I=ob*(.35+.65*Math.min(1,h.n/placesM(h)));
   (FEN[h.v||1]||[]).forEach(([px,py,t],i)=>{const q=ptMaison(h,s,px,py);if(!q)return;const f=.9+.07*Math.sin(M.t*8.3+i*2.1+h.x)+.03*Math.sin(M.t*14.7+i*5+h.x),r=34*t*f;X.globalAlpha=Math.min(1,.55*I);X.drawImage(G,q[0]-r,q[1]-r,2*r,2*r);X.globalAlpha=Math.min(1,.3*I);X.drawImage(G,q[0]-r*2.4,q[1]-r*1.4,r*4.8,r*3.4)})}});X.restore()}

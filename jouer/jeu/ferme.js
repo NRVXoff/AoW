@@ -80,7 +80,7 @@ function fermeDessin(X,t){const F=FERME,W=F.W,Hm=F.mur,y0=0;t=t??(M.t||0);
  const Fm=F.fumier;fImg(X,'fumier',Fm.x-Fm.w/2,-Fm.h+3,Fm.w,Fm.h);mouches(X,Fm.x,-Fm.h*.6,t);
  pompe(X,t);
  fImg(X,'foin',-W/2+6,-30,46);fImg(X,'sac',W/2-40,-28*189/178+3,28); // sac posé sur le sol
- eImg(X,'outils',W/2-16,-56,30); // outils posés contre le poteau d'angle, à droite de la fenêtreeImg(X,'cloture',-W/2-110,-30,46);eImg(X,'cloture',-W/2-150,-30,42);
+ eImg(X,'outils',W/2-16,-56,30);eImg(X,'cloture',-W/2-110,-30,46);eImg(X,'cloture',-W/2-150,-30,42); // outils contre le poteau d'angle, à droite de la fenêtre ; clôtures à gauche
  X.fillStyle='#2b2118';X.fillRect(-45,-79,2,6);X.fillRect(-45,-79,6,2); // potence en fer sous la grosse poutre
  lanterne(X,-44,-73,t); // la lanterne pend sur le poteau entre la fenêtre et la porte
  // verdure et pierres au pied, comme les autres bâtiments

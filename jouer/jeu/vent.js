@@ -22,6 +22,9 @@ const vRnd=(a,b)=>a+Math.random()*(b-a);
 const SVENT=new Audio('assets/son/vent.mp3');SVENT.loop=true;SVENT.preload='auto';
 const vgv=typeof route=='function'?route(SVENT):null;
 const volVent=v=>{v=Math.max(0,Math.min(1,v));if(vgv)vgv.gain.value=v;else SVENT.volume=v};
+// hiver : les rafales (celles qui dévient les flèches) ont un son de blizzard, plus agressif, rejoué en boucle tant que la rafale dure
+const SBLIZ=new Audio('assets/son/blizzard.mp3');SBLIZ.loop=true;SBLIZ.preload='auto';const vgbz=typeof route=='function'?route(SBLIZ):null;
+const volBliz=v=>{v=Math.max(0,Math.min(1,v));if(vgbz)vgbz.gain.value=v;else SBLIZ.volume=v};
 
 function ventMaj(dt){
  const Z=AIR.SAIS[typeof saisonI=='function'?saisonI():0];
@@ -41,8 +44,9 @@ function ventMaj(dt){
  AIR.L=AIR.L.filter(p=>p.t<p.d);
  // son : seulement en partie, suit la force du vent, réglé par le curseur Ambiance
  const on=pist=='jeu'&&mode=='play'&&!mute&&OPT.amb>0;
- if(on){if(SVENT.paused&&AIR.f>.15){AC.resume?.();SVENT.play().catch(()=>{})}volVent(OPT.amb*Math.min(1,Math.max(0,(AIR.f-.1)*1.4)))}
- else if(!SVENT.paused)SVENT.pause();
+ const hiv=saisonI()==3,vv=on?OPT.amb*(typeof AMB_K!='undefined'?AMB_K:.4)*(typeof ambZoom=='function'?ambZoom():1)*Math.min(1,Math.max(0,(AIR.f-.1)*1.4)):0; // le volume suit la force du vent : il retombe petit à petit quand la rafale s'arrête
+ const S1=hiv?SBLIZ:SVENT,S2=hiv?SVENT:SBLIZ;if(!S2.paused)S2.pause();
+ if(on&&vv>.002){if(S1.paused){AC.resume?.();S1.play().catch(()=>{})}(hiv?volBliz:volVent)(vv*(hiv?1.3:1))}else if(!S1.paused)S1.pause();
 }
 
 function ventDessin(X,cam,vw){

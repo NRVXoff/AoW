@@ -155,10 +155,12 @@ function murDessin(X,s){const b=S[s],m=b.mur,c=m.ch,x=murx0(s),d=b.dir,t=M.t;if(
  const monte=un.some(u=>u.s==s&&u.hp>0&&u.grimpe&&u.grimpe.tour);m.coupe=(m.coupe||0)+((monte?1:0)-(m.coupe||0))*Math.min(1,(M.rdt||.016)*5);
  X.save();if(c&&m.lv&&c.lv>m.lv){} // amélioration en cours : on garde le niveau actuel dessiné, la nouvelle partie monte en transparence
  const dl=c&&m.lv?m.lv:lvD,Gd=GEO[dl];
- if(dl>=3)rempartPierre(X,x,d,Gd,c&&!m.lv?pr:1,m,t,s);
+ // amélioration en cours : l'ancienne barricade s'efface pendant que la nouvelle monte (on ne voit plus les deux l'une sur l'autre)
+ if(c&&m.lv){const vieux=Math.max(0,1-c.p*2.2);if(vieux>0){X.globalAlpha=vieux;if(dl>=3)rempartPierre(X,x,d,Gd,1,m,t,s);else palissade(X,x,d,Gd,dl,1,m,t);X.globalAlpha=1}
+  if(c.lv>=3)rempartPierre(X,x,d,GEO[3],Math.max(.02,c.p),m,t,s);else palissade(X,x,d,GEO[c.lv],c.lv,Math.max(.02,c.p),m,t)}
+ else if(dl>=3)rempartPierre(X,x,d,Gd,c&&!m.lv?pr:1,m,t,s);
  else if(m.lv&&m.hp<=0&&!(c&&!m.lv)){X.save();X.beginPath();X.rect(x-Gd.W,GY-Gd.H*.35,Gd.W*2,Gd.H);X.clip();palissade(X,x,d,Gd,dl,1,m,t);X.restore();gravats(X,x,Gd.W*.8,COL.bois)}
  else palissade(X,x,d,Gd,dl,c&&!m.lv?pr:1,m,t);
- if(c&&m.lv){X.globalAlpha=.25+.5*c.p;if(c.lv>=3)rempartPierre(X,x,d,GEO[3],c.p,m,t,s);else palissade(X,x,d,GEO[c.lv],c.lv,c.p,m,t)}
  X.restore();
  if(m.lv&&m.hp>0){const k=m.hp<m.mx*.5?1-m.hp/(m.mx*.5):0;fissures(X,x,GY,Gd.W*.9,Gd.H*.85,k);fumee(X,x,Gd.W,Gd.H,m.hp<m.mx*.3?1-m.hp/(m.mx*.3):0,t)}
  if(m.lv&&!c&&(m.hp<m.mx||m.breche)){X.fillStyle='#0009';X.fillRect(x-30,GY-Gd.H-26,60,6);X.fillStyle=s?'#ff5d5d':'#4fd18b';X.fillRect(x-30,GY-Gd.H-26,60*Math.max(0,m.hp/m.mx),6);
@@ -179,7 +181,10 @@ const bPieux=()=>lancePoseB('pieux'),bFosse=()=>lancePoseB('fosse');
 for(const k of['pieux','fosse']){const O=BARR.obst[k];bouton(2,k=='pieux'?bPieux:bFosse,()=>{const n=obsDe(0).filter(o=>o.k==k).length;return!S[0].mur.lv?L(`🔒 ${O.n} (rempart)`,'🔒'+O.e):L(`${O.e} ${O.n} ${n}/${O.max} · ${cout(O.or,0,O.bois)}`,`${O.e} ${n}/${O.max}`)},()=>{const n=obsDe(0).filter(o=>o.k==k).length,b=S[0];return!b.mur.lv||n>=O.max||b.bois<O.bois||b.or<O.or})}
 
 // ===== premier plan du rempart : redessiné APRÈS les unités, pour que les archers soient derrière les pieux / le parapet =====
-function murAvant(X,s){const b=S[s];if(!b)return;const m=b.mur;if(!m||!m.lv||m.hp<=0)return;const x=murx0(s),t=M.t,dl=m.lv,G=GEO[dl],y=GY+3;
+function murAvant(X,s){const b=S[s];if(!b)return;const m=b.mur;if(!m||!m.lv||m.hp<=0)return;
+ if(m.ch&&m.ch.lv){const vieux=Math.max(0,1-m.ch.p*2.2);if(vieux<=0)return;X.save();X.globalAlpha=vieux;murAvant0(X,s);X.restore();return} // amélioration en cours : l'avant de l'ancienne barricade s'efface avec elle
+ murAvant0(X,s)}
+function murAvant0(X,s){const b=S[s],m=b.mur,x=murx0(s),t=M.t,dl=m.lv,G=GEO[dl],y=GY+3;
  if(dl>=3){const W=G.W,H=G.H,yy=GY+4-H;{const T=GEO.tour,tH=BOK('tour-haut'),tx=x-b.dir*(W/2+T.W/2+6);if(tH){const hh=(T.W+26)*tH.height/tH.width;X.drawImage(tH,tx-(T.W+26)/2,GY+4-T.H-hh*.55,T.W+26,hh)}}pierre(X,x-W/2-6,yy-22,W+12,26,COL.pierre);X.fillStyle=COL.pierreF;X.fillRect(x-W/2-8,yy-24,W+16,7);X.strokeStyle=COL.joint;X.lineWidth=1.5;X.strokeRect(x-W/2-8,yy-24,W+16,7);creneaux(X,x-W/2,yy-24,W,COL.pierre);
   banniere(X,x-W*.33,yy+6,t,54,24);banniere(X,x+W*.33,yy+6,t+1.1,54,24);return}
  const W=G.W,H=G.H,n=Math.round(W/27),gw=74,py=GY-G.plat;X.save();X.beginPath();X.rect(x-W/2-30,py-260,W+60,262);X.clip();
