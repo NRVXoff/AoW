@@ -171,3 +171,12 @@ body.bloque{overflow:hidden}
  .fresques{padding:70px 0 50px}
  .visionneuse img{max-height:calc(100svh - 60px)}
 }
+
+/* téléchargement officiel : avertissement + empreinte SHA-256 */
+.officiel{max-width:680px;margin:34px auto 0;padding:20px 22px;border:1px solid var(--trait);border-left:4px solid var(--braise);border-radius:10px;background:rgba(42,28,18,.72);color:var(--parchemin)}
+.officiel h2{margin:0 0 10px;font-family:Cinzel,serif;font-size:1.25rem;color:var(--braise)}
+.officiel p{margin:8px 0;line-height:1.5}
+.officiel .empreinte{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.officiel code{display:block;padding:10px 12px;border-radius:6px;background:var(--nuit);border:1px solid var(--trait);font-size:.82rem;word-break:break-all;color:var(--sable);user-select:all}
+.officiel details{margin-top:12px}.officiel summary{cursor:pointer;color:var(--braise);font-weight:700}
+.seul-officiel{margin:10px 0 0;font-size:.85rem;color:var(--sable);opacity:.9}.seul-officiel a{color:var(--braise)}
