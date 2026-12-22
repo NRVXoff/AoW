@@ -6,7 +6,7 @@ const ua=navigator.userAgent,
  AND=/Android/i.test(ua),WIN=/Windows/i.test(ua),
  PLAT=IOS?'ios':AND?'android':WIN?'windows':'ordi',
  SAFARI_IOS=IOS&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua),
- ZIP='telechargements/AgeOfWar.zip?v=1.12',JEU='jouer/index.html';
+ ZIP='https://github.com/NRVXoff/AoW/releases/latest/download/AgeOfWar-Demo.zip',JEU='jouer/index.html';
 let installe=null; // l'invite d'installation native d'Android (Chrome), quand elle est disponible
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installe=e;majAndroid()});
 
@@ -16,14 +16,14 @@ const ICO={
  android:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M10.5 18.5h3"/></svg>',
  ios:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M10.5 4.6h3"/></svg>'};
 const NOM={windows:'Windows',ordi:'Mac / Linux',android:'Android',ios:'iPhone / iPad'};
-const LIB={windows:['Télécharger pour Windows','Télécharger'],ordi:['Jouer maintenant','Jouer'],android:['Installer sur Android','Installer'],ios:['Installer sur iPhone','Installer']};
+const LIB={windows:['Télécharger la démo','Télécharger'],ordi:['Jouer maintenant','Jouer'],android:['Installer sur Android','Installer'],ios:['Installer sur iPhone','Installer']};
 
 const PARTAGE='<svg class="pict" viewBox="0 0 24 24" aria-label="Partager"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
 const GUIDE={
- windows:()=>`<p class="inst-intro">Le téléchargement de <b>AgeOfWar.zip</b> a commencé (16 Mo). Ensuite :</p>
+ windows:()=>`<p class="inst-intro">Le téléchargement de <b>AgeOfWar-Demo.zip</b> a commencé (110 Mo). Ensuite :</p>
   <ol class="etapes">
-   <li><h3>Décompresse le jeu</h3><p>Dans tes téléchargements, clic droit sur <b>AgeOfWar.zip</b> puis <b>Extraire tout</b>.</p></li>
-   <li><h3>Lance Jouer.cmd</h3><p>Ouvre le dossier <b>Age of War</b> et double-clique sur <b>Jouer.cmd</b>. Le jeu s'ouvre dans sa propre fenêtre.</p></li>
+   <li><h3>Décompresse le jeu</h3><p>Dans tes téléchargements, clic droit sur <b>AgeOfWar-Demo.zip</b> puis <b>Extraire tout</b>.</p></li>
+   <li><h3>Lance Jouer.cmd</h3><p>Ouvre le dossier <b>Age of War - Démo</b> et double-clique sur <b>Jouer.cmd</b>. Le jeu s'ouvre dans sa propre fenêtre.</p></li>
    <li><h3>Si Windows te prévient</h3><p>« Windows a protégé votre ordinateur » : clique sur <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b>. C'est normal pour un jeu indépendant.</p></li>
   </ol>
   <p class="inst-bas">Rien ne se passe ? <a href="${ZIP}" download>Relancer le téléchargement</a> · ou <a href="${JEU}">jouer directement dans le navigateur</a>.</p>`,
@@ -33,15 +33,15 @@ const GUIDE={
    <li><h3>Pour l'avoir comme une appli</h3><p><b>Chrome / Edge</b> : clique sur l'icône d'installation à droite de la barre d'adresse. <b>Safari</b> (macOS 14+) : menu <b>Fichier → Ajouter au Dock</b>.</p></li>
    <li><h3>Ensuite</h3><p>Age of War a son icône et sa fenêtre à lui, et il marche même sans Internet après le premier lancement.</p></li>
   </ol>
-  <p class="inst-bas">Sur Windows ? <a href="${ZIP}" download>Télécharger la version Windows</a>.</p>`,
+  <p class="inst-bas">Sur Windows ? <a href="${ZIP}" download>Télécharger la démo Windows</a>.</p>`,
  android:()=>`<p class="inst-intro">Pas besoin du Play Store : le jeu s'installe directement depuis le site, avec son icône sur ton écran d'accueil.</p>
-  <p class="inst-action"><button class="btn" id="btn-android" type="button">Installer l'application<small id="btn-android-s">Gratuit · environ 16 Mo</small></button></p>
+  <p class="inst-action"><button class="btn" id="btn-android" type="button">Installer l'application<small id="btn-android-s">Gratuit</small></button></p>
   <ol class="etapes">
    <li><h3>Ouvre ce site dans Chrome</h3><p>Le navigateur Chrome d'Android (celui installé de base fonctionne aussi s'il propose « Installer »).</p></li>
    <li><h3>Installe</h3><p>Touche <b>Installer l'application</b> ci-dessus. Si rien ne s'ouvre : menu <b>⋮</b> en haut à droite, puis <b>Installer l'application</b> (ou <b>Ajouter à l'écran d'accueil</b>).</p></li>
    <li><h3>Joue</h3><p>Lance <b>Age of War</b> depuis son icône et tourne ton téléphone à l'horizontale. Après le premier lancement, il marche même sans Internet.</p></li>
   </ol>
-  <p class="inst-bas">Conseil : fais le premier lancement en Wi-Fi, le jeu télécharge ses 16 Mo une seule fois.</p>`,
+  <p class="inst-bas">Conseil : fais le premier lancement en Wi-Fi, le jeu télécharge ses fichiers une seule fois.</p>`,
  ios:()=>`<p class="inst-intro">Pas besoin de l'App Store : le jeu s'ajoute à ton écran d'accueil depuis Safari, et s'ouvre en plein écran comme une vraie appli.</p>
   ${SAFARI_IOS?'':'<p class="inst-alerte">Ouvre ce site dans <b>Safari</b> pour l\'installer : copie le lien et colle-le dans Safari.</p>'}
   <p class="inst-action"><a class="btn" href="${JEU}">Ouvrir le jeu<small>Puis suis les étapes ci-dessous</small></a></p>
@@ -77,7 +77,7 @@ document.querySelectorAll('.plateformes').forEach(d=>{d.innerHTML='<span>Aussi s
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>ouvre(b.dataset.p))});
 // guide intégré à une page (page bande-annonce)
 document.querySelectorAll('.guide-inst').forEach(g=>guide(g,PLAT,1));
-const INFO={windows:'Windows 10 / 11 · 16 Mo · sans installation',ordi:'Mac et Linux · dans ton navigateur · rien à installer',android:'Android · sans Play Store · marche hors connexion',ios:'iPhone et iPad · sans App Store · marche hors connexion'};
+const INFO={windows:'Windows 10 / 11 · 110 Mo · sans installation',ordi:'Mac et Linux · dans ton navigateur · rien à installer',android:'Android · sans Play Store · marche hors connexion',ios:'iPhone et iPad · sans App Store · marche hors connexion'};
 document.querySelectorAll('.infos-dl').forEach(d=>{const v=d.querySelector('.version-jeu');d.textContent=INFO[PLAT]+(v?' · ':'');if(v)d.appendChild(v)});
 window.AOW_PLAT=PLAT;
 })();
