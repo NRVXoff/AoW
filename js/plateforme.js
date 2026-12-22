@@ -69,7 +69,7 @@ const ouvre=p=>{guide(M.querySelector('.inst-g'),p,1);M.hidden=false;document.bo
 document.querySelectorAll('.telecharger').forEach(a=>{
  const court=a.classList.contains('btn2'),t=a.firstChild;
  if(t&&t.nodeType==3){const l=document.createElement('span');l.className='lib';l.innerHTML=(court?'':`<span class="plat-ico">${ICO[PLAT]}</span>`)+LIB[PLAT][court?1:0];t.replaceWith(l)}
- if(PLAT=='windows'){a.href=ZIP;a.setAttribute('download','');a.addEventListener('click',()=>setTimeout(()=>ouvre('windows'),300))}
+ if(PLAT=='windows'){a.href='telecharger.html?dl=1';a.removeAttribute('download')}
  else{a.removeAttribute('download');a.href=PLAT=='ordi'?JEU:'#';a.addEventListener('click',e=>{if(PLAT=='ordi')return;e.preventDefault();ouvre(PLAT)})}
 });
 // « Autres plateformes » sous les gros boutons
@@ -79,5 +79,7 @@ document.querySelectorAll('.plateformes').forEach(d=>{d.innerHTML='<span>Aussi s
 document.querySelectorAll('.guide-inst').forEach(g=>guide(g,PLAT,1));
 const INFO={windows:'Windows 10 / 11 · 110 Mo · sans installation',ordi:'Mac et Linux · dans ton navigateur · rien à installer',android:'Android · sans Play Store · marche hors connexion',ios:'iPhone et iPad · sans App Store · marche hors connexion'};
 document.querySelectorAll('.infos-dl').forEach(d=>{const v=d.querySelector('.version-jeu');d.textContent=INFO[PLAT]+(v?' · ':'');if(v)d.appendChild(v)});
+// arrivée depuis un bouton Télécharger (Windows) : la page bande-annonce lance le téléchargement du zip
+if(PLAT=='windows'&&/[?&]dl=1/.test(location.search)&&document.querySelector('.guide-inst')){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>location.href=ZIP,600)}
 window.AOW_PLAT=PLAT;
 })();
