@@ -1,0 +1,25 @@
+{
+ "editeur": "HAINERVEX",
+ "jeux": [
+  {
+   "id": "aow1",
+   "nom": "Age of War",
+   "version": "1.12",
+   "dispo": true,
+   "fichier": "https://github.com/NRVXoff/AoW/releases/latest/download/AgeOfWar-Demo.zip",
+   "taille": 115587108,
+   "sha256": "98ed68677f4aeb37f309f1fb5c8197bfa0d89ef00cb3b94ac65aa45b1a45a2f0"
+  },
+  {
+   "id": "aow2",
+   "nom": "Age of War 2",
+   "dispo": false
+  },
+  {
+   "id": "aow3",
+   "nom": "Age of War 3",
+   "dispo": false
+  }
+ ],
+ "extensions": []
+}

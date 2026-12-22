@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bande-annonce · Age of War</title>
+<link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;0,800;1,400&family=Cinzel:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#120c08">
+</head>
+<body>
+<header class="barre"><a class="marque" href="index.html"><img src="img/favicon.png" alt="">Age of War</a><nav><a href="index.html">Accueil</a><a href="histoire.html">L'histoire</a><a href="fresques.html">Fresques</a><a href="index.html#saga">La saga</a></nav></header>
+<main class="merci">
+ <div class="conteneur">
+  <h1>Bande-annonce</h1>
+  <p class="sous">Regarde la bande-annonce, puis installe le jeu sur ton appareil.</p>
+
+  <!-- BANDE-ANNONCE : mets ta vidéo dans le dossier video/ sous le nom bande-annonce.mp4 (MP4, H.264).
+       Ou bien, si elle est sur YouTube : colle son identifiant dans YOUTUBE ci-dessous (ex. 'dQw4w9WgXcQ'). -->
+  <div class="video" id="video">
+   <video id="ba" autoplay muted playsinline loop controls preload="auto" poster="img/cap-mine.webp"><source src="video/bande-annonce.mp4" type="video/mp4"></video>
+   <button class="son" id="son" type="button">🔊 Activer le son</button>
+   <div class="vide" id="vide" hidden><div><b>Bande-annonce bientôt disponible</b>En attendant, la démo se télécharge.</div></div>
+  </div>
+
+  <h2 class="titre-inst">Installer la démo</h2>
+  <div class="guide-inst"></div>
+
+  <!-- SITE OFFICIEL : l'empreinte SHA-256 est lue dans versions.json (mise à jour automatiquement à chaque publication du jeu) -->
+  <section class="officiel" id="officiel">
+   <h2>🛡 Téléchargement officiel</h2>
+   <p>Ce site est le <b>seul site officiel</b> d'Age of War, et le seul endroit où le jeu se télécharge : <b>nrvxoff.github.io/AoW</b>. Si tu trouves le jeu ailleurs (autre site, lien envoyé en message, Discord, version « modifiée » ou « débloquée »), ne le télécharge pas : il peut contenir un virus.</p>
+   <p>Pour vérifier que ton fichier est bien l'original, compare son empreinte avec celle-ci :</p>
+   <p class="empreinte"><span>AgeOfWar-Demo.zip, version <b id="off-ver">…</b> (<span id="off-taille">…</span>)</span><code id="off-sha">chargement…</code></p>
+   <details><summary>Comment vérifier sur Windows ?</summary>
+    <p>Ouvre PowerShell (touche Windows, tape « PowerShell ») et colle cette commande :</p>
+    <code class="cmd">Get-FileHash "$HOME\Downloads\AgeOfWar-Demo.zip"</code>
+    <p>Le long code affiché sous « Hash » doit être exactement le même que celui au-dessus (majuscules ou minuscules, peu importe). S'il est différent, supprime le fichier et retélécharge-le depuis ce site.</p>
+   </details>
+  </section>
+ </div>
+</main>
+<footer><div class="conteneur"><span>© HAINERVEX · NRVX · Jeu. Fun. Partage.</span><span>Développé par NRVX · <a href="https://www.twitch.tv/hainervexxlemr" target="_blank" rel="noopener">twitch.tv/hainervexxlemr</a> · Moteur graphique Haine-Gine, développé à l'aide de l'IA</span><a href="index.html">Retour à l'accueil</a></div></footer>
+<script>
+const YOUTUBE=''; // identifiant d'une vidéo YouTube (laisse vide pour utiliser video/bande-annonce.mp4)
+const V=document.getElementById('video'),ba=document.getElementById('ba');
+if(YOUTUBE){V.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+YOUTUBE+'?autoplay=1&mute=1&playsinline=1&loop=1&playlist='+YOUTUBE+'&rel=0" title="Bande-annonce Age of War" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'}
+else{
+ const son=document.getElementById('son');
+ const sans=()=>{if(ba.networkState!==3)return;ba.remove();son.remove();document.getElementById('vide').hidden=false};
+ ba.querySelector('source').addEventListener('error',sans);ba.addEventListener('error',sans);
+ const maj=()=>son.textContent=ba.muted?'🔊 Activer le son':'🔇 Couper le son';
+ son.onclick=()=>{ba.muted=!ba.muted;if(!ba.muted){ba.currentTime=0;ba.play()}maj()};
+ ba.addEventListener('volumechange',maj);
+ ba.play().catch(()=>{});
+}
+</script>
+<script>
+fetch('versions.json',{cache:'no-store'}).then(r=>r.json()).then(v=>{const j=(v.jeux||[]).find(j=>j.id=='aow1');if(!j)return;
+ document.getElementById('off-ver').textContent=j.version;document.getElementById('off-taille').textContent=(j.taille/1048576).toFixed(1).replace('.',',')+' Mo';
+ document.getElementById('off-sha').textContent=j.sha256.toUpperCase()}).catch(()=>{document.getElementById('off-sha').textContent='indisponible pour le moment'});
+</script>
+<script src="js/plateforme.js"></script>
+<script src="js/barre.js"></script>
+</body>
+</html>

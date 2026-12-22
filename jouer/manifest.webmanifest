@@ -1,0 +1,19 @@
+{
+ "name": "AoW",
+ "short_name": "AoW",
+ "description": "Age of War, le remake de HAINERVEX sur le moteur Haine-Gine",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "landscape",
+ "background_color": "#15171d",
+ "theme_color": "#15171d",
+ "icons": [
+  {
+   "src": "a-remplacer/icone.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
