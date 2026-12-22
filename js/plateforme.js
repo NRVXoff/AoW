@@ -20,10 +20,10 @@ const LIB={windows:['Télécharger la démo','Télécharger'],ordi:['Jouer maint
 
 const PARTAGE='<svg class="pict" viewBox="0 0 24 24" aria-label="Partager"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
 const GUIDE={
- windows:()=>`<p class="inst-intro">Le téléchargement de <b>AgeOfWar-Demo.zip</b> a commencé (110 Mo). Ensuite :</p>
+ windows:()=>`<p class="inst-intro">Le téléchargement de <b>AgeOfWar-Demo.zip</b> a commencé (251 Mo). Ensuite :</p>
   <ol class="etapes">
    <li><h3>Décompresse le jeu</h3><p>Dans tes téléchargements, clic droit sur <b>AgeOfWar-Demo.zip</b> puis <b>Extraire tout</b>.</p></li>
-   <li><h3>Lance Jouer.cmd</h3><p>Ouvre le dossier <b>Age of War - Démo</b> et double-clique sur <b>Jouer.cmd</b>. Le jeu s'ouvre dans sa propre fenêtre.</p></li>
+   <li><h3>Lance le jeu</h3><p>Ouvre le dossier <b>Age of War - Démo</b> et double-clique sur <b>Age of War Demo.exe</b>. Le jeu s'ouvre dans sa propre fenêtre.</p></li>
    <li><h3>Si Windows te prévient</h3><p>« Windows a protégé votre ordinateur » : clique sur <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b>. C'est normal pour un jeu indépendant.</p></li>
   </ol>
   <p class="inst-bas">Rien ne se passe ? <a href="${ZIP}" download>Relancer le téléchargement</a> · ou <a href="${JEU}">jouer directement dans le navigateur</a>.</p>`,
@@ -77,7 +77,7 @@ document.querySelectorAll('.plateformes').forEach(d=>{d.innerHTML='<span>Aussi s
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>ouvre(b.dataset.p))});
 // guide intégré à une page (page bande-annonce)
 document.querySelectorAll('.guide-inst').forEach(g=>guide(g,PLAT,1));
-const INFO={windows:'Windows 10 / 11 · 110 Mo · sans installation',ordi:'Mac et Linux · dans ton navigateur · rien à installer',android:'Android · sans Play Store · marche hors connexion',ios:'iPhone et iPad · sans App Store · marche hors connexion'};
+const INFO={windows:'Windows 10 / 11 · 251 Mo · sans installation',ordi:'Mac et Linux · dans ton navigateur · rien à installer',android:'Android · sans Play Store · marche hors connexion',ios:'iPhone et iPad · sans App Store · marche hors connexion'};
 document.querySelectorAll('.infos-dl').forEach(d=>{const v=d.querySelector('.version-jeu');d.textContent=INFO[PLAT]+(v?' · ':'');if(v)d.appendChild(v)});
 // arrivée depuis un bouton Télécharger (Windows) : la page bande-annonce lance le téléchargement du zip
 if(PLAT=='windows'&&/[?&]dl=1/.test(location.search)&&document.querySelector('.guide-inst')){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>location.href=ZIP,600)}
