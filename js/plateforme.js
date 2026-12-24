@@ -20,7 +20,7 @@ const LIB={windows:['Télécharger la démo','Télécharger'],ordi:['Jouer maint
 
 const PARTAGE='<svg class="pict" viewBox="0 0 24 24" aria-label="Partager"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
 const GUIDE={
- windows:()=>`<p class="inst-intro">Le téléchargement de <b>AgeOfWar-Demo.zip</b> a commencé (251 Mo). Ensuite :</p>
+ windows:()=>`<p class="inst-intro">Le téléchargement de <b>AgeOfWar-Demo.zip</b> a commencé (283 Mo). Ensuite :</p>
   <ol class="etapes">
    <li><h3>Décompresse le jeu</h3><p>Dans tes téléchargements, clic droit sur <b>AgeOfWar-Demo.zip</b> puis <b>Extraire tout</b>.</p></li>
    <li><h3>Lance le jeu</h3><p>Ouvre le dossier <b>Age of War - Démo</b> et double-clique sur <b>Age of War Demo.exe</b>. Le jeu s'ouvre dans sa propre fenêtre.</p></li>

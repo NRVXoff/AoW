@@ -1,0 +1,82 @@
+/* ===== MENUS DU PC : menu principal, pause, options, emplacements, triche. Habillés avec l'atlas (engine/atlasui.js) ; les pièces arrivent en variables --m-… (jeu/menuspc.js) ===== */
+body.pc #ov .box,body.pc #tri{image-rendering:pixelated;border-image:none;filter:none;container-type:normal}
+body.pc #ov .box{position:relative;max-width:46rem;width:min(46rem,90vw);max-height:calc(94*var(--vh,1vh));overflow:visible;gap:.5rem;padding:.9rem 1.6rem 1.1rem;border:36px solid transparent;border-image:var(--m-cadre) 36 / 36px round;background:linear-gradient(#0000 55%,#0007),radial-gradient(ellipse at 50% 20%,#ffb45a22,#0000 60%),var(--m-planches);background-clip:border-box;background-origin:border-box;box-shadow:none}
+body.pc #ov .box::before{content:"";position:absolute;left:-66px;right:-66px;top:-12px;bottom:-12px;width:auto;height:auto;margin:0;z-index:-1;background:var(--m-pilier) left top/60px 100% no-repeat,var(--m-pilier) right top/60px 100% no-repeat;filter:drop-shadow(0 10px 12px #000a)}
+body.pc #ov .box:has(h1.logo)::before{display:block}
+body.pc #ov .box::after{content:"";position:absolute;left:-94px;right:-94px;top:26px;height:184px;pointer-events:none;background:var(--m-banniere) left top/116px 184px no-repeat,var(--m-banniere) right top/116px 184px no-repeat;filter:drop-shadow(3px 6px 0 #0007)}
+@media (max-width:1100px){body.pc #ov .box::after,body.pc #ov .box::before{display:none!important}}
+body.pc #ov .box>*{position:relative;z-index:1}
+body.pc #ov h2{margin:-3.1rem auto .5rem;padding:.35rem 2.4rem .45rem;min-width:16rem;font-size:1.55rem;line-height:1.2;color:#fff0c4;-webkit-text-stroke:0;background:none;filter:none;text-shadow:0 2px 0 #3a1d08,2px 0 0 #3a1d08,-2px 0 0 #3a1d08,0 -2px 0 #3a1d08;border:12px solid transparent;border-width:12px 20px;border-image:var(--m-plaque) 12 20 fill stretch;-webkit-text-fill-color:#fff0c4}
+body.pc #ov h1.logo img{margin:-6.2rem auto -.2rem;width:min(33rem,70vw)}
+body.pc #ov .m{color:#e6cf9c;font-weight:600;text-shadow:0 1px 0 #000}
+body.pc #ov button,body.pc #ov select,body.pc #tri .dg button{position:relative;border:0 solid transparent;border-width:12px 20px;border-image:var(--m-n) 12 20 fill stretch;background:none;filter:none;color:#ffe9bd;font-weight:700;text-shadow:0 2px 0 #1c0d04;box-shadow:none;transition:none;cursor:pointer}
+body.pc #ov button{display:flex;align-items:center;justify-content:center;gap:.55rem;min-width:19rem;min-height:3rem;padding:.1rem .6rem;font-size:1.15rem}
+body.pc #ov button:hover,body.pc #ov button:focus-visible,body.pc #ov select:hover,body.pc #tri .dg button:hover{border-image-source:var(--m-h);filter:none;color:#fff7dc;outline:0}
+body.pc #ov button:active,body.pc #tri .dg button:active{border-image-source:var(--m-a);transform:translateY(2px)}
+body.pc #ov .grand{border-image-source:var(--m-a);font-size:1.4rem;min-height:3.6rem;min-width:22rem}body.pc #ov .grand:hover{border-image-source:var(--m-a);filter:brightness(1.12)}
+body.pc #ov .duo{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;width:100%;max-width:40rem}body.pc #ov .duo button{min-width:0;width:100%}
+body.pc #ov #hint{color:#c9ae7c;font-weight:500;line-height:1.5;padding:.5rem .9rem;border:18px solid transparent;border-image:var(--m-cuir) 32 fill / 18px round;max-width:42rem}
+body.pc #ov .opt{width:100%;max-width:40rem;display:flex;flex-direction:column;gap:.12rem;max-height:calc(62*var(--vh,1vh));overflow:auto;padding:.5rem .9rem;border:18px solid transparent;border-image:var(--m-cuir) 32 fill / 18px round;scrollbar-width:thin;scrollbar-color:#a9713a #2a160a}
+body.pc #ov .opt label{display:flex;align-items:center;gap:.5rem;justify-content:space-between;padding:.12rem 0;border-bottom:1px solid #0004;font-weight:600;color:#ffe9bd;text-shadow:0 1px 0 #000}
+body.pc #ov .opt label>span.nom{display:flex;align-items:center;gap:.5rem;flex:1;text-align:left}
+body.pc #ov select{appearance:none;min-width:14rem;padding:.05rem .4rem;font-size:.98rem;text-align:center}body.pc #ov select option{background:#2b180b;color:#ffe9bd}
+body.pc #ov input[type=range],body.pc #tri input[type=range]{appearance:none;width:14rem;height:26px;background:none;cursor:pointer}
+body.pc #ov input[type=range]::-webkit-slider-runnable-track{height:18px;border:6px solid transparent;border-width:6px 8px;border-image:var(--m-jauge) 6 8 fill stretch}
+body.pc #ov input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-9px;background:var(--m-clou) center/24px 24px no-repeat;border:0;border-radius:0;box-shadow:none}
+body.pc #ov input[type=checkbox]{appearance:none;width:32px;height:32px;margin:0;cursor:pointer;border:12px solid transparent;border-width:12px 12px 14px;border-image:var(--m-case) 12 12 22 12 fill stretch;background:none}body.pc #ov input[type=checkbox]:checked{border-image-source:var(--m-casea);background:none}body.pc #ov input[type=checkbox]:checked::after{content:"";position:absolute;width:24px;height:24px;margin:-10px 0 0 -8px;background:var(--m-clou) center/20px 20px no-repeat}
+body.pc #ov .cards{gap:.45rem;flex-wrap:wrap;width:100%;max-height:calc(66*var(--vh,1vh));overflow:auto;scrollbar-width:thin;scrollbar-color:#a9713a #2a160a;padding:.2rem}
+body.pc #ov .card{width:12rem;min-height:9rem;padding:.3rem .2rem;border:24px solid transparent;border-image:var(--m-carte) 24 / 24px round;background:var(--m-terre);background-clip:padding-box;filter:none}
+body.pc #ov .card button{min-width:0;min-height:2.4rem;font-size:.95rem;padding:0}
+body.pc #ov input#nmi{border:14px solid transparent;border-image:var(--m-parchemin) 20 fill / 14px round;background:none;color:#3a200c;font:700 1.3rem Fredoka,sans-serif;text-align:center;padding:.2rem .6rem;min-width:18rem;outline:0}body.pc #ov input#nmi::placeholder{color:#8a6a42}
+body.pc #ov .ic16,body.pc #tri .ic16{flex:none}
+/* ---- la triche : une vraie fenêtre, comme celle du développeur ---- */
+body.pc #tri{position:fixed;z-index:9;left:auto;top:auto;transform:none;width:30rem;height:34rem;min-width:17rem;min-height:3rem;max-width:96vw;max-height:94vh;display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:0;padding:0;overflow:hidden;resize:both;border:20px solid transparent;border-image:var(--m-cadre) 36 / 20px round;background:var(--m-planches);background-clip:border-box;background-origin:border-box;color:#f3e2b8;font-size:.92rem;filter:drop-shadow(0 8px 10px #000a);transition:opacity .2s}
+body.pc #tri[hidden]{display:none}body.pc #tri.loin:not(.epi):not(:hover){opacity:.4}body.pc #tri.plie{height:auto!important;resize:none}body.pc #tri.plie .dc,body.pc #tri.plie .chercher{display:none}
+body.pc #tri .dt{display:flex;align-items:center;gap:.4rem;padding:.3rem .45rem;background:var(--m-claires);cursor:grab;user-select:none;flex:none;border-bottom:3px solid #150a04}body.pc #tri .dt:active{cursor:grabbing}
+body.pc #tri .dt b{width:auto;flex:1;text-align:left;color:#ffe1a0;font-size:1.05rem;text-shadow:0 2px 0 #1c0d04}body.pc #tri .dt button{min-width:0;min-height:0;padding:0;border:8px solid transparent;border-width:8px 8px 10px;border-image:var(--m-case) 12 12 22 12 fill / 8px 8px 10px stretch;background:none;line-height:0;filter:none}body.pc #tri .dt button:hover{border-image-source:var(--m-caseh)}body.pc #tri .dt button.on{border-image-source:var(--m-casea);background:none}
+body.pc #tri .chercher{display:flex;gap:.4rem;align-items:center;padding:.35rem .5rem .1rem;flex:none}body.pc #tri .chercher input{flex:1;min-width:0;background:#120a05d9;border:2px solid #6b4320;color:#ffe9bd;font:600 .92rem Fredoka,sans-serif;padding:.25rem .5rem;outline:0}body.pc #tri .chercher input:focus{border-color:#d79c5e}
+body.pc #tri .dc{overflow:auto;flex:1;padding:.2rem .5rem .8rem;scrollbar-width:thin;scrollbar-color:#a9713a #1a0d05}
+body.pc #tri h4{margin:.55rem 0 .25rem;font-size:.98rem;color:#ffc04a;font-weight:700;display:flex;align-items:center;gap:.4rem;border-bottom:2px solid #0006;cursor:pointer;text-shadow:0 1px 0 #000;user-select:none}body.pc #tri h4:hover{color:#ffe1a0}body.pc #tri h4 i:last-child{margin-left:auto;font-style:normal;color:#b98a4e;font-size:.8rem}
+body.pc #tri .dg{display:flex;flex-wrap:wrap;gap:.25rem}body.pc #tri .dg[hidden]{display:none}
+body.pc #tri .dg button{display:flex;align-items:center;gap:.35rem;min-width:0;min-height:0;border-width:8px 13px;border-image-width:8px 13px;padding:0 .1rem;font-size:.88rem}
+body.pc #tri .dg button.on{border-image-source:var(--m-v);color:#f4ffe6;background:none}
+body.pc #tri .dg button[hidden]{display:none}
+body.pc #ov button .ic,body.pc #ov label .ic{--k:2!important}
+body.pc #tri h4[hidden]{display:none}
+/* ---- le menu pendu à ses chaînes, devant le vrai décor du jeu (jeu/menuvivant.js) ---- */
+#mchaine{display:none}
+body.pc.chaine #ov{background:radial-gradient(ellipse at 50% 55%,#0000 40%,#0a060866);overflow:hidden}
+body.pc.chaine #mchaine{display:block;position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none;z-index:0}
+body.pc.chaine #ov .box{border-image:none!important;border-color:transparent!important;background:none!important;z-index:1}
+body.pc.chaine #ov .box::before,body.pc.chaine #ov .box::after{display:none!important}
+body.pc #carte{background:linear-gradient(#0006,#0009)}
+/* ---- la carte du royaume : cadre, plaques et polices des menus (jeu/carte25.js) ---- */
+#cpx,#ccha{display:none}
+body.pc #carte.px25{justify-content:center;gap:0;padding:0;overflow:hidden;background:linear-gradient(#0a060a55,#0a060a99)}
+body.pc #carte.px25 #ccha{display:block;position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none;z-index:0}
+body.pc #carte.px25 #cbox{order:1;box-sizing:border-box;aspect-ratio:auto;background:#1a1218;border:0;border-image:none;filter:none;flex:none;z-index:1;margin-top:42px}
+body.pc #carte.px25 #cbox::after{content:"";position:absolute;inset:-23px;border:36px solid transparent;border-image:var(--m-cadre) 36 / 36px round;pointer-events:none;z-index:4;image-rendering:pixelated}
+body.pc #carte.px25 #cpx{display:block;position:absolute;left:0;top:0;image-rendering:pixelated}
+body.pc #carte.px25 #cpath{display:none}
+body.pc #carte.px25 .zm{animation:none;filter:none}body.pc #carte.px25 .zm:hover{filter:none}
+body.pc #carte.px25 .ile{visibility:hidden;filter:none;animation:none}
+body.pc #carte.px25 .zl{top:97%;z-index:3}
+body.pc #carte.px25 .zn{font:600 clamp(11px,.92vw,17px) Fredoka,sans-serif;padding:0 .3rem;border:0 solid transparent;border-width:9px 16px;border-image:var(--m-n) 12 20 fill / 9px 16px stretch;border-radius:0;background:none;color:#ffe9bd;text-shadow:0 2px 0 #1c0d04;image-rendering:pixelated;opacity:1;line-height:1.1}
+body.pc #carte.px25 .zm:hover .zn{border-image-source:var(--m-h);color:#fff7dc}
+body.pc #carte.px25 .zm.sel .zn{border-image-source:var(--m-a);color:#fff7dc;background:none}
+body.pc #carte.px25 .zm-verrou .zn{border-image-source:var(--m-l);color:#b9a58a}body.pc #carte.px25 .zm-verrou.sel .zn{border-image-source:var(--m-h);color:#ffe9bd}
+body.pc #carte.px25 #ctop{order:0;position:relative;z-index:3;width:auto;align-self:stretch;margin:0 3.2vw -4.1rem;justify-content:space-between;align-items:center;display:grid;grid-template-columns:1fr auto 1fr;pointer-events:none}
+body.pc #carte.px25 #ctop>*{pointer-events:auto}
+body.pc #carte.px25 #ctop h2{grid-column:2;grid-row:1;margin:0;padding:.3rem 2.6rem .4rem;font-size:1.75rem;line-height:1.2;color:#fff0c4;-webkit-text-fill-color:#fff0c4;-webkit-text-stroke:0;background:none;filter:none;text-shadow:0 2px 0 #3a1d08,2px 0 0 #3a1d08,-2px 0 0 #3a1d08,0 -2px 0 #3a1d08;border:12px solid transparent;border-width:12px 20px;border-image:var(--m-plaque) 12 20 fill stretch;image-rendering:pixelated}
+body.pc #carte.px25 #cprog{grid-column:1;grid-row:1;justify-self:start;display:flex;align-items:center;gap:1px;padding:0 .3rem;font-weight:600;color:#ffe9bd;text-shadow:0 2px 0 #1c0d04;border:12px solid transparent;border-width:12px 20px;border-image:var(--m-n) 12 20 fill stretch;image-rendering:pixelated;white-space:nowrap}
+body.pc #carte.px25 #cprog img{display:block;image-rendering:pixelated}body.pc #carte.px25 #cprog span{margin-left:.6rem}
+body.pc #carte.px25 #ctop .sp{display:none}
+body.pc #carte.px25 #ctop button,body.pc #carte.px25 .cf-b{display:flex;align-items:center;justify-content:center;gap:.55rem;border:0 solid transparent;border-width:12px 20px;border-image:var(--m-n) 12 20 fill stretch;background:none;filter:none;color:#ffe9bd;font-weight:700;text-shadow:0 2px 0 #1c0d04;box-shadow:none;transition:none;cursor:pointer;image-rendering:pixelated;min-height:3rem;padding:.1rem .8rem;font-size:1.15rem}
+body.pc #carte.px25 #ctop button{grid-column:3;grid-row:1;justify-self:end;min-width:10rem}
+body.pc #carte.px25 #ctop button:hover{border-image-source:var(--m-h);color:#fff7dc}body.pc #carte.px25 #ctop button:active,body.pc #carte.px25 .cf-b:active{transform:translateY(2px)}
+body.pc #carte.px25 #cfiche{order:2;position:relative;z-index:2;flex:none;width:min(66rem,92vw);gap:1.4rem;margin-top:48px;padding:.1rem 1rem .2rem;border:36px solid transparent;border-width:30px 36px;border-image:var(--m-cadre) 36 / 30px 36px round;background:var(--m-planches);background-clip:border-box;background-origin:border-box;image-rendering:pixelated;box-shadow:0 8px 0 -4px #0006}
+body.pc #carte.px25 #cfiche h3{margin:0;font-size:1.6rem;line-height:1.15;color:#fff0c4;font-family:Cinzel,serif;font-weight:900;font-variant:small-caps;text-shadow:0 2px 0 #3a1d08,2px 0 0 #3a1d08,-2px 0 0 #3a1d08,0 -2px 0 #3a1d08;-webkit-text-stroke:0;background:none;filter:none}
+body.pc #carte.px25 .cf-i{display:flex;flex-wrap:wrap;gap:.2rem 1.3rem;margin:.25rem 0 .2rem;color:#e6cf9c;font-weight:600;font-size:.98rem;text-shadow:0 1px 0 #000}body.pc #carte.px25 .cf-i span{display:inline-flex;align-items:center;gap:.4rem}
+body.pc #carte.px25 #cfiche p{color:#fbe9c6;font-size:1.08rem;text-shadow:0 1px 0 #000}
+body.pc #carte.px25 .cf-b{border-image-source:var(--m-a);min-width:18rem;min-height:3.8rem;font-size:1.35rem;color:#fff7dc}body.pc #carte.px25 .cf-b:hover{filter:brightness(1.14)}
+body.pc #carte.px25 .cf-v{border-image-source:var(--m-l);color:#b9a58a;font-size:1.02rem;line-height:1.15;cursor:default;opacity:1}body.pc #carte.px25 .cf-v:hover{filter:none}

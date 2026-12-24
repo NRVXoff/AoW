@@ -1,0 +1,714 @@
+{
+ "image": "ui25.webp",
+ "taille": [
+  256,
+  368
+ ],
+ "texel": 2,
+ "lumiere": "haut-gauche",
+ "filtre": "nearest",
+ "etats": [
+  "normal",
+  "hover",
+  "actif",
+  "verrouille",
+  "alerte"
+ ],
+ "pieces": {
+  "banniere": {
+   "uv": [
+    31,
+    0,
+    58,
+    92
+   ],
+   "materiau": "tissu+laiton",
+   "decoupe": null,
+   "bords": "aucun",
+   "pivot": [
+    29,
+    2
+   ],
+   "usage": "derrière Bren"
+  },
+  "cadenas": {
+   "uv": [
+    65,
+    348,
+    20,
+    20
+   ],
+   "materiau": "laiton+fer",
+   "decoupe": null,
+   "bords": "aucun",
+   "pivot": [
+    10,
+    19
+   ],
+   "usage": "verrouillé"
+  },
+  "cadre": {
+   "uv": [
+    90,
+    0,
+    72,
+    72
+   ],
+   "materiau": "bois+fer",
+   "decoupe": [
+    18,
+    18,
+    18,
+    18
+   ],
+   "bords": "tuile",
+   "pivot": [
+    36,
+    36
+   ],
+   "usage": "cadre du bandeau"
+  },
+  "cadre_carte": {
+   "uv": [
+    97,
+    162,
+    60,
+    60
+   ],
+   "materiau": "pierre+laiton",
+   "decoupe": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "bords": "tuile",
+   "pivot": [
+    30,
+    30
+   ],
+   "usage": "mini-carte"
+  },
+  "case_actif": {
+   "uv": [
+    74,
+    284,
+    36,
+    40
+   ],
+   "materiau": "laiton+cuir",
+   "decoupe": [
+    6,
+    6,
+    11,
+    6
+   ],
+   "bords": "etire",
+   "pivot": [
+    18,
+    20
+   ],
+   "ancres": {
+    "icone": [
+     18,
+     16
+    ],
+    "prix": [
+     18,
+     34
+    ],
+    "touche": [
+     5,
+     4
+    ]
+   },
+   "etat": "actif",
+   "usage": "cases d'action"
+  },
+  "case_alerte": {
+   "uv": [
+    148,
+    284,
+    36,
+    40
+   ],
+   "materiau": "rouge+cuir",
+   "decoupe": [
+    6,
+    6,
+    11,
+    6
+   ],
+   "bords": "etire",
+   "pivot": [
+    18,
+    20
+   ],
+   "ancres": {
+    "icone": [
+     18,
+     16
+    ],
+    "prix": [
+     18,
+     34
+    ],
+    "touche": [
+     5,
+     4
+    ]
+   },
+   "etat": "alerte",
+   "usage": "cases d'action"
+  },
+  "case_hover": {
+   "uv": [
+    37,
+    284,
+    36,
+    40
+   ],
+   "materiau": "laiton+cuir",
+   "decoupe": [
+    6,
+    6,
+    11,
+    6
+   ],
+   "bords": "etire",
+   "pivot": [
+    18,
+    20
+   ],
+   "ancres": {
+    "icone": [
+     18,
+     16
+    ],
+    "prix": [
+     18,
+     34
+    ],
+    "touche": [
+     5,
+     4
+    ]
+   },
+   "etat": "hover",
+   "usage": "cases d'action"
+  },
+  "case_normal": {
+   "uv": [
+    0,
+    284,
+    36,
+    40
+   ],
+   "materiau": "fer+cuir",
+   "decoupe": [
+    6,
+    6,
+    11,
+    6
+   ],
+   "bords": "etire",
+   "pivot": [
+    18,
+    20
+   ],
+   "ancres": {
+    "icone": [
+     18,
+     16
+    ],
+    "prix": [
+     18,
+     34
+    ],
+    "touche": [
+     5,
+     4
+    ]
+   },
+   "etat": "normal",
+   "usage": "cases d'action"
+  },
+  "case_verrouille": {
+   "uv": [
+    111,
+    284,
+    36,
+    40
+   ],
+   "materiau": "fer+cuir",
+   "decoupe": [
+    6,
+    6,
+    11,
+    6
+   ],
+   "bords": "etire",
+   "pivot": [
+    18,
+    20
+   ],
+   "ancres": {
+    "icone": [
+     18,
+     16
+    ],
+    "prix": [
+     18,
+     34
+    ],
+    "touche": [
+     5,
+     4
+    ]
+   },
+   "etat": "verrouille",
+   "usage": "cases d'action"
+  },
+  "charniere": {
+   "uv": [
+    86,
+    348,
+    28,
+    16
+   ],
+   "materiau": "fer",
+   "decoupe": null,
+   "bords": "aucun",
+   "pivot": [
+    1,
+    8
+   ],
+   "usage": "ferrure de porte"
+  },
+  "clou": {
+   "uv": [
+    115,
+    348,
+    12,
+    12
+   ],
+   "materiau": "fer",
+   "decoupe": null,
+   "bords": "aucun",
+   "pivot": [
+    6,
+    6
+   ],
+   "usage": "clou décoratif"
+  },
+  "contrefort": {
+   "uv": [
+    0,
+    0,
+    30,
+    96
+   ],
+   "materiau": "pierre+fer",
+   "decoupe": [
+    62,
+    0,
+    14,
+    0
+   ],
+   "bords": "tuile",
+   "pivot": [
+    15,
+    95
+   ],
+   "usage": "montants du bandeau"
+  },
+  "corde": {
+   "uv": [
+    185,
+    284,
+    8,
+    24
+   ],
+   "materiau": "corde",
+   "decoupe": null,
+   "bords": "tuile",
+   "pivot": [
+    4,
+    12
+   ],
+   "usage": "séparateur vertical"
+  },
+  "cuir": {
+   "uv": [
+    163,
+    0,
+    72,
+    72
+   ],
+   "materiau": "cuir+laiton",
+   "decoupe": [
+    16,
+    16,
+    16,
+    16
+   ],
+   "bords": "tuile",
+   "pivot": [
+    36,
+    36
+   ],
+   "usage": "fenêtre au survol"
+  },
+  "ferronnerie": {
+   "uv": [
+    169,
+    348,
+    48,
+    9
+   ],
+   "materiau": "fer",
+   "decoupe": [
+    0,
+    11,
+    0,
+    11
+   ],
+   "bords": "etire",
+   "pivot": [
+    24,
+    4
+   ],
+   "usage": "séparateur horizontal"
+  },
+  "jauge": {
+   "uv": [
+    128,
+    348,
+    40,
+    9
+   ],
+   "materiau": "fer",
+   "decoupe": [
+    3,
+    4,
+    3,
+    4
+   ],
+   "bords": "etire",
+   "pivot": [
+    20,
+    4
+   ],
+   "ancres": {
+    "plein": [
+     2,
+     2,
+     36,
+     5
+    ]
+   },
+   "usage": "cadre des jauges"
+  },
+  "mur": {
+   "uv": [
+    158,
+    162,
+    96,
+    56
+   ],
+   "materiau": "pierre",
+   "decoupe": null,
+   "bords": "tuile",
+   "pivot": [
+    48,
+    28
+   ],
+   "usage": "fond de la niche"
+  },
+  "onglet_actif": {
+   "uv": [
+    114,
+    325,
+    56,
+    22
+   ],
+   "materiau": "bois+fer",
+   "decoupe": [
+    6,
+    10,
+    6,
+    10
+   ],
+   "bords": "etire",
+   "pivot": [
+    28,
+    11
+   ],
+   "etat": "actif",
+   "usage": "onglets et boutons"
+  },
+  "onglet_hover": {
+   "uv": [
+    57,
+    325,
+    56,
+    22
+   ],
+   "materiau": "bois+fer",
+   "decoupe": [
+    6,
+    10,
+    6,
+    10
+   ],
+   "bords": "etire",
+   "pivot": [
+    28,
+    11
+   ],
+   "etat": "hover",
+   "usage": "onglets et boutons"
+  },
+  "onglet_normal": {
+   "uv": [
+    0,
+    325,
+    56,
+    22
+   ],
+   "materiau": "bois+fer",
+   "decoupe": [
+    6,
+    10,
+    6,
+    10
+   ],
+   "bords": "etire",
+   "pivot": [
+    28,
+    11
+   ],
+   "etat": "normal",
+   "usage": "onglets et boutons"
+  },
+  "onglet_verrouille": {
+   "uv": [
+    171,
+    325,
+    56,
+    22
+   ],
+   "materiau": "bois+fer",
+   "decoupe": [
+    6,
+    10,
+    6,
+    10
+   ],
+   "bords": "etire",
+   "pivot": [
+    28,
+    11
+   ],
+   "etat": "verrouille",
+   "usage": "onglets et boutons"
+  },
+  "parchemin": {
+   "uv": [
+    0,
+    227,
+    72,
+    56
+   ],
+   "materiau": "parchemin",
+   "decoupe": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "bords": "tuile",
+   "pivot": [
+    36,
+    28
+   ],
+   "usage": "zones de texte"
+  },
+  "planches": {
+   "uv": [
+    0,
+    97,
+    128,
+    64
+   ],
+   "materiau": "bois",
+   "decoupe": null,
+   "bords": "tuile",
+   "pivot": [
+    64,
+    32
+   ],
+   "usage": "fond du bandeau"
+  },
+  "planches_claires": {
+   "uv": [
+    73,
+    227,
+    96,
+    48
+   ],
+   "materiau": "bois",
+   "decoupe": null,
+   "bords": "tuile",
+   "pivot": [
+    48,
+    24
+   ],
+   "usage": "fond de l'inspecteur"
+  },
+  "plaque_nom": {
+   "uv": [
+    0,
+    348,
+    64,
+    20
+   ],
+   "materiau": "laiton+fer",
+   "decoupe": [
+    6,
+    10,
+    6,
+    10
+   ],
+   "bords": "etire",
+   "pivot": [
+    32,
+    10
+   ],
+   "ancres": {
+    "texte": [
+     32,
+     10
+    ]
+   },
+   "usage": "nom de Bren"
+  },
+  "plateau": {
+   "uv": [
+    170,
+    227,
+    60,
+    48
+   ],
+   "materiau": "terre+sable",
+   "decoupe": [
+    9,
+    9,
+    9,
+    9
+   ],
+   "bords": "tuile",
+   "pivot": [
+    30,
+    24
+   ],
+   "usage": "creux qui reçoit les cases"
+  },
+  "plein_bas": {
+   "uv": [
+    236,
+    348,
+    8,
+    5
+   ],
+   "materiau": "rouge",
+   "decoupe": null,
+   "bords": "etire",
+   "pivot": [
+    4,
+    2
+   ],
+   "usage": "remplissage des jauges"
+  },
+  "plein_moyen": {
+   "uv": [
+    227,
+    348,
+    8,
+    5
+   ],
+   "materiau": "laiton",
+   "decoupe": null,
+   "bords": "etire",
+   "pivot": [
+    4,
+    2
+   ],
+   "usage": "remplissage des jauges"
+  },
+  "plein_vie": {
+   "uv": [
+    218,
+    348,
+    8,
+    5
+   ],
+   "materiau": "vert",
+   "decoupe": null,
+   "bords": "etire",
+   "pivot": [
+    4,
+    2
+   ],
+   "usage": "remplissage des jauges"
+  },
+  "sable": {
+   "uv": [
+    0,
+    162,
+    96,
+    64
+   ],
+   "materiau": "sable",
+   "decoupe": null,
+   "bords": "tuile",
+   "pivot": [
+    48,
+    32
+   ],
+   "usage": "bordures poussiéreuses"
+  },
+  "sceau": {
+   "uv": [
+    194,
+    284,
+    24,
+    24
+   ],
+   "materiau": "cire",
+   "decoupe": null,
+   "bords": "aucun",
+   "pivot": [
+    12,
+    12
+   ],
+   "usage": "alerte"
+  },
+  "terre": {
+   "uv": [
+    129,
+    97,
+    96,
+    64
+   ],
+   "materiau": "terre",
+   "decoupe": null,
+   "bords": "tuile",
+   "pivot": [
+    48,
+    32
+   ],
+   "usage": "plateau des cases"
+  }
+ }
+}
