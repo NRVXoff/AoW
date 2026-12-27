@@ -77,7 +77,7 @@ document.querySelectorAll('.plateformes').forEach(d=>{d.innerHTML='<span>Aussi s
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>ouvre(b.dataset.p))});
 // guide intégré à une page (page bande-annonce)
 document.querySelectorAll('.guide-inst').forEach(g=>guide(g,PLAT,1));
-const INFO={windows:'Windows 10 / 11 · 251 Mo · sans installation',ordi:'Mac et Linux · dans ton navigateur · rien à installer',android:'Android · sans Play Store · marche hors connexion',ios:'iPhone et iPad · sans App Store · marche hors connexion'};
+const INFO={windows:'Windows 10 / 11 · 283 Mo · sans installation',ordi:'Mac et Linux · dans ton navigateur · rien à installer',android:'Android · sans Play Store · marche hors connexion',ios:'iPhone et iPad · sans App Store · marche hors connexion'};
 document.querySelectorAll('.infos-dl').forEach(d=>{const v=d.querySelector('.version-jeu');d.textContent=INFO[PLAT]+(v?' · ':'');if(v)d.appendChild(v)});
 // arrivée depuis un bouton Télécharger (Windows) : la page bande-annonce lance le téléchargement du zip
 if(PLAT=='windows'&&/[?&]dl=1/.test(location.search)&&document.querySelector('.guide-inst')){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>location.href=ZIP,600)}

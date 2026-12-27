@@ -4,46 +4,52 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bande-annonce · Age of War</title>
+<meta name="description" content="La bande-annonce d&#x27;Age of War et l&#x27;installation de la démo gratuite, sur Windows, Mac, Linux, Android et iPhone.">
 <link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;0,800;1,400&family=Cinzel:wght@700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="polices/grenze-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
-<link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#120c08">
+<link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#0b0806">
+<meta property="og:title" content="Bande-annonce · Age of War"><meta property="og:description" content="La bande-annonce d&#x27;Age of War et l&#x27;installation de la démo gratuite, sur Windows, Mac, Linux, Android et iPhone."><meta property="og:image" content="https://nrvxoff.github.io/AoW/img/val-saison1.webp">
+<script>document.documentElement.className="js"</script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"href_matches":"*/jouer/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
-<body>
-<header class="barre"><a class="marque" href="index.html"><img src="img/favicon.png" alt="">Age of War</a><nav><a href="index.html">Accueil</a><a href="histoire.html">L'histoire</a><a href="fresques.html">Fresques</a><a href="index.html#saga">La saga</a></nav></header>
-<main class="merci">
- <div class="conteneur">
-  <h1>Bande-annonce</h1>
-  <p class="sous">Regarde la bande-annonce, puis installe le jeu sur ton appareil.</p>
-
-  <!-- BANDE-ANNONCE : mets ta vidéo dans le dossier video/ sous le nom bande-annonce.mp4 (MP4, H.264).
+<body class="page">
+<header class="barre"><a class="marque" href="index.html"><i class="los" aria-hidden="true"></i>Age of War</a><button class="menu-b" type="button" aria-expanded="false" aria-controls="menu">Menu</button><nav id="menu" aria-label="Pages"><a href="histoire.html">La Chronique</a><a href="fresques.html">La galerie peinte</a><a href="heros.html">Ceux du Val</a><a href="val.html">Vivre au Val</a><a href="langue.html">La langue oubliée</a><a href="saga.html">La saga</a><a href="telecharger.html" aria-current=page>Bande-annonce</a></nav></header>
+<header class="frise"><h1>Bande-annonce</h1></header>
+<main><div class="large"><!-- BANDE-ANNONCE : mets ta vidéo dans le dossier video/ sous le nom bande-annonce.mp4 (MP4, H.264).
        Ou bien, si elle est sur YouTube : colle son identifiant dans YOUTUBE ci-dessous (ex. 'dQw4w9WgXcQ'). -->
-  <div class="video" id="video">
-   <video id="ba" autoplay muted playsinline loop controls preload="auto" poster="img/cap-mine.webp"><source src="video/bande-annonce.mp4" type="video/mp4"></video>
-   <button class="son" id="son" type="button">🔊 Activer le son</button>
+  <div class="cadre-bois"><div class="video" id="video">
+   <video id="ba" autoplay muted playsinline loop controls preload="auto" poster="img/bande-annonce.webp"><source src="video/bande-annonce-720.mp4" type="video/mp4" media="(max-width:900px)"><source src="video/bande-annonce.mp4" type="video/mp4"></video>
+   <button class="son btn2" id="son" type="button">Activer le son</button>
    <div class="vide" id="vide" hidden><div><b>Bande-annonce bientôt disponible</b>En attendant, la démo se télécharge.</div></div>
-  </div>
+  </div></div>
 
-  <h2 class="titre-inst">Installer la démo</h2>
-  <div class="guide-inst"></div>
+  <div class="pose">
+  <section class="installe" id="installer"><h2 class="titre-inst">Installer la démo</h2>
+  <div class="guide-inst"></div></section>
 
   <!-- SITE OFFICIEL : l'empreinte SHA-256 est lue dans versions.json (mise à jour automatiquement à chaque publication du jeu) -->
   <section class="officiel" id="officiel">
-   <h2>🛡 Téléchargement officiel</h2>
-   <p>Ce site est le <b>seul site officiel</b> d'Age of War, et le seul endroit où le jeu se télécharge : <b>nrvxoff.github.io/AoW</b>. Si tu trouves le jeu ailleurs (autre site, lien envoyé en message, Discord, version « modifiée » ou « débloquée »), ne le télécharge pas : il peut contenir un virus.</p>
-   <p>Pour vérifier que ton fichier est bien l'original, compare son empreinte avec celle-ci :</p>
+   <h2>Téléchargement officiel</h2>
+   <p>Ce site est le <b>seul site officiel</b> d'Age of War, et le seul endroit où le jeu se télécharge : <b>nrvxoff.github.io/AoW</b>. Si tu trouves le jeu ailleurs (autre site, lien envoyé en message, Discord, version « modifiée » ou « débloquée »), ne le télécharge pas : il peut contenir un virus.</p>
+   <p>Pour vérifier que ton fichier est bien l'original, compare son empreinte avec celle-ci :</p>
    <p class="empreinte"><span>AgeOfWar-Demo.zip, version <b id="off-ver">…</b> (<span id="off-taille">…</span>)</span><code id="off-sha">chargement…</code></p>
-   <p class="analyse-av">🛡 Analyse antivirus indépendante : aucun des 63 antivirus de VirusTotal ne signale ce fichier. <a href="https://www.virustotal.com/gui/file/b7f890371060fa9f1e9aab5395d8ff7b4cafe0beee2a315421235c50de814544" target="_blank" rel="noopener">Voir le rapport VirusTotal</a></p>
-   <details><summary>Comment vérifier sur Windows ?</summary>
-    <p>Ouvre PowerShell (touche Windows, tape « PowerShell ») et colle cette commande :</p>
+   <p class="analyse-av">Analyse antivirus indépendante : aucun des 63 antivirus de VirusTotal ne signale ce fichier. <a href="https://www.virustotal.com/gui/file/b7f890371060fa9f1e9aab5395d8ff7b4cafe0beee2a315421235c50de814544" target="_blank" rel="noopener">Voir le rapport VirusTotal</a></p>
+   <details><summary>Comment vérifier sur Windows ?</summary>
+    <p>Ouvre PowerShell (touche Windows, tape « PowerShell ») et colle cette commande :</p>
     <code class="cmd">Get-FileHash "$HOME\Downloads\AgeOfWar-Demo.zip"</code>
-    <p>Le long code affiché sous « Hash » doit être exactement le même que celui au-dessus (majuscules ou minuscules, peu importe). S'il est différent, supprime le fichier et retélécharge-le depuis ce site.</p>
+    <p>Le long code affiché sous « Hash » doit être exactement le même que celui au-dessus (majuscules ou minuscules, peu importe). S'il est différent, supprime le fichier et retélécharge-le depuis ce site.</p>
    </details>
   </section>
- </div>
-</main>
-<footer><div class="conteneur"><span>© HAINERVEX · NRVX · Jeu. Fun. Partage.</span><span>Développé par NRVX · <a href="https://www.twitch.tv/hainervexxlemr" target="_blank" rel="noopener">twitch.tv/hainervexxlemr</a> · Moteur graphique Haine-Gine, développé à l'aide de l'IA</span><a href="index.html">Retour à l'accueil</a></div></footer>
+  </div>
+ </div><div class="portes large"><a class="btn2 porte" href="val.html"><i class="los" aria-hidden="true"></i><span>Vivre au Val</span></a><a class="btn2 porte" href="histoire.html"><i class="los" aria-hidden="true"></i><span>La Chronique</span></a></div></main>
+<footer class="pied"><div class="poutre" aria-hidden="true"></div><div class="large">
+<div class="pied-nom"><a href="index.html" aria-label="Age of War, retour au Val"><img src="img/monde/titre-plat.webp" alt="Age of War" width="1449" height="272" loading="lazy"></a><p>Un village, une montagne, et des nuits qui s’allongent.</p>
+<div class="reseaux"><a class="case" href="https://www.twitch.tv/hainervexxlemr" target="_blank" rel="noopener" aria-label="HAINERVEX sur Twitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3 3.5 7v12H8v2.5h2.5L13 19h3.5l4.5-4.5V3H5zm14 10.5L16 16.500h-3.500L10 19v-2.500H6V5h13v8.500zM11 8v5M15.500 8v5"/></svg></a><a class="case" href="https://github.com/NRVXoff/AoW" target="_blank" rel="noopener" aria-label="Le site sur GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19.500c-4 1.200-4-2-5.700-2.500M15 22v-3.500c0-1 .1-1.400-.5-2 2.800-.3 5.500-1.400 5.500-6a4.600 4.600 0 0 0-1.300-3.200 4.200 4.200 0 0 0-.1-3.200s-1.100-.3-3.500 1.300a12 12 0 0 0-6.200 0C6.500 3.800 5.400 4.100 5.400 4.100a4.200 4.200 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 10.500c0 4.600 2.700 5.700 5.500 6-.6.600-.6 1.200-.5 2V22"/></svg></a></div></div>
+<nav class="pied-col" aria-label="Explorer"><h2>Explorer</h2><a href="histoire.html">La Chronique</a><a href="fresques.html">La galerie peinte</a><a href="heros.html">Ceux du Val</a><a href="val.html">Vivre au Val</a><a href="langue.html">La langue oubliée</a><a href="saga.html">La saga</a></nav>
+<nav class="pied-col" aria-label="Le jeu"><h2>Le jeu</h2><a href="telecharger.html">La bande-annonce</a><a href="telecharger.html#installer">Installer la démo</a><a href="telecharger.html#officiel">Vérifier mon fichier</a></nav>
+<nav class="pied-col" aria-label="Le studio"><h2>Le studio</h2><a href="apropos.html">À propos</a><a href="contact.html">Contactez-nous</a><a href="partenaires.html">Partenaires et sponsors</a><a href="licences.html">Licences et crédits</a><a href="mentions.html">Mentions légales</a></nav>
+</div><div class="pied-bas"><div class="large"><span>© HAINERVEX · NRVX · Jeu. Fun. Partage.</span><span>Propulsé par Haine-Gine, développé à l’aide de l’IA</span><a href="#top" class="haut">Remonter</a></div></div></footer>
 <script>
 const YOUTUBE=''; // identifiant d'une vidéo YouTube (laisse vide pour utiliser video/bande-annonce.mp4)
 const V=document.getElementById('video'),ba=document.getElementById('ba');
@@ -51,8 +57,8 @@ if(YOUTUBE){V.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+Y
 else{
  const son=document.getElementById('son');
  const sans=()=>{if(ba.networkState!==3)return;ba.remove();son.remove();document.getElementById('vide').hidden=false};
- ba.querySelector('source').addEventListener('error',sans);ba.addEventListener('error',sans);
- const maj=()=>son.textContent=ba.muted?'🔊 Activer le son':'🔇 Couper le son';
+ [...ba.querySelectorAll('source')].pop().addEventListener('error',sans);ba.addEventListener('error',sans);
+ const maj=()=>son.textContent=ba.muted?'Activer le son':'Couper le son';
  son.onclick=()=>{ba.muted=!ba.muted;if(!ba.muted){ba.currentTime=0;ba.play()}maj()};
  ba.addEventListener('volumechange',maj);
  ba.play().catch(()=>{});
@@ -63,7 +69,7 @@ fetch('versions.json',{cache:'no-store'}).then(r=>r.json()).then(v=>{const j=(v.
  document.getElementById('off-ver').textContent=j.version;document.getElementById('off-taille').textContent=(j.taille/1048576).toFixed(1).replace('.',',')+' Mo';
  document.getElementById('off-sha').textContent=j.sha256.toUpperCase()}).catch(()=>{document.getElementById('off-sha').textContent='indisponible pour le moment'});
 </script>
-<script src="js/plateforme.js"></script>
+<script src="js/plateforme.js"></script><script src="js/roche.js"></script><script src="js/frise.js"></script>
 <script src="js/barre.js"></script>
 </body>
 </html>

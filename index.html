@@ -6,100 +6,54 @@
 <title>Age of War · HAINERVEX</title>
 <meta name="description" content="Age of War : bâtis ta tribu, creuse la montagne, survis aux nuits et traverse les âges. Démo gratuite pour Windows et téléphone.">
 <link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;0,800;1,400&family=Cinzel:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css">
-<link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#120c08">
+<link rel="preload" href="polices/grenze-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/accueil.css">
+<link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#0b0806">
+<meta property="og:title" content="Age of War · HAINERVEX"><meta property="og:description" content="Age of War : bâtis ta tribu, creuse la montagne, survis aux nuits et traverse les âges. Démo gratuite pour Windows et téléphone."><meta property="og:image" content="https://nrvxoff.github.io/AoW/img/val-saison1.webp">
+<script>document.documentElement.className="js"</script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"href_matches":"*/jouer/*"}}]},"eagerness":"moderate"}]}</script>
+<link rel="preload" as="image" href="img/grotte/falaise.webp"><link rel="preload" as="image" href="img/monde/m01.webp"><link rel="preload" as="image" href="img/monde/titre.webp">
 </head>
-<body>
-<header class="barre">
- <a class="marque" href="#"><img src="img/favicon.png" alt="">Age of War</a>
- <nav><a href="histoire.html">L'histoire</a><a href="fresques.html">Fresques</a><a href="#heros">Les héros</a><a href="#captures">Captures</a><a href="#saga">La saga</a><a href="telecharger.html">Bande-annonce</a></nav>
-</header>
-
-<main>
-<section class="hero">
- <div class="fond"></div><div class="braises" id="braises"></div>
- <div class="contenu conteneur">
-  <img class="logo" src="img/icone.png" alt="Age of War">
-  <h1>Age of War</h1>
-  <p class="sous">Un feu. Une tribu. Et tous les âges à conquérir.</p>
-  <a class="btn telecharger" href="https://github.com/NRVXoff/AoW/releases/latest/download/AgeOfWar-Demo.zip" download>Télécharger la démo<small>Découvre le jeu : la mission 1 en entier</small></a>
-  <p class="seul-officiel">🛡 Seul téléchargement officiel : ce site. <a href="telecharger.html#officiel">Vérifier mon fichier</a></p>
-  <div class="plateformes"></div>
-  <p class="infos-dl">Windows 10 / 11 · 251 Mo · sans installation · <span class="version-jeu">version 1.12</span></p>
- </div>
-</section>
-
-<section class="histoire" id="histoire">
- <div class="conteneur">
-  <div class="titre"><div class="sur">L'histoire</div><h2>On lui avait juste demandé de surveiller le feu</h2></div>
-  <div class="chapitres">
-   <article class="chap"><div class="num">I</div><div><h3>Bren-Bon-à-Rien</h3><p>Dans le Val-de-Brume, tout le monde connaît Bren : le fils du charbonnier qui dort pendant la cueillette, perd les haches dans la rivière et vole la bière du chaman. Personne ne lui a jamais rien confié d'important. On lui demande seulement de surveiller le feu.</p></div></article>
-   <article class="chap"><div class="num">II</div><div><h3>La nuit qui grandit</h3><p>Chaque hiver, les nuits s'allongent. Les anciens savent ce que ça veut dire : quelque part au nord, dans sa Citadelle Immobile, Tillamor le Roi-Sans-Âge rassemble les Éclats du Cœur des Âges pour arrêter le temps pour toujours.</p></div></article>
-   <article class="chap"><div class="num">III</div><div><h3>Celui qui tient la torche</h3><p>La nuit du Solstice, l'héritier de la tribu ouvre les portes aux guerriers de pierre de Tillamor. Au milieu des flammes, Bren ramasse la seule chose qu'il trouve : la torche du chef. Or, au Val, la coutume est simple : celui qui tient la torche commande.</p></div></article>
-   <article class="chap"><div class="num">IV</div><div><h3>Chef de guerre, par accident</h3><p>Une montagne qui respire, des orcs à convaincre, des elfes réfugiés dans le ciel, un chaman qui en sait trop, des traîtres aux mille sourires… Le plus mauvais paysan du Val va devoir tenir la torche jusqu'au bout.</p></div></article>
-  </div>
-  <p style="text-align:center;margin-top:34px"><a class="btn2" href="histoire.html">Lire toute l'histoire, sur la grande carte d'Ondrhal →</a></p>
- </div>
-</section>
-
-<section id="heros">
- <div class="conteneur">
-  <div class="titre"><div class="sur">Les héros</div><h2>Ceux qui défendent la tribu</h2></div>
-  <div class="heros">
-   <article><img src="img/persos/thalizem.webp" alt="Thalizem"><div class="role">Combattant · « le lion intrépide »</div><h3>Thalizem</h3><p>Vieux lutteur et meilleur ami de Bren. Il charge comme un rocher qui dévale, et jure qu'une bonne sieste vaut toutes les armes.</p></article>
-   <article><img src="img/persos/igidir.webp" alt="Igidir"><div class="role">Frondeur · « l’aigle qui guette »</div><h3>Igidir</h3><p>Le cousin insolent de Bren. Il touche un corbeau en plein vol… et voit ce que les adultes ne voient pas.</p></article>
-   <article><img src="img/persos/amusnalith.webp" alt="Amusnalith"><div class="role">Chaman · « le sage des cendres »</div><h3>Amusnalith</h3><p>Le chaman aux yeux de cendre. Il ne frappe jamais : il soigne. Et il cache un secret vieux de mille ans.</p></article>
-   <article><img src="img/persos/amnalug.webp" alt="Amnalug"><div class="role">Cavalier orc · « le cavalier du dragon »</div><h3>Amnalug</h3><p>Orc banni du clan des Crocs, monté sur un lhûg, une bête écailleuse des plaines de Mirodir. Bren lui a sauvé la vie au lieu de l'achever.</p></article>
-  </div>
- </div>
-</section>
-
-<section id="captures" style="background:var(--nuit2)">
- <div class="conteneur">
-  <div class="titre"><div class="sur">Captures</div><h2>Le jour on travaille, la nuit on se repose</h2></div>
-  <div class="captures">
-   <figure><img src="img/cap-mine.webp" alt="La mine de nuit" loading="lazy"><figcaption>La mine, à la tombée de la nuit</figcaption></figure>
-   <figure><img src="img/cap-galerie.webp" alt="La galerie de la mine" loading="lazy"><figcaption>Les mineurs dans la galerie, le treuil et les rails</figcaption></figure>
-   <figure><img src="img/cap-interieur.webp" alt="Intérieur d'une maison" loading="lazy"><figcaption>Clique sur une maison pour voir tes villageois à l'intérieur</figcaption></figure>
-   <figure><img src="img/cap-douche.webp" alt="La douche médiévale" loading="lazy"><figcaption>Même la douche est animée</figcaption></figure>
-  </div>
- </div>
-</section>
-
-<section class="saga" id="saga">
- <div class="conteneur">
-  <div class="titre"><div class="sur">La saga</div><h2>Un jeu aujourd'hui, une saga demain</h2><p>Chaque nouvel épisode sera présenté ici.</p></div>
-  <div class="jeux" id="jeux">
-   <article class="jeu dispo"><span class="etat">Démo disponible</span><h3>Age of War</h3><p>L'âge de pierre : ta tribu, ta mine, tes maisons, tes nuits. <span class="version-jeu">Version 1.12</span>.</p><a class="btn2 telecharger" href="https://github.com/NRVXoff/AoW/releases/latest/download/AgeOfWar-Demo.zip" download>Télécharger la démo</a></article>
-   <article class="jeu"><span class="etat">En préparation</span><h3>Age of War 2</h3><p>De nouveaux âges, un nouveau moteur graphique.</p></article>
-   <article class="jeu"><span class="etat">Un jour…</span><h3>Age of War 3</h3><p>Plus loin dans le temps. On en reparle.</p></article>
-  </div>
-  
- </div>
-</section>
-
-<section class="final">
- <div class="conteneur">
-  <h2>Ta tribu t'attend autour du feu</h2>
-  <a class="btn telecharger" href="https://github.com/NRVXoff/AoW/releases/latest/download/AgeOfWar-Demo.zip" download>Télécharger la démo<small>Gratuit</small></a>
-  <div class="plateformes"></div>
- </div>
-</section>
+<body class="accueil">
+<header class="barre"><a class="marque" href="index.html"><i class="los" aria-hidden="true"></i>Age of War</a><button class="menu-b" type="button" aria-expanded="false" aria-controls="menu">Menu</button><nav id="menu" aria-label="Pages"><a href="histoire.html">La Chronique</a><a href="fresques.html">La galerie peinte</a><a href="heros.html">Ceux du Val</a><a href="val.html">Vivre au Val</a><a href="langue.html">La langue oubliée</a><a href="saga.html">La saga</a><a href="telecharger.html">Bande-annonce</a></nav></header>
+<main class="monde">
+<div class="scene">
+ <img class="ciel" src="img/monde/ciel.webp" alt=""><img class="monts" src="img/monde/monts.webp" alt="">
+ <canvas id="falaise" aria-hidden="true"></canvas>
+ <div class="terre" aria-hidden="true"><img src="img/monde/m00.webp" alt="" style="left:0px;top:560px" width="1200" height="640"><img src="img/monde/m01.webp" alt="" style="left:1200px;top:560px" width="1200" height="640"><img src="img/monde/m02.webp" alt="" style="left:2400px;top:560px" width="1200" height="640"><img src="img/monde/m10.webp" alt="" style="left:0px;top:1200px" width="1200" height="800"><img src="img/monde/m11.webp" alt="" style="left:1200px;top:1200px" width="1200" height="800"><img src="img/monde/m12.webp" alt="" style="left:2400px;top:1200px" width="1200" height="800"><img data-a=2.6 data-src="img/monde/m20.webp" alt="" style="left:0px;top:2000px" width="1200" height="800"><img data-a=2.6 data-src="img/monde/m21.webp" alt="" style="left:1200px;top:2000px" width="1200" height="800"><img data-a=2.6 data-src="img/monde/m22.webp" alt="" style="left:2400px;top:2000px" width="1200" height="800"><img data-a=4.2 data-src="img/monde/m30.webp" alt="" style="left:0px;top:2800px" width="1200" height="1040"><img data-a=4.2 data-src="img/monde/m31.webp" alt="" style="left:1200px;top:2800px" width="1200" height="1040"><img data-a=4.2 data-src="img/monde/m32.webp" alt="" style="left:2400px;top:2800px" width="1200" height="1040"><video src="video/mine.mp4" muted loop playsinline preload="metadata"></video><img class="breche" src="img/monde/breche.webp" alt="" width="360"></div>
+ <video class="fond-magma" src="video/magma.mp4" poster="img/monde/magma.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+ <canvas id="ombre" aria-hidden="true"></canvas><canvas id="acteurs" aria-hidden="true"></canvas>
+ <div class="palabre-mine" aria-hidden="true"></div>
+ <section class="arret seuil" data-s="0"><h1 class="nom"><img src="img/monde/titre-plat.webp" alt="Age of War" width="1449" height="272"></h1>
+  <p class="verset">Avant les rois, avant les hivers, il n’y avait qu’une pierre.</p>
+  <div class="prise"><a class="btn telecharger" href="https://github.com/NRVXoff/AoW/releases/latest/download/AgeOfWar-Demo.zip" download>Télécharger la démo<small>La mission 1 en entier</small></a>
+   <div class="details"><p class="infos-dl">Windows 10 / 11 · 283 Mo · sans installation · <span class="version-jeu">version 1.12</span></p><div class="plateformes"></div><p class="seul-officiel">Seul téléchargement officiel : ce site. <a href="telecharger.html#officiel">Vérifier mon fichier</a></p></div></div>
+ </section>
+ <section class="arret droite" data-s="1"><h2>La Chronique des Braises</h2><p>Quelqu’un a taillé cet escalier, marche après marche, vers une chose qu’il entendait battre. Il n’est jamais remonté le raconter. D’autres l’ont écrit pour lui.</p><a class="btn entrer" href="histoire.html"><i class="los" aria-hidden="true"></i><span>Ouvrir la Chronique</span></a></section>
+ <section class="arret dessous" data-s="2"><h2>Ceux du Val</h2><p>Ils rient fort, ils mentent un peu, ils boivent la bière du chaman. Quand la nuit s’allonge, ce sont pourtant leurs noms que l’on crie.</p><a class="btn entrer" href="heros.html"><i class="los" aria-hidden="true"></i><span>Apprendre leurs noms</span></a></section>
+ <section class="arret dessous" data-s="3"><h2>Vivre au Val</h2><p>En haut, on sème, on bâtit, on veille. En bas, on creuse plus loin que les pères n’ont osé. Entre les deux, il y a toi.</p><a class="btn entrer" href="val.html"><i class="los" aria-hidden="true"></i><span>Voir comment on y vit</span></a></section>
+ <section class="arret droite" data-s="4"><h2>La galerie peinte</h2><p>Une pioche a crevé la paroi. Derrière, des mains éteintes depuis mille ans avaient peint le monde, sa blessure, et des visages qui n’étaient pas encore nés.</p><a class="btn entrer" href="fresques.html"><i class="los" aria-hidden="true"></i><span>Entrer avec la torche</span></a></section>
+ <section class="arret dessus" data-s="5"><h2>La langue oubliée</h2><p>Les Telemghir ne sont plus là pour la parler. L’eau, elle, n’a rien oublié : elle rend les mots un à un à qui se penche assez longtemps.</p><a class="btn entrer" href="langue.html"><i class="los" aria-hidden="true"></i><span>Écouter</span></a></section>
+ <section class="arret dessus" data-s="6"><h2>La saga</h2><p>La pierre a eu son âge. Viendront les remparts, puis le ciel. Le feu, lui, ne compte pas les âges : il les consume.</p><a class="btn entrer" href="saga.html"><i class="los" aria-hidden="true"></i><span>Regarder plus loin</span></a></section>
+ <section class="arret fondu" data-s="7"><i class="los grand" aria-hidden="true"></i><h2>Écris ton histoire</h2>
+  <p>Sous la montagne, le Cœur bat encore. Il attend que quelqu’un tienne la torche.</p>
+  <a class="btn telecharger" href="https://github.com/NRVXoff/AoW/releases/latest/download/AgeOfWar-Demo.zip" download>Télécharger la démo<small>Gratuit</small></a><div class="plateformes"></div>
+  <div class="portes-bas"><a class="btn2 porte" href="#top" data-va="0"><i class="los" aria-hidden="true"></i><span>Remonter au Val</span></a><a class="btn2 porte" href="telecharger.html"><i class="los" aria-hidden="true"></i><span>La bande-annonce</span></a></div></section>
+ <nav class="fil" aria-label="Descendre dans la montagne"><a href="#" data-n="0"><b>Le Val-de-Brume</b><i></i></a><a href="#" data-n="1"><b>L'escalier</b><i></i></a><a href="#" data-n="2"><b>La salle basse</b><i></i></a><a href="#" data-n="3"><b>Les galeries</b><i></i></a><a href="#" data-n="4"><b>La brèche</b><i></i></a><a href="#" data-n="5"><b>Le lac noir</b><i></i></a><a href="#" data-n="6"><b>Les laves</b><i></i></a><a href="#" data-n="7"><b>Le Cœur</b><i></i></a></nav>
+</div>
 </main>
-
-<footer><div class="conteneur"><span>© HAINERVEX · NRVX · Jeu. Fun. Partage.</span><span>Développé par NRVX · <a href="https://www.twitch.tv/hainervexxlemr" target="_blank" rel="noopener">twitch.tv/hainervexxlemr</a> · Moteur graphique Haine-Gine, développé à l'aide de l'IA</span><span><a href="telecharger.html">Bande-annonce et aide à l'installation</a></span></div></footer>
-
+<footer class="pied"><div class="poutre" aria-hidden="true"></div><div class="large">
+<div class="pied-nom"><a href="index.html" aria-label="Age of War, retour au Val"><img src="img/monde/titre-plat.webp" alt="Age of War" width="1449" height="272" loading="lazy"></a><p>Un village, une montagne, et des nuits qui s’allongent.</p>
+<div class="reseaux"><a class="case" href="https://www.twitch.tv/hainervexxlemr" target="_blank" rel="noopener" aria-label="HAINERVEX sur Twitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3 3.5 7v12H8v2.5h2.5L13 19h3.5l4.5-4.5V3H5zm14 10.5L16 16.500h-3.500L10 19v-2.500H6V5h13v8.500zM11 8v5M15.500 8v5"/></svg></a><a class="case" href="https://github.com/NRVXoff/AoW" target="_blank" rel="noopener" aria-label="Le site sur GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19.500c-4 1.200-4-2-5.700-2.500M15 22v-3.500c0-1 .1-1.400-.5-2 2.800-.3 5.500-1.400 5.500-6a4.600 4.600 0 0 0-1.300-3.200 4.200 4.200 0 0 0-.1-3.200s-1.100-.3-3.500 1.300a12 12 0 0 0-6.200 0C6.500 3.800 5.400 4.100 5.400 4.100a4.200 4.200 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 10.500c0 4.600 2.700 5.700 5.500 6-.6.600-.6 1.200-.5 2V22"/></svg></a></div></div>
+<nav class="pied-col" aria-label="Explorer"><h2>Explorer</h2><a href="histoire.html">La Chronique</a><a href="fresques.html">La galerie peinte</a><a href="heros.html">Ceux du Val</a><a href="val.html">Vivre au Val</a><a href="langue.html">La langue oubliée</a><a href="saga.html">La saga</a></nav>
+<nav class="pied-col" aria-label="Le jeu"><h2>Le jeu</h2><a href="telecharger.html">La bande-annonce</a><a href="telecharger.html#installer">Installer la démo</a><a href="telecharger.html#officiel">Vérifier mon fichier</a></nav>
+<nav class="pied-col" aria-label="Le studio"><h2>Le studio</h2><a href="apropos.html">À propos</a><a href="contact.html">Contactez-nous</a><a href="partenaires.html">Partenaires et sponsors</a><a href="licences.html">Licences et crédits</a><a href="mentions.html">Mentions légales</a></nav>
+</div><div class="pied-bas"><div class="large"><span>© HAINERVEX · NRVX · Jeu. Fun. Partage.</span><span>Propulsé par Haine-Gine, développé à l’aide de l’IA</span><a href="#top" class="haut">Remonter</a></div></div></footer>
 <script>
 // version affichée = celle du catalogue (versions.json), le même fichier que lit l'installateur
-fetch('versions.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{const g=c.jeux.find(j=>j.id=='aow1');if(g)document.querySelectorAll('.version-jeu').forEach(e=>e.textContent=(e.textContent[0]=='V'?'Version ':'version ')+g.version)}).catch(()=>{});
-// logo de l'accueil : le Cœur des Âges s'anime une seule fois (stèle → braise → éclats), puis reste fixe
-{const L=document.querySelector('.hero .logo');if(L&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const a=new Image();a.onload=()=>{L.src=a.src;setTimeout(()=>L.src='img/icone.png',4950)};a.src='img/accueil-coeur.webp?'+Date.now()}}
-// braises qui montent du feu
-const B=document.getElementById('braises');if(B&&!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let i=0;i<34;i++){const e=document.createElement('i');e.style.left=(20+Math.random()*60)+'%';e.style.setProperty('--dx',(Math.random()*160-80)+'px');e.style.animationDuration=(6+Math.random()*8)+'s';e.style.animationDelay=(-Math.random()*12)+'s';B.appendChild(e)}
+fetch('versions.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{const g=c.jeux.find(j=>j.id=='aow1');if(g)document.querySelectorAll('.version-jeu').forEach(e=>e.textContent='version '+g.version)}).catch(()=>{});
 </script>
-<script src="js/plateforme.js"></script>
+<script src="js/plateforme.js"></script><script src="js/roche.js"></script><script src="js/accueil.js"></script>
 <script src="js/barre.js"></script>
 </body>
 </html>

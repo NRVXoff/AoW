@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L'Âge du Ciel · La Chronique des Braises</title>
+<meta name="description" content="Livre III · Age of War 3 de la Chronique des Braises, l&#x27;histoire d&#x27;Age of War : L&#x27;Âge du Ciel.">
+<link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="polices/grenze-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/lore.css">
+<link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#0b0806">
+<meta property="og:title" content="L'Âge du Ciel · La Chronique des Braises"><meta property="og:description" content="Livre III · Age of War 3 de la Chronique des Braises, l&#x27;histoire d&#x27;Age of War : L&#x27;Âge du Ciel."><meta property="og:image" content="https://nrvxoff.github.io/AoW/img/val-saison1.webp">
+<script>document.documentElement.className="js"</script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"href_matches":"*/jouer/*"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="page">
+<header class="barre"><a class="marque" href="index.html"><i class="los" aria-hidden="true"></i>Age of War</a><button class="menu-b" type="button" aria-expanded="false" aria-controls="menu">Menu</button><nav id="menu" aria-label="Pages"><a href="histoire.html" aria-current=page>La Chronique</a><a href="fresques.html">La galerie peinte</a><a href="heros.html">Ceux du Val</a><a href="val.html">Vivre au Val</a><a href="langue.html">La langue oubliée</a><a href="saga.html">La saga</a><a href="telecharger.html">Bande-annonce</a></nav></header>
+<header class="frise"><h1>L'Âge du Ciel</h1></header>
+<main class="livre-ouvert large"><div class="carte"><div class="cadre"><svg id="carte" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Carte du monde d'Ondrhal">
+  <defs>
+   <pattern id="vagues" width="40" height="18" patternUnits="userSpaceOnUse"><path d="M2 12 q8-7 16 0 t16 0" fill="none" stroke="#7d9aa8" stroke-width="1.2" opacity=".55"/></pattern>
+   <pattern id="sable" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1" fill="#a08454"/><circle cx="10" cy="10" r=".9" fill="#a08454"/></pattern>
+   <pattern id="marais" width="22" height="12" patternUnits="userSpaceOnUse"><path d="M2 8 h8 M13 4 h7" stroke="#55704a" stroke-width="1.4"/></pattern>
+   <radialGradient id="vign" cx="50%" cy="50%" r="70%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#3a2410" stop-opacity=".55"/></radialGradient>
+   <filter id="lueur"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+  <rect x="-500" y="-500" width="2000" height="1700" fill="#c9d6d4"/>
+  <rect x="-500" y="-500" width="2000" height="1700" fill="url(#vagues)"/>
+  <!-- le continent -->
+  <path d="M120 600 C80 520 110 430 90 360 C70 280 130 220 190 200 C240 150 300 170 340 120 C390 70 470 60 540 70 C620 60 690 90 730 140 C790 160 830 230 820 290 C860 330 880 400 850 450 C860 520 800 580 730 600 C660 650 560 640 480 660 C380 680 280 670 210 650 C170 640 140 630 120 600 Z" fill="#e9d9b4" stroke="#5a3d22" stroke-width="3"/>
+  <!-- désert de verre (nord) -->
+  <path d="M360 140 C420 90 560 85 640 120 C660 160 620 200 560 205 C480 215 400 205 360 180 Z" fill="url(#sable)" stroke="#a08454" stroke-dasharray="4 4"/>
+  <!-- montagnes (chaîne du Mont-Creux et chaîne du Nord) -->
+  <g fill="#f2e6c8" stroke="#5a3d22" stroke-width="2" stroke-linejoin="round">
+   <path d="M180 430 l22-40 22 40z"/><path d="M210 410 l26-48 26 48z"/><path d="M240 425 l24-44 24 44z"/><path d="M200 460 l18-32 18 32z"/><path d="M262 450 l18-30 18 30z"/><path d="M150 400 l18-34 18 34z"/>
+   <path d="M690 210 l20-36 20 36z"/><path d="M715 230 l22-40 22 40z"/><path d="M745 215 l18-32 18 32z"/><path d="M300 210 l18-32 18 32z"/><path d="M325 195 l20-36 20 36z"/>
+  </g>
+  <g stroke="#5a3d22" stroke-width="1.4"><path d="M232 362 l-6 14 M210 390 l-5 10 M707 174 l-5 10 M737 190 l-6 12"/></g>
+  <!-- un Colosse couché le long des monts de Mikdrazil -->
+  <path d="M118 470 C112 452 120 438 134 436 C146 434 152 444 150 452 C162 446 172 436 176 420 C182 396 176 376 186 360 C196 346 214 344 226 352 C236 340 252 336 266 346 C280 354 286 372 300 380" fill="none" stroke="#7a5a36" stroke-width="2" stroke-dasharray="5 4" opacity=".7"/>
+  <!-- campement orc -->
+  <g transform="translate(630 525)" fill="#8a4b2a" stroke="#4a2a14" stroke-width="1.4"><path d="M-14 8 l7-12 7 12z"/><path d="M2 8 l8-14 8 14z"/><path d="M-4 -6 l5-8 5 8z"/></g>
+  <!-- forêt des Murmures -->
+  <g fill="#7e9a63" stroke="#3f5530" stroke-width="1.2">
+   <circle cx="380" cy="320" r="13"/><circle cx="402" cy="308" r="15"/><circle cx="426" cy="322" r="14"/><circle cx="448" cy="310" r="13"/><circle cx="470" cy="326" r="14"/><circle cx="392" cy="340" r="12"/><circle cx="416" cy="346" r="14"/><circle cx="440" cy="342" r="13"/><circle cx="462" cy="350" r="12"/><circle cx="430" cy="292" r="12"/>
+   <circle cx="300" cy="520" r="10"/><circle cx="316" cy="530" r="11"/><circle cx="292" cy="538" r="9"/>
+  </g>
+  <!-- rivière de la Lente -->
+  <path d="M232 470 C280 500 330 490 360 520 C400 560 470 540 520 560 C560 575 590 600 610 640" fill="none" stroke="#6f93a8" stroke-width="4" stroke-linecap="round"/>
+  <!-- marais de Corvel -->
+  <ellipse cx="605" cy="588" rx="62" ry="28" fill="#b9c39a"/><ellipse cx="605" cy="588" rx="62" ry="28" fill="url(#marais)"/>
+  <!-- plaines de Corne : herbe -->
+  <g stroke="#8a7a3c" stroke-width="1.3" opacity=".8"><path d="M480 470 l4-8 4 8 M520 455 l4-8 4 8 M560 480 l4-8 4 8 M540 510 l4-8 4 8 M590 460 l4-8 4 8 M500 500 l4-8 4 8"/></g>
+  <!-- Hautgarde : remparts -->
+  <g transform="translate(650 330)" fill="#d8c59c" stroke="#5a3d22" stroke-width="2"><rect x="-26" y="-8" width="52" height="22"/><rect x="-32" y="-22" width="14" height="36"/><rect x="18" y="-22" width="14" height="36"/><rect x="-7" y="-30" width="14" height="44"/><path d="M-32 -22 h4 v-5 h3 v5 h4 M18 -22 h4 v-5 h3 v5 h4" fill="none"/></g>
+  <!-- îles célestes -->
+  <g fill="#f4ecd8" stroke="#5a3d22" stroke-width="1.8"><path d="M790 170 q30-22 60 0 q-12 22-30 26 q-20-4-30-26z"/><path d="M860 220 q20-15 40 0 q-8 15-20 18 q-13-3-20-18z"/><path d="M760 230 q16-12 32 0 q-6 12-16 14 q-10-2-16-14z"/></g>
+  <g fill="none" stroke="#8aa1ad" stroke-width="1.6"><path d="M770 150 q10-10 22-4 q8-12 22-4 q12-4 14 8"/><path d="M850 195 q8-8 18-3 q8-9 18-2"/></g>
+  <!-- citadelle immobile -->
+  <g transform="translate(500 140)" fill="#3b2a20" stroke="#1b120c" stroke-width="2"><path d="M-14 18 L-10 -24 L0 -40 L10 -24 L14 18 Z"/><rect x="-26" y="2" width="12" height="16"/><rect x="14" y="2" width="12" height="16"/></g>
+  <!-- Val-de-Brume et Mont-Creux -->
+  <g transform="translate(330 470)" fill="#c97b3a" stroke="#5a3d22" stroke-width="1.6"><path d="M-14 6 l7-9 7 9z"/><path d="M0 8 l8-11 8 11z"/><path d="M-4 -6 l5-7 5 7z"/></g>
+  <circle cx="252" cy="438" r="6" fill="#2a1d12" stroke="#5a3d22" stroke-width="1.5"/>
+  <!-- noms -->
+  <g font-family="Grenze,Georgia,serif" font-weight="700" fill="#4a2f18" text-anchor="middle">
+   <text x="500" y="40" font-size="30" letter-spacing="6">ONDRHAL</text>
+   <text x="330" y="500" font-size="15">Val-de-Brume</text>
+   <text x="235" y="352" font-size="12">Mont-Creux</text>
+   <text x="150" y="330" font-size="15" letter-spacing="2">Monts de Mikdrazil</text>
+   <text x="630" y="545" font-size="11" font-style="italic">camp des Crocs</text>
+   <text x="605" y="560" font-size="0"></text>
+   <text x="425" y="280" font-size="13">Forêt des Murmures</text>
+   <text x="540" y="440" font-size="14">Plaines de Mirodir</text>
+   <text x="605" y="630" font-size="13">Marais de Corvel</text>
+   <text x="650" y="378" font-size="14">Hautgarde</text>
+   <text x="830" y="270" font-size="13">Îles Célestes</text>
+   <text x="830" y="285" font-size="10" font-style="italic">Ath Igenwen</text>
+   <text x="500" y="186" font-size="12">Désert de Verre</text>
+   <text x="500" y="92" font-size="14" fill="#7a1f12">Citadelle Immobile</text>
+   <text x="150" y="660" font-size="13" font-style="italic" fill="#3d5d6e">Mer Lente</text>
+   <text x="910" y="520" font-size="13" font-style="italic" fill="#3d5d6e">Mer des Brumes</text>
+  </g>
+  <!-- la route de Bren : elle se dessine au fil des chapitres -->
+  <path id="route" d="M330 470 L252 438 L330 470 L520 480 L430 320 L650 330 L330 470 L820 190 L605 588 L500 140 L330 470" pathLength="1" fill="none" stroke="#c4421c" stroke-width="3.5" stroke-dasharray="1" stroke-dashoffset="1" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+  <!-- repère du chapitre en cours -->
+  <g id="repere" transform="translate(330 470)"><circle r="16" fill="#ffb347" opacity=".55" filter="url(#lueur)"><animate attributeName="r" values="12;22;12" dur="2.2s" repeatCount="indefinite"/></circle><circle r="6" fill="#ffcf6e" stroke="#7a3a10" stroke-width="2"/></g>
+  <rect x="-500" y="-500" width="2000" height="1700" fill="url(#vign)" pointer-events="none"/>
+ </svg><div class="lieu-nom" id="lieuNom">Ondrhal</div></div></div><div class="feuille"><div class="fond"><i></i></div><p class="incipit">Où l'on vole, où l'on tombe, et où l'on rentre à la maison.</p><article class="ch" id="c1" data-lieu="valbrume" data-route=".68"><p class="n">Chapitre 13</p><h2>Les navires d'Ysmé</h2><p><span class="lettrine">I</span>l restait un Éclat libre : l'<b>Éclat du Ciel</b>, perdu sur les Îles Célestes, des morceaux de terre qui flottent au-dessus de la Mer des Brumes depuis que le Cœur a été brisé. Aucun homme n'y était jamais monté.</p>
+<p><a href="perso-ysme.html">Ysmé</a> rentra au Val-de-Brume avec les plans de Hautgarde et une idée folle. Pendant tout un hiver, la mine et la forge ne s'arrêtèrent pas. Avec l'Éclat de Pierre posé au cœur de son atelier, Ysmé découvrit que la braise rouge chauffait l'air comme mille feux, et que l'air chaud, enfermé dans une voile cousue, soulevait les choses.</p>
+<p>Au printemps, le premier navire volant d'Ondrhal décolla au-dessus du Mont-Creux. Les enfants du village coururent dessous en criant. <a href="perso-bren.html">Bren</a>, à bord, vomit par-dessus le bastingage pendant tout le premier vol, puis déclara que c'était la plus belle chose qu'il ait jamais vue.</p></article><article class="ch" id="c2" data-lieu="nuages" data-route=".78"><p class="n">Chapitre 14</p><h2>Les Îles Célestes</h2><p>Sur les îles vivaient les <b>Ath Igenwen</b>, les elfes du vent : ceux qui avaient arraché leurs cités au sol lors de la Brisure et n'étaient jamais redescendus. Ils gardaient l'Éclat du Ciel depuis mille ans. Ils n'aimaient pas les visiteurs. Ils aimaient encore moins les orcs, et quand ils virent <a href="perso-amnalug.html">Amnalug</a> descendre du navire, cent arcs se tendirent d'un coup.</p>
+<p>Bren se mit devant Amnalug sans réfléchir, ce qui, chez lui, était une habitude. Pour gagner leur confiance, il ne leur promit rien : ni or, ni terres, ni alliance. Il leur raconta simplement l'histoire de son village, des maisons, des mineurs qui rentrent le soir, du vieux <a href="perso-thalizem.html">Thalizem</a> et de ses siestes. Les Ath Igenwen écoutèrent jusqu'au bout. Puis leur reine, une elfe si vieille qu'elle avait vu naître le premier feu, lui remit l'Éclat, en disant : « Celui qui raconte son village au lieu de sa gloire, on peut lui confier le ciel. »</p>
+<p>Mais <a href="perso-ancel.html">Ancel</a> Doucelangue les avait suivis. Il tenta de voler l'Éclat du Ciel comme il avait volé celui des Remparts. Cette fois, <a href="perso-igidir.html">Igidir</a> l'attendait. Le Rat de Cour tomba de l'île, et son cri se perdit longtemps dans la brume.</p></article><article class="ch" id="c3" data-lieu="corvel" data-route=".88"><p class="n">Chapitre 15</p><h2>La Boue de Corvel</h2><p><a href="perso-tillamor.html">Tillamor</a> comprit qu'il ne pourrait plus attendre que les Éclats viennent à lui. Il lança toute son armée sur le Val-de-Brume. Pour l'arrêter, Bren choisit le seul endroit d'Ondrhal où personne ne voulait se battre : le <b>Marais de Corvel</b>, après trois jours de pluie.</p>
+<p>Ses capitaines protestèrent. Les Figés étaient cinq fois plus nombreux, plus lourds, cuirassés de pierre de la tête aux pieds. Et derrière eux marchait bien pire que l'esprit de pierre du vieux gué : un <b>Colosse de Mikdrazil</b>, un vrai, grand comme une montagne, arraché à son sommeil par l'Éclat des Remparts, les yeux vides, des forêts entières encore accrochées à ses épaules. Chacun de ses pas faisait trembler le Val. Bren répondit : « Justement. Plus c'est lourd, plus ça s'enfonce. »</p>
+<p>À l'aube, l'armée de Tillamor chargea à travers la boue. Les Figés s'enfoncèrent jusqu'aux genoux, puis jusqu'à la taille. Ils avançaient au ralenti, écrasés par leur propre poids, pendant que les frondeurs d'Igidir, légers et à l'abri sur les buttes, les criblaient de pierres. Amnalug et les Crocs fondirent sur leurs flancs. Les navires d'Ysmé et les archers Ath Igenwen, venus pour la première fois sur la terre ferme, tiraient depuis le ciel.</p>
+<p>Le Colosse entra dans le marais. La boue de Corvel, qui n'avait jamais rien rendu, l'avala jusqu'à la taille. Il tendit vers le ciel une main grande comme un village, puis s'immobilisa, et se rendormit, debout, au milieu du marais. On l'appelle aujourd'hui le Mont-Debout.</p>
+<p>Au milieu de la boue, Bren se retrouva face à <a href="perso-osric.html">Osric</a>. Le fils de Hralda, prisonnier de son armure noire, s'enfonçait lentement. Bren lui tendit la main. Osric la regarda, puis refusa. Il disparut sous la boue de Corvel, toujours jeune, comme il l'avait voulu.</p>
+<p>Et c'est là, à la fin de la bataille, que <b>Thalizem</b> tomba, en tenant seul un gué contre trente Figés pour couvrir la retraite des blessés. Il resta fidèle jusqu'au bout à son nom, « le lion intrépide ». Bren le trouva assis contre un arbre, souriant, la hache sur les genoux.</p>
+<p class="dit">« Tu vois, petit… Finalement, je n'aurai pas vieilli. Fais une sieste pour moi. »<span class="qui">Thalizem</span></p></article><article class="ch" id="c4" data-lieu="citadelle" data-route=".96"><p class="n">Chapitre 16</p><h2>La Citadelle Immobile</h2><p>Les navires d'Ysmé traversèrent le Désert de Verre sous une nuit qui ne finissait plus. Dans la Citadelle Immobile, rien ne bougeait : ni la poussière, ni la flamme des torches, ni les gardes figés au milieu d'un pas depuis mille ans.</p>
+<p>Au sommet, sur un trône de verre noir, attendait <b>Tillamor</b>. Il n'avait pas l'air d'un monstre. Il avait l'air d'un vieil homme très fatigué, qui serrait contre lui deux braises : le Temps et les Remparts.</p>
+<p class="dit">« Donne-moi les deux autres, paysan. Plus personne ne mourra. Ni ta mère, ni ton vieil ami, ni toi. Je t'offre ce que personne n'a jamais eu : que rien ne change plus jamais. »</p>
+<p>Bren eut envie de dire oui. Il pensa à Thalizem sous son arbre. À sa mère, l'hiver de ses dix ans. Il hésita longtemps, plus longtemps qu'il n'avait jamais hésité de sa vie.</p>
+<p>Puis il pensa au feu du Val. À ce que ça voulait dire, un feu : du bois qui brûle, qui se consume, qui disparaît pour donner de la chaleur. Rien n'est éternel dans un feu. C'est justement pour ça qu'il réchauffe.</p>
+<p>Il sortit de sa ceinture la vieille pioche d'Ysmé, celle qui avait trouvé l'Éclat de Pierre au fond de la mine. Et d'un seul coup, maladroit, pas très héroïque, il brisa l'Éclat du Temps.</p></article><article class="ch" id="c5" data-lieu="valbrume" data-route="1"><p class="n">Chapitre 17</p><h2>Le Premier Feu</h2><p>Le temps se remit à couler d'un seul coup, comme une rivière qui rompt la glace. Dans la Citadelle, la poussière retomba, les torches dansèrent, les gardes figés terminèrent leur pas et tombèrent à genoux, redevenus des hommes. Tillamor vieillit de mille ans en un souffle, et il n'en resta qu'un petit tas de cendre grise, que le vent du désert emporta.</p>
+<p>Les trois Éclats restants brillèrent une dernière fois, puis s'éteignirent doucement. Ils n'avaient plus besoin d'exister. Le temps n'appartenait plus à personne.</p>
+<p>Et loin à l'ouest, tout le long des monts de Mikdrazil, la terre trembla doucement : les <a href="heros.html#peuples">Colosses</a> venaient de pousser un soupir, le premier depuis mille ans. Ils se retournèrent dans leur sommeil, puis continuèrent de dormir. Pour l'instant.</p>
+<p>Ce matin-là, partout en Ondrhal, le soleil se leva exactement à l'heure.</p>
+<p>Bren rentra au Val-de-Brume. On lui proposa d'être roi de l'Est, puis roi de tout Ondrhal. Il refusa les deux. Il fit fondre la couronne d'<a href="perso-aldemar.html">Aldemar</a>, et on en fit, comme promis, des casseroles. <a href="perso-teryel.html">Teryel</a> garda les plaines de Mirodir, et pour la première fois les orcs et les humains y commercèrent au lieu de s'y battre. Ysmé ouvrit la première école des machines, où des élèves elfes venaient du ciel apprendre les engrenages. Igidir devint capitaine, Amnalug rentra chez les Crocs en héros et, pour la première fois de sa vie, dormit plusieurs nuits au même endroit. <a href="perso-amusnalith.html">Amusnalith</a>, qui recommençait enfin à vieillir, passa ses dernières années à apprendre aux enfants à jeter les osselets.</p></article><article class="ch" id="c6" data-lieu="valbrume" data-route="1"><p class="n">Épilogue</p><h2>Surveiller le feu</h2><p>On dit qu'aujourd'hui encore, au Val-de-Brume, il y a un vieux bonhomme qui dort plus que de raison près du grand feu de camp, et que les enfants appellent Bren-Bon-à-Rien. Il ne se fâche jamais. Il trouve que c'est un beau nom.</p>
+<p>Et quand un enfant lui demande comment on devient chef de guerre, il répond toujours la même chose :</p>
+<p class="dit">« Par accident, gamin. Personne ne m'a jamais demandé de sauver le monde. On m'avait juste demandé de surveiller le feu. »</p></article></div></main>
+<div class="portes large"><a class="btn2 porte" href="chronique-remparts.html"><i class="los" aria-hidden="true"></i><span>L'Âge des Remparts</span></a><a class="btn2 porte" href="saga.html"><i class="los" aria-hidden="true"></i><span>Et après ? La saga</span></a></div>
+<footer class="pied"><div class="poutre" aria-hidden="true"></div><div class="large">
+<div class="pied-nom"><a href="index.html" aria-label="Age of War, retour au Val"><img src="img/monde/titre-plat.webp" alt="Age of War" width="1449" height="272" loading="lazy"></a><p>Un village, une montagne, et des nuits qui s’allongent.</p>
+<div class="reseaux"><a class="case" href="https://www.twitch.tv/hainervexxlemr" target="_blank" rel="noopener" aria-label="HAINERVEX sur Twitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3 3.5 7v12H8v2.5h2.5L13 19h3.5l4.5-4.5V3H5zm14 10.5L16 16.500h-3.500L10 19v-2.500H6V5h13v8.500zM11 8v5M15.500 8v5"/></svg></a><a class="case" href="https://github.com/NRVXoff/AoW" target="_blank" rel="noopener" aria-label="Le site sur GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19.500c-4 1.200-4-2-5.700-2.500M15 22v-3.500c0-1 .1-1.400-.5-2 2.800-.3 5.500-1.400 5.500-6a4.600 4.600 0 0 0-1.300-3.200 4.200 4.200 0 0 0-.1-3.200s-1.100-.3-3.500 1.300a12 12 0 0 0-6.200 0C6.500 3.800 5.400 4.100 5.400 4.100a4.200 4.200 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 10.500c0 4.600 2.700 5.700 5.500 6-.6.600-.6 1.200-.5 2V22"/></svg></a></div></div>
+<nav class="pied-col" aria-label="Explorer"><h2>Explorer</h2><a href="histoire.html">La Chronique</a><a href="fresques.html">La galerie peinte</a><a href="heros.html">Ceux du Val</a><a href="val.html">Vivre au Val</a><a href="langue.html">La langue oubliée</a><a href="saga.html">La saga</a></nav>
+<nav class="pied-col" aria-label="Le jeu"><h2>Le jeu</h2><a href="telecharger.html">La bande-annonce</a><a href="telecharger.html#installer">Installer la démo</a><a href="telecharger.html#officiel">Vérifier mon fichier</a></nav>
+<nav class="pied-col" aria-label="Le studio"><h2>Le studio</h2><a href="apropos.html">À propos</a><a href="contact.html">Contactez-nous</a><a href="partenaires.html">Partenaires et sponsors</a><a href="licences.html">Licences et crédits</a><a href="mentions.html">Mentions légales</a></nav>
+</div><div class="pied-bas"><div class="large"><span>© HAINERVEX · NRVX · Jeu. Fun. Partage.</span><span>Propulsé par Haine-Gine, développé à l’aide de l’IA</span><a href="#top" class="haut">Remonter</a></div></div></footer>
+<script src="js/roche.js"></script><script src="js/frise.js"></script><script src="js/carte.js"></script>
+<script src="js/barre.js"></script>
+</body>
+</html>

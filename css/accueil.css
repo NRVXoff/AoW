@@ -1,0 +1,59 @@
+/* L'accueil : la coupe de la montagne. Les plans sont empilés, js/accueil.js les fait glisser */
+.accueil{background:#0a0a1c;overflow-x:clip}
+.monde{position:relative}
+.scene{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:linear-gradient(#0a0f30,#2c2a5c 70%,#0a0608);--bas:0px}
+@supports(height:1lvh){.scene{--bas:calc(100lvh - 100svh)}}
+.scene>*{position:absolute;left:0;top:0}
+.ciel{width:100%;height:78%;object-fit:cover;object-position:80% 0;max-width:none}
+.monts{width:1600px;max-width:none;transform-origin:0 0;will-change:transform}
+#falaise,#acteurs,#ombre{pointer-events:none}
+#falaise{width:100%;height:100%}
+.terre{width:3600px;height:3840px;transform-origin:0 0;will-change:transform}
+.terre>*{position:absolute;max-width:none}
+.terre video{left:320px;top:1506.8px;width:2000px;height:320px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 1960px,transparent),linear-gradient(transparent,#000 24px,#000 300px,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 40px,#000 1960px,transparent),linear-gradient(transparent,#000 24px,#000 300px,transparent);mask-composite:intersect}
+.breche{left:12px;top:1556px;width:360px;height:auto}
+.fond-magma{width:100%;height:100%;object-fit:cover;object-position:50% 100%;opacity:0}
+.ciel,.monts,#falaise,.terre,.fond-magma,#ombre,#acteurs{z-index:0}
+.arret{z-index:5;visibility:hidden;text-shadow:0 1px 3px #050304,0 0 16px #050304,0 0 30px #050304cc}
+.arret h2{font-size:clamp(38px,4.6vw,92px);line-height:.94;margin-bottom:.28em}
+.arret p{font-size:clamp(20px,1.62vw,32px);line-height:1.42;max-width:25em;margin-bottom:.9em}
+.arret .entrer{font-size:clamp(25px,1.9vw,36px)}
+.arret.droite{left:auto;right:clamp(28px,6.5vw,130px);top:50%;translate:0 -52%;width:min(33em,41vw)}
+.arret.dessous{left:clamp(28px,6.5vw,130px);top:auto;bottom:clamp(26px,6vh,80px);right:clamp(28px,6.5vw,130px);display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);column-gap:clamp(30px,5vw,100px);align-items:end;justify-items:start}
+.arret.dessous h2{grid-row:1/3;margin:0}
+.arret.dessus{left:clamp(28px,6.5vw,130px);top:15vh;width:min(36em,48vw)}
+.seuil{left:0;right:0;top:auto!important;bottom:var(--bas);padding:0 clamp(28px,6.5vw,130px) clamp(20px,3.6vh,44px);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 40px;visibility:visible}
+.seuil .verset{font-size:clamp(24px,2.15vw,44px);line-height:1.18;max-width:19em;margin:0;font-weight:600}
+.prise{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px}
+.details{font-size:clamp(16px,1.05vw,22px);line-height:1.35}.details>*{margin:0 0 3px;font-size:inherit!important;max-width:none!important}
+.fondu{left:0;right:0;bottom:auto;top:0;height:100%;display:grid;align-content:center;justify-items:center;text-align:center;padding:9vh 5vw calc(5vh + var(--bas))}
+.fondu h2{font-size:clamp(46px,7.6vw,150px);line-height:.9;color:#fff0c4;max-width:9em}.fondu p{max-width:26em}
+.fondu .plateformes{justify-content:center;margin-top:20px;font-weight:600}.fondu .grand{--g:2;margin-bottom:2vh;filter:drop-shadow(0 0 26px #ffb347)}
+.fondu .portes-bas{display:flex;flex-wrap:wrap;gap:14px 22px;justify-content:center;margin-top:3.4vh}
+.seuil .nom{position:absolute;left:0;bottom:62vh;width:100%;text-align:center}.seuil .nom img{width:min(76vw,1449px);height:auto;margin-inline:auto}.grave .seuil .nom{width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* ce que disent les mineurs */
+.palabre-mine{z-index:4;visibility:hidden;width:max-content;max-width:min(25em,74vw);border:solid;border-width:16px 18px 15px;border-image:url(../img/ui/parchemin.png) 30 fill/18px stretch;image-rendering:pixelated;filter:drop-shadow(0 3px 0 #1b0f08) drop-shadow(0 8px 12px #000a);color:#5b2210;font-size:clamp(17px,1.35vw,25px);line-height:1.18}
+.palabre-mine::after{content:"";position:absolute;left:var(--bec,50%);bottom:-25px;width:18px;height:14px;margin-left:-27px;background:#e3c792;clip-path:polygon(0 0,100% 0,50% 100%)}
+.palabre-mine b{display:block;font-weight:900}.palabre-mine>span{display:block;margin-top:3px;color:#7d5a34;font-size:.9em}
+.palabre-mine .qui-parle{position:absolute;left:2px;top:-32px;font-style:normal;font-weight:900;font-size:.80em;line-height:1;color:#ffefc8;border:solid;border-width:6px 14px 7px;border-image:url(../img/ui/planche.png) 32 34 fill/14px 15px stretch;text-shadow:0 2px 0 #2a1206}
+.palabre-mine .mot{position:relative;border-radius:1px;cursor:help}.palabre-mine .mot:hover,.palabre-mine .mot:focus{background:#e08a2c55;outline:0}
+.palabre-mine .mot:hover::after,.palabre-mine .mot:focus::after{content:attr(data-sens);position:absolute;left:50%;bottom:calc(100% + 5px);translate:-50% 0;white-space:nowrap;background:#2a1206;color:#ffcf6e;font-weight:600;font-size:.86em;line-height:1;padding:7px 10px 8px;z-index:3;box-shadow:0 0 0 3px #7d5a34}
+/* le fil : où l'on en est de la descente */
+.fil{z-index:8;left:auto!important;right:clamp(8px,1.4vw,26px);top:50%!important;translate:0 -50%;display:grid;gap:10px;justify-items:end}
+.fil a{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--parchemin);font-weight:600;font-size:18px;padding:5px 4px;text-shadow:0 0 8px #000,0 1px 2px #000}
+.fil a i{width:12px;height:17px;background:#e8cf9c;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%,50% 0,50% 26%,22% 50%,50% 74%,78% 50%,50% 26%);transition:scale .25s,background-color .25s,clip-path .25s}
+.fil a b{font-weight:600;opacity:0;translate:8px 0;transition:opacity .2s,translate .2s;pointer-events:none}
+.fil a:hover b,.fil a:focus-visible b{opacity:1;translate:0 0}.fil a:hover i{background:var(--or)}.fil a[aria-current=step] i{background:var(--braise);scale:1.6;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%,50% 0,50% 0,50% 0,50% 0,50% 0,50% 0)}
+@media(min-width:761px) and (min-aspect-ratio:8/10){.arret[data-s="1"]{top:13vh;translate:none}.arret[data-s="4"]{left:33vw;right:auto;top:12vh;translate:none;width:min(34em,52vw)}}
+/* téléphone et tablette debout : le lieu occupe le haut, le panneau de cuir ferré porte le texte */
+@media(max-width:760px),(max-aspect-ratio:8/10){
+ .arret.droite,.arret.dessous,.arret.dessus{display:block;justify-items:normal;left:10px;right:10px;width:auto;top:auto;bottom:calc(var(--bas) + 10px);translate:none;border:solid;border-width:30px 30px 26px;border-image:url(../img/ui/cuir2.png) 32 fill/32px stretch;image-rendering:pixelated;text-shadow:0 2px 0 #1b0a04;filter:drop-shadow(0 -6px 18px #000c)}
+ .arret h2,.arret.dessous h2{font-size:clamp(31px,8.6vw,64px);margin-bottom:.22em;color:var(--or)}.arret p{font-size:clamp(18.5px,4.9vw,28px);line-height:1.34;margin-bottom:.8em}
+ .arret .entrer{display:flex;font-size:clamp(20px,5.7vw,32px);margin:0 -10px -8px;padding:4px 0;white-space:nowrap}.arret .entrer>.los{--g:.5;margin:-10px 10px -10px 0}
+ .seuil{padding:0 16px max(14px,env(safe-area-inset-bottom));flex-direction:column;align-items:stretch;gap:12px}.seuil::before{content:"";position:absolute;inset:-60px 0 calc(var(--bas)*-1);z-index:-1;background:linear-gradient(#08050900,#080509b0 40%,#080509e0)}
+ .seuil .verset{font-size:clamp(22px,6vw,40px);text-align:center;margin-inline:auto}.prise{flex-direction:column;align-items:stretch}.seuil .btn{align-items:center;text-align:center}.details{text-align:center;font-size:16.5px}.details .plateformes{justify-content:center}.details .infos-dl,.details .seul-officiel{display:none}.seuil .btn{padding-block:0}
+ .fil{gap:2px;right:3px;top:30%!important}.fil a b{display:none}.fil a i{width:9px;height:13px}
+ .fondu .btn2{font-size:20px}
+}
+@media(orientation:landscape) and (max-height:520px){.details .plateformes,.details .seul-officiel{display:none}.seuil .verset{font-size:19px}.arret h2{font-size:32px}.arret p{font-size:17px;line-height:1.3}.fondu .grand,.fondu p{display:none}.fil{gap:0}.arret .entrer{font-size:20px;border-width:13px 24px}}
+@media(prefers-reduced-motion:reduce){.scene{clip-path:none!important}}

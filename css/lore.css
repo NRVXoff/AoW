@@ -1,0 +1,95 @@
+/* Les pages de lore : la Chronique, la galerie, les visages, le Val, la langue, la saga */
+.petit{font-size:clamp(19px,1.5vw,24px)!important;color:var(--sable)!important;margin-top:18px!important}
+/* la grande carte */
+.cadre{position:relative;overflow:hidden;background:#cda86f url(../img/parchemin.webp) 50% 30%/118%;box-shadow:0 0 0 7px #2a160f,0 0 0 11px #6b4a33,0 30px 80px #000}
+.cadre svg{display:block;width:100%;height:auto;mix-blend-mode:multiply;filter:sepia(.75) saturate(.9) contrast(1.05)}
+.grande-carte{margin-top:50px}
+.point{position:absolute;display:flex;align-items:center;translate:-22px -52%;text-decoration:none;color:#fff6df}
+.point .los{--g:.78;filter:drop-shadow(0 0 10px #ff7a1a) drop-shadow(0 2px 1px #0008)}
+.point b{background:#1b0f08;padding:3px 12px 4px;font-size:20px;margin-left:2px;opacity:0;translate:-8px 0;transition:opacity .2s,translate .2s;white-space:nowrap;pointer-events:none}
+.point:hover{z-index:3}.point:hover b,.point:focus-visible b{opacity:1;translate:0 0}
+.point.g{flex-direction:row-reverse;translate:calc(-100% + 22px) -52%}.point.g b{margin:0 2px 0 0}
+@media(hover:none){.point b{opacity:1;translate:0 0;font-size:17px;padding:1px 9px 2px}}
+@media(max-width:820px){.grande-carte{width:100%;overflow-x:auto;padding:12px 14px 30px;scrollbar-color:#6b4a33 #17100a}.grande-carte .cadre{width:840px}}
+.tomes{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px clamp(20px,3.4vw,56px);margin-top:80px}
+.tomes ol{list-style:none;margin-top:18px}.tomes ol a{color:var(--sable);text-decoration:none;display:block;padding:5px 0;line-height:1.2}.tomes ol a:hover{color:var(--or)}
+.tome{text-decoration:none;color:var(--parchemin);display:block}.tome span{color:var(--ocre);font-style:italic}.tome b{display:block;font-weight:900;font-size:clamp(30px,2.9vw,48px);line-height:.96;margin-top:4px}.tome:hover b{color:var(--or)}
+@media(max-width:900px){.tomes{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:46px}}@media(max-width:520px){.tomes{grid-template-columns:1fr}}
+.cadre svg text{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+/* un livre ouvert */
+.livre-ouvert{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(24px,4vw,64px);align-items:start;margin-top:40px}
+.carte{position:sticky;top:76px}.carte .cadre{height:min(70vh,640px)}.carte svg{height:100%}
+.lieu-nom{position:absolute;left:0;bottom:0;background:#1b0f08;color:#ffe9bf;font-weight:900;font-size:22px;padding:6px 18px 8px}
+.feuille p{font-size:clamp(20px,1.55vw,25px);line-height:1.58;margin-bottom:.85em;text-wrap:pretty}
+.incipit{font-size:clamp(20px,1.7vw,27px)!important;color:#5b2a10;font-style:italic;margin-bottom:2em!important}
+.ch{scroll-margin-top:80px}.ch+.ch{margin-top:4.2em}.ch .n{color:#8c5a2c;font-style:italic;margin-bottom:.1em}.ch h2{font-size:clamp(36px,3.9vw,62px);line-height:.95;margin-bottom:.45em}
+.lettrine{float:left;font-size:4.1em;line-height:.86;padding:.04em .10em 0 0;color:#a3341a}
+.feuille .dit{font-style:italic;color:#6d2412;padding-left:1.6em}.feuille .dit .qui{display:block;font-style:normal;font-weight:900;margin-top:.2em}
+@media(max-width:900px){.livre-ouvert{grid-template-columns:1fr;width:100%}.carte{top:0;z-index:4;width:100%}.carte .cadre{height:30svh;box-shadow:0 6px 0 #2a160f}.ch{scroll-margin-top:34svh}}
+/* les visages */
+.visages{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 14px;width:min(1500px,100% - 36px);margin:60px auto 0}
+.visages a{position:relative;display:block;text-align:center;color:var(--sable);text-decoration:none;transition:translate .2s}
+.visages .niche{display:block;border:solid;border-width:36px;border-image:url(../img/ui/cadre2.png) 36/36px stretch;image-rendering:pixelated;position:relative}
+.visages .niche{background:radial-gradient(90% 80% at 50% 30%,#5a3a1e,#1d120a 78%)}
+.visages img{display:block;width:calc(100% + 24px);max-width:none;margin:-12px;clip-path:inset(0);aspect-ratio:1/1.06;object-fit:cover;object-position:50% 0;image-rendering:auto;filter:brightness(.78) saturate(.85);transition:filter .3s,scale .3s;transform-origin:50% 100%}
+.visages b{display:block;font-weight:900;font-size:clamp(23px,2vw,34px);line-height:1;margin-top:10px;transition:color .2s}.visages i{display:block;font-size:clamp(17px,1.15vw,20px);line-height:1.2;margin-top:4px;color:#a98f68}
+.visages a:hover{translate:0 -5px}.visages a:hover img,.visages a:focus-visible img{filter:none;scale:1.05}.visages a:hover b,.visages a:focus-visible b{color:var(--or)}
+@media(max-width:1100px){.visages{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:760px){.visages{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 10px;width:calc(100% - 24px)}.visages .niche{border-width:18px;border-image:url(../img/ui/cadre1.png) 18/18px stretch}.visages img{width:calc(100% + 12px);margin:-6px}}
+@media(hover:none){.visages img{filter:none}}
+.peuples{padding-top:110px;scroll-margin-top:40px}.peuples h2{font-size:clamp(38px,5.4vw,88px);max-width:11em}
+.peuples dl{margin-top:44px}.peuples dl>div{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:4px clamp(20px,5vw,80px);padding:26px 0;border-top:2px solid #3a2614}
+.peuples dt{font-weight:900;font-size:clamp(28px,2.8vw,46px);line-height:1;color:var(--or)}.peuples dd{grid-column:2}.peuples dd.ety{grid-column:1;grid-row:2}
+.ety{color:var(--ocre);font-size:.92em}
+@media(max-width:700px){.peuples dl>div{display:block}.peuples dd{margin-top:8px}}
+/* une fiche */
+.fiche{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:clamp(24px,5vw,90px);margin-top:0;align-items:start}
+.portrait{width:100%;height:auto;margin-top:-60px;position:relative;z-index:2;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.fiche .dit{padding-top:54px}.fiche .epi{font-size:clamp(28px,2.7vw,46px);line-height:1.02;font-weight:900;color:var(--or);margin-bottom:.35em}
+.fiche p:not(.epi){font-size:clamp(21px,1.6vw,27px);line-height:1.5;margin-bottom:.8em}
+.fiche p.ety{margin-bottom:1.5em;font-size:clamp(18px,1.3vw,21px)}
+.fiche h2{font-size:30px;margin:46px 0 12px}.renvois{list-style:none}.renvois li{padding:5px 0}.renvois span{color:#9c8462;font-style:italic;margin-left:8px}.mur-lien{margin-top:34px}
+@media(max-width:760px){.fiche{display:block}.portrait{max-width:340px;margin-inline:auto}.fiche .dit{padding-top:10px}}
+/* la galerie peinte */
+.galerie-peinte{position:relative;height:400vh}.scene-g{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#0b0806}
+.scene-g canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.nom-g{position:absolute;left:0;right:0;top:40vh;text-align:center;font-size:clamp(50px,9vw,150px);}.prete .nom-g{width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.legende,.sceau{position:absolute;left:50%;bottom:clamp(22px,5vh,60px);translate:-50% 0;width:min(1020px,100% - 44px);text-align:center;visibility:hidden;text-shadow:0 1px 3px #000,0 0 18px #000,0 0 34px #000}
+.legende h2,.sceau h2{font-size:clamp(30px,3.6vw,66px);line-height:.98;color:var(--or);margin-bottom:.22em}.legende p,.sceau p{font-size:clamp(19px,1.65vw,30px);line-height:1.38;max-width:34em;margin-inline:auto}
+.sceau{bottom:clamp(18px,3.4vh,40px)}.sceau p{margin-bottom:12px}.sceau .btn{align-items:center;text-shadow:none}
+.scene-g::after{content:"";position:absolute;inset:auto 0 0;height:44vh;background:linear-gradient(#08050300,#080503d9);z-index:0;pointer-events:none}.legende,.sceau{z-index:2}
+@media(max-aspect-ratio:4/5){.scene-g{--bas:0px}.scene-g::after{height:46%;background:linear-gradient(#08050300,#08050399 70%)}
+ .legende,.sceau{bottom:calc(var(--bas) + 12px);width:calc(100% - 20px);border:solid;border-width:26px 24px 24px;border-image:url(../img/ui/parchemin.png) 30 fill/30px stretch;image-rendering:pixelated;text-shadow:none;color:#4a2814;text-align:left}.legende h2,.sceau h2{color:#8c2f10;font-size:clamp(27px,7.4vw,54px)}.legende p,.sceau p{font-size:clamp(18.5px,4.8vw,30px);line-height:1.34}.sceau .btn{margin-top:4px}
+ .nom-g{top:30vh}}
+@supports(height:1lvh){@media(max-aspect-ratio:4/5){.scene-g{--bas:calc(100lvh - 100svh)}}}
+.avance{position:absolute;left:0;bottom:0;height:4px;width:100%;transform-origin:0 0;scale:var(--av,0) 1;background:var(--braise);z-index:3}
+.mur-simple figure{margin:40px 0}
+.simple,.simple .scene-g{height:auto;position:static;overflow:visible}.simple canvas,.simple .avance,.simple .scene-g::after{display:none}.simple .nom-g{position:static;animation:none;padding:150px 16px 40px}
+.simple .legende,.simple .sceau{position:static;translate:none;visibility:visible;margin:0 auto 90px}.simple .legende[hidden]{display:none}.simple .legende img{width:100%;margin-bottom:20px}
+/* le Val */
+.saisons{position:relative;margin-top:60px}.saisons .ecran{position:relative;aspect-ratio:16/8;max-height:88vh;width:100%;overflow:hidden}.saisons video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s}.saisons video.vu{opacity:1}
+.tour{padding-top:26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px clamp(24px,5vw,80px)}.tour h2{font-size:clamp(34px,4vw,66px);grid-row:1/3}
+.choix{display:flex;flex-wrap:wrap;gap:12px 12px;margin-top:18px}.choix button{cursor:pointer;color:#ffefc8;background:none;border:solid;border-width:12px 22px;border-image:url(../img/ui/planche.png) 32 34 fill/20px 21px stretch;image-rendering:pixelated;font:900 clamp(20px,1.6vw,26px)/1 Grenze,serif;text-shadow:0 2px 0 #2a1206;transition:translate .15s,filter .15s}.choix button:hover{border-image-source:url(../img/ui/planche-vive.png);translate:0 -2px;filter:drop-shadow(0 0 10px #ff9a3a80)}.choix button:active{translate:0 2px}.choix button[aria-pressed=true]{border-image-source:url(../img/ui/planche-ors.png);color:#2a1206;text-shadow:0 1px 0 #ffe0a4}
+/* chaque vidéo a sa rangée à elle : aucune marge négative, rien ne peut se chevaucher, quelle que soit la largeur */
+.vie{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(56px,7vw,120px) clamp(28px,4vw,80px);width:min(1720px,100% - clamp(36px,8vw,128px));margin:clamp(70px,9vw,150px) auto 0}
+.plan{min-width:0}.plan video{width:100%;height:auto;background:#000}.plan h2{font-size:clamp(30px,3.2vw,64px);margin-bottom:.2em}.plan p{font-size:clamp(20px,1.35vw,27px);line-height:1.45;max-width:24em}
+.plan.c figcaption,.plan.d figcaption{padding-top:20px}
+.plan.a,.plan.b,.plan.e,.plan.f{grid-column:1/3;display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:clamp(24px,3.4vw,70px);align-items:center}
+.plan.b,.plan.f{grid-template-columns:minmax(0,1fr) minmax(0,1.85fr)}.plan.b video,.plan.f video{grid-column:2;grid-row:1}.plan.b figcaption,.plan.f figcaption{grid-column:1;grid-row:1}
+.plan.g{grid-column:1/3;position:relative;width:100vw;margin-left:calc(50% - 50vw)}.plan.g video{width:100%;aspect-ratio:16/9;max-height:92vh;object-fit:cover}.plan.g figcaption{position:absolute;left:clamp(18px,6vw,110px);bottom:clamp(18px,6vh,70px);text-shadow:0 1px 3px #000,0 0 22px #000,0 0 40px #000}
+@media(max-width:760px){.tour{display:block}.saisons .ecran{aspect-ratio:4/3}.vie{display:block;width:100%}.plan{display:block!important;margin:0 0 56px!important}.plan.g{width:100%}.plan figcaption{padding:12px 18px 0!important}.plan.g figcaption{position:static}}
+/* la langue */
+.palabre{margin-top:70px;min-height:430px}.qui{display:grid;gap:16px;margin-bottom:26px}
+.rep{width:fit-content;max-width:min(36em,88%);color:#5b2210;border:solid;border-width:22px 24px 20px;border-image:url(../img/ui/parchemin.png) 30 fill/24px stretch;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #140a06)}
+.rep.un{margin-left:auto}.rep b{display:block;font-weight:900;font-size:clamp(24px,2.3vw,38px);line-height:1.1}.rep span{color:#8a6a44;font-size:clamp(19px,1.5vw,24px)}
+.prenom{margin-top:110px}.prenom h2,.lexique h2{font-size:clamp(38px,5vw,82px)}.prenom p{margin-top:12px}
+.frise.nom-grave{height:clamp(260px,40vw,540px);margin:34px 0 0}
+#nom{display:block;min-height:96px;margin-top:22px;text-align:center}#nom b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#nom i{font-size:clamp(25px,2.4vw,42px);color:#ffb04a}#nom small{display:block;color:var(--sable);font-size:clamp(18px,1.3vw,22px);margin-top:6px}html:not(.grave) .nom-grave{display:none}html:not(.grave) #nom b{position:static;width:auto;height:auto;clip-path:none;display:block;font-weight:900;font-size:64px}
+.lexique{padding-top:90px}.lexique label{display:block;margin:28px 0 30px;color:var(--sable)}.lexique input{display:block;width:min(520px,100%);margin-top:6px;padding:10px 14px;background:#000;border:0;box-shadow:inset 0 0 0 3px #6b4a33;color:var(--parchemin);font:600 24px Grenze,serif}.lexique input:focus{box-shadow:inset 0 0 0 3px var(--braise);outline:0}
+#mots{columns:3 270px;column-gap:clamp(24px,4vw,64px)}#mots div{break-inside:avoid;padding:9px 0;border-top:1px solid #3a2614}#mots dt{font-weight:900;font-size:25px;line-height:1.1;color:var(--or)}#mots dd{line-height:1.25}#mots .ety{font-size:17px;opacity:0;max-height:0;transition:opacity .2s;overflow:hidden}#mots div:hover .ety,#mots div:focus .ety{opacity:1;max-height:3em}@media(hover:none){#mots .ety{opacity:1;max-height:3em}}
+@media(max-width:640px){#mots{columns:2 120px;column-gap:20px}#mots .ety{display:none}}
+/* la saga */
+.ages{margin-top:70px}.age{position:relative;min-height:88vh;display:flex;align-items:flex-end;padding:clamp(40px,8vh,90px) 0;background:#000 center/cover;overflow:hidden}
+.age .large{position:relative;z-index:1;text-shadow:0 1px 3px #000,0 0 26px #000,0 0 46px #000}.age h2{font-size:clamp(50px,8.4vw,160px);line-height:.86}.age p{font-size:clamp(21px,1.8vw,32px);line-height:1.38;max-width:24em;margin:18px 0 22px}.age .btn{text-shadow:none}
+.age.un video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.age.un::after,.age.deux::after,.age.trois::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b0806 0,#0b080600 24%,#0b080600 50%,#0b0806e6)}
+.age.deux{background-image:url(../img/grotte/g9.webp);background-position:50% 20%}.age.trois{background-image:url(../img/monde/ciel.webp);background-size:cover}
+.age.deux::before{content:"";position:absolute;inset:0;background:#0b080699}

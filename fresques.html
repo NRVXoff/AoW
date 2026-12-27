@@ -3,110 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Les Fresques d'Ondrhal · Age of War</title>
-<meta name="description" content="Les fresques d'Ondrhal : les légendes du monde d'Age of War, peintes comme sur les murs d'un temple oublié.">
+<title>La galerie peinte · Age of War</title>
+<meta name="description" content="La galerie peinte du Mont-Creux : les neuf fresques d&#x27;Age of War, à découvrir à la torche, sur la pierre.">
 <link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;0,800;1,400&family=Cinzel:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css">
-<link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#120c08">
+<link rel="preload" href="polices/grenze-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/lore.css">
+<link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#0b0806">
+<meta property="og:title" content="La galerie peinte · Age of War"><meta property="og:description" content="La galerie peinte du Mont-Creux : les neuf fresques d&#x27;Age of War, à découvrir à la torche, sur la pierre."><meta property="og:image" content="https://nrvxoff.github.io/AoW/img/val-saison1.webp">
+<script>document.documentElement.className="js"</script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"href_matches":"*/jouer/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
-<body>
-<header class="barre"><a class="marque" href="index.html"><img src="img/favicon.png" alt="">Age of War</a><nav><a href="index.html">Accueil</a><a href="histoire.html">L'histoire</a><a href="fresques.html" style="color:var(--braise2)">Fresques</a><a href="index.html#heros">Les héros</a><a href="telecharger.html">Bande-annonce</a></nav></header>
-
-<main class="fresques">
- <div class="conteneur">
-  <div class="titre">
-   <div class="sur">Les légendes peintes</div>
-   <h2>Les Fresques d'Ondrhal</h2>
-   <p>Avant d'être racontées, les légendes d'Ondrhal furent peintes sur la pierre. Les plus anciennes sont craquelées par le temps ; celles de l'époque de Bren ont encore leurs couleurs. Dans le jeu, c'est toi qui suis Bren, fresque après fresque, jusqu'au Roi-Sans-Âge.</p>
-  </div>
-
-  <!-- Pour ajouter une fresque : copie un bloc <figure> ci-dessous, change l'image (img/fresques/), le titre, le lieu et le texte. -->
-  <div class="galerie">
-   <figure class="fresque">
-    <button class="fr-img" type="button" data-grand="img/fresques/premier-feu.webp" aria-label="Agrandir : Le Premier Feu"><img src="img/fresques/premier-feu-mini.webp" alt="Dans une nuit de neige, un petit personnage allume un feu ; au-dessus flotte une braise rouge. Elfes, orcs, humains et un géant de pierre l'entourent." loading="lazy" width="960" height="540"></button>
-    <figcaption>
-     <span class="fr-lieu">Le temps d’avant le temps · fresque très ancienne</span>
-     <h3>Le Premier Feu</h3>
-     <p>Au commencement, le temps dormait comme une eau prise dans la glace. Puis quelqu’un frotta deux pierres, et du premier feu jaillit le Cœur des Âges : une braise vivante qui fit battre le temps.</p>
-     <p>Quatre peuples grandirent à sa chaleur : les Colosses, les Imizzaeg aux oreilles pointues, les Mithgelim à la peau grise, et les humains, les derniers venus.</p>
-     <p class="fr-devise">« Ce qui brûle, vit. »</p>
-    </figcaption>
-   </figure>
-   <figure class="fresque">
-    <button class="fr-img" type="button" data-grand="img/fresques/brisure.webp" aria-label="Agrandir : La Brisure"><img src="img/fresques/brisure-mini.webp" alt="Un roi à couronne de pierre arrache une braise rouge qui éclate en quatre fragments de feu ; des géants s'effondrent et des cités montent au ciel." loading="lazy" width="960" height="540"></button>
-    <figcaption>
-     <span class="fr-lieu">La nuit de la Brisure · fresque très ancienne</span>
-     <h3>La Brisure</h3>
-     <p>Tillamor, le Premier des chefs, ne supportait pas l’idée de vieillir. Une nuit, il plongea la main dans le Cœur des Âges et l’arracha. La braise se brisa en quatre Éclats : Pierre, Remparts, Ciel, et Temps.</p>
-     <p>Les Colosses s’endormirent et devinrent des montagnes, les elfes arrachèrent leurs cités au sol, les orcs se replièrent sur les plaines. Depuis, chaque hiver, la nuit dure un peu plus longtemps.</p>
-     <p class="fr-devise">« Il voulut garder le temps. Il le brisa. »</p>
-    </figcaption>
-   </figure>
-   <figure class="fresque">
-    <button class="fr-img" type="button" data-grand="img/fresques/stele-telemghir.webp" aria-label="Agrandir : La Stèle des Telemghir"><img src="img/fresques/stele-telemghir-mini.webp" alt="Une stèle de pierre gravée de lettres de braise, sur une crête enneigée ; une file de porteurs de torches serpente autour de la montagne, sous un ciel étoilé." loading="lazy" width="960" height="540"></button>
-    <figcaption>
-     <span class="fr-lieu">Monts de Mikdrazil · la nuit du Solstice</span>
-     <h3>La Stèle des Telemghir</h3>
-     <p>Sur la plus haute crête, là où dort un Colosse, se dresse la Stèle. Les vingt-deux lettres du tifinwar y sont gravées, et chacune garde une braise qui ne s'éteint jamais.</p>
-     <p>Chaque Solstice, les Telemghir quittent leurs villages et marchent jusqu'à l'aube autour de la montagne, torche à la main. Depuis le Val-de-Brume, on voit une ligne de feu serpenter sur la neige ; les anciens du Val croient que ce sont des esprits.</p>
-     <p class="fr-devise">« Ce qui ne bouge pas meurt. »</p>
-    </figcaption>
-   </figure>
-     <figure class="fresque">
-    <button class="fr-img" type="button" data-grand="img/fresques/trahison-osric.webp" aria-label="Agrandir : La trahison d’Osric"><img src="img/fresques/trahison-osric-mini.webp" alt="La nuit, un jeune homme blond ouvre la porte d'une palissade ; derrière lui, des guerriers gris sortent de la brume pendant que le village brûle." loading="lazy" width="960" height="540"></button>
-    <figcaption>
-     <span class="fr-lieu">Val-de-Brume · la nuit du Solstice</span>
-     <h3>La trahison d’Osric</h3>
-     <p>Osric, fils de la cheffe Hralda, avait peur de vieillir. Un cavalier au visage de pierre lui promit qu’il ne vieillirait jamais s’il ouvrait le village à son maître.</p>
-     <p>La nuit du Solstice, Osric éteignit les feux de garde. Les Figés sortirent de la brume, et le Val brûla.</p>
-    </figcaption>
-   </figure>
-   <figure class="fresque">
-    <button class="fr-img" type="button" data-grand="img/fresques/torche.webp" aria-label="Agrandir : Celui qui tient la torche"><img src="img/fresques/torche-mini.webp" alt="À l'aube devant l'entrée d'une mine, un jeune homme couvert de suie lève une torche ; une foule de survivants le regarde." loading="lazy" width="960" height="540"></button>
-    <figcaption>
-     <span class="fr-lieu">Galerie du Mont-Creux · le lendemain</span>
-     <h3>Celui qui tient la torche</h3>
-     <p>Bren-Bon-à-Rien ramassa la seule chose qu’il trouva par terre : la torche du chef. Il poussa tout le monde vers le vieux tunnel de la mine, celui qu’il prenait pour fuir les corvées.</p>
-     <p>Au matin, cent trente survivants le regardaient. Or chez eux, celui qui tient la torche commande. C’est là que commence ton rôle : Bren ne sait pas mener une tribu. Toi, tu vas le guider.</p>
-     <p class="fr-devise">« Attendez… Je l’ai juste ramassée, moi. »</p>
-    </figcaption>
-   </figure>
-   <figure class="fresque">
-    <button class="fr-img" type="button" data-grand="img/fresques/eclat-de-pierre.webp" aria-label="Agrandir : L’Éclat de Pierre"><img src="img/fresques/eclat-de-pierre-mini.webp" alt="Au fond d'une mine aux galeries en forme de côtes, une mineuse rousse découvre une pierre rouge qui bat comme un cœur." loading="lazy" width="960" height="540"></button>
-    <figcaption>
-     <span class="fr-lieu">Au fond du Mont-Creux</span>
-     <h3>L’Éclat de Pierre</h3>
-     <p>Plus la mine descendait, plus les galeries s’arrondissaient comme des côtes. Le Mont-Creux était un Colosse endormi, et la tribu creusait dans sa poitrine.</p>
-     <p>Là où aurait dû battre son cœur, la pioche d’Ysmé heurta une pierre rouge et chaude : l’Éclat de Pierre. Celui que Tillamor cherchait.</p>
-     <p class="fr-devise">« Bon. Alors on ne le lui donne pas. »</p>
-    </figcaption>
-   </figure>
-   <figure class="fresque">
-    <button class="fr-img" type="button" data-grand="img/fresques/pour-le-feu.webp" aria-label="Agrandir : Pour le Feu !"><img src="img/fresques/pour-le-feu-mini.webp" alt="À l'aube dans les hautes herbes, orcs gris et humains se battent ensemble contre des guerriers de pierre ; un orc charge sur une bête écailleuse." loading="lazy" width="960" height="540"></button>
-    <figcaption>
-     <span class="fr-lieu">Plaines de Mirodir · l’aube</span>
-     <h3>Pour le Feu !</h3>
-     <p>Les Figés revinrent, cette fois pour le clan des Crocs. Bren aurait pu laisser faire. Il traversa la rivière avec tout ce qu’il avait.</p>
-     <p>Orcs et humains se battirent côte à côte jusqu’à l’aube. Teryel planta sa lance devant Bren : pour la première fois depuis mille ans, un orc marchait avec un humain. Et la nuit recula d’une heure.</p>
-     <p class="fr-devise">« POUR LE FEU ! »</p>
-    </figcaption>
-   </figure>
-  </div>
- </div>
-</main>
-
-<div class="visionneuse" id="vis" hidden><button class="vis-x" type="button" aria-label="Fermer">×</button><img id="vis-img" alt=""><p id="vis-t"></p></div>
-
-<footer><div class="conteneur"><span>© HAINERVEX · NRVX · Jeu. Fun. Partage.</span><span>Développé par NRVX · <a href="https://www.twitch.tv/hainervexxlemr" target="_blank" rel="noopener">twitch.tv/hainervexxlemr</a> · Moteur graphique Haine-Gine, développé à l'aide de l'IA</span><a href="index.html">Retour à l'accueil</a></div></footer>
-<script>
-// clic sur une fresque : on l'ouvre en grand, avec son titre
-const V=document.getElementById('vis'),VI=document.getElementById('vis-img'),VT=document.getElementById('vis-t');
-document.querySelectorAll('.fr-img').forEach(b=>b.onclick=()=>{const f=b.closest('figure');VI.src=b.dataset.grand;VI.alt=b.querySelector('img').alt;VT.textContent=f.querySelector('h3').textContent;V.hidden=false;document.body.classList.add('bloque')});
-const ferme=()=>{V.hidden=true;document.body.classList.remove('bloque')};
-V.onclick=e=>{if(e.target!=VI)ferme()};addEventListener('keydown',e=>{if(e.key=='Escape')ferme()});
-</script>
+<body class="page">
+<header class="barre"><a class="marque" href="index.html"><i class="los" aria-hidden="true"></i>Age of War</a><button class="menu-b" type="button" aria-expanded="false" aria-controls="menu">Menu</button><nav id="menu" aria-label="Pages"><a href="histoire.html">La Chronique</a><a href="fresques.html" aria-current=page>La galerie peinte</a><a href="heros.html">Ceux du Val</a><a href="val.html">Vivre au Val</a><a href="langue.html">La langue oubliée</a><a href="saga.html">La saga</a><a href="telecharger.html">Bande-annonce</a></nav></header>
+<main>
+<section class="galerie-peinte" id="galerie"><div class="scene-g"><canvas aria-hidden="true"></canvas>
+<h1 class="nom-g">La galerie peinte</h1>
+<article class="legende" id="peinture-1"><h2>Le Premier Feu</h2><p>Au commencement, un premier feu fit battre le temps : le Cœur des Âges. Quatre peuples grandirent à sa chaleur.</p></article><article class="legende" id="peinture-2"><h2>Le Cœur arraché</h2><p>Puis Tillamor, le Roi-Sans-Âge, arracha le Cœur pour ne jamais vieillir. Il se brisa en quatre Éclats, et depuis, chaque hiver, la nuit dure un peu plus.</p></article><article class="legende" id="peinture-3"><h2>La nuit du Solstice</h2><p>Une nuit de Solstice, Osric, le fils de la cheffe, voulut prendre le Val-de-Brume par la force. Hralda tomba, et le village brûla.</p></article><article class="legende" id="peinture-4"><h2>Celui qui tient la torche</h2><p>Au matin, Bren tenait la torche du chef. Il ne sait pas mener une tribu. C’est toi qui vas le guider, à travers la brume, jusqu’au Roi-Sans-Âge.</p></article><article class="legende" id="peinture-5"><h2>Le Colosse abattu</h2><p>À l’aube, le Colosse d’Osric gisait dans la boue du Val-de-Brume. Les bûcherons, les mineurs et les paysans avaient tenu bon.</p></article><article class="legende" id="peinture-6"><h2>La peur de vieillir</h2><p>Il était beau, fort, aimé. Il venait d’être battu par Bren-Bon-à-Rien. Mais ce qui le rongeait n’était pas la défaite : c’était de voir un jour ses mains trembler.</p></article><article class="legende" id="peinture-7"><h2>Vers les cimes gelées</h2><p>Cette nuit-là, Osric chevaucha vers Mikdrazil, là où l’hiver ne finit jamais. On disait qu’un roi vivait là-haut. Un roi qui ne vieillissait pas.</p></article><article class="legende" id="peinture-8"><h2>L’agenouillé</h2><p>Dans la Citadelle Immobile, il lui parla du Val, de la mine qui s’enfonce sous le Mont-Creux, et de ce qui y dort. Tillamor sourit.</p></article><article class="legende" id="peinture-9"><h2>Le bras du Roi-Sans-Âge</h2><p>Derrière lui marchaient les Figés, des guerriers à la peau de pierre que ni le froid ni la peur ne touchent. La guerre ne faisait que commencer.</p></article><article class="legende" id="peinture-10"><h2>Ce qui n’est pas encore arrivé</h2><p>Au bout, quatre peintures dont personne ne connaît le peintre. Bren lève sa torche. Il ne comprend pas. Toi non plus. Pas encore.</p></article>
+<div class="sceau"><h2>Au-delà, la pierre raconte la fin de la première mission</h2><p>Le losange scelle le passage. On ne peut pas le refermer.</p><button type="button" class="briser btn vif">Briser le sceau</button></div>
+<i class="avance" aria-hidden="true"></i></div></section>
+<div class="portes large"><a class="btn2 porte" href="histoire.html"><i class="los" aria-hidden="true"></i><span>Lire ce que la pierre ne dit pas</span></a><a class="btn2 porte" href="heros.html"><i class="los" aria-hidden="true"></i><span>Mettre un nom sur ces visages</span></a></div>
+<noscript><style>.galerie-peinte{height:60vh}.scene-g{height:60vh}.nom-g{animation:none;top:24vh}</style><div class="large mur-simple"><figure><img src="img/grotte/g1.webp" alt=""><figcaption><b>Le Premier Feu</b> Au commencement, un premier feu fit battre le temps : le Cœur des Âges. Quatre peuples grandirent à sa chaleur.</figcaption></figure><figure><img src="img/grotte/g2.webp" alt=""><figcaption><b>Le Cœur arraché</b> Puis Tillamor, le Roi-Sans-Âge, arracha le Cœur pour ne jamais vieillir. Il se brisa en quatre Éclats, et depuis, chaque hiver, la nuit dure un peu plus.</figcaption></figure><figure><img src="img/grotte/g3.webp" alt=""><figcaption><b>La nuit du Solstice</b> Une nuit de Solstice, Osric, le fils de la cheffe, voulut prendre le Val-de-Brume par la force. Hralda tomba, et le village brûla.</figcaption></figure><figure><img src="img/grotte/g4.webp" alt=""><figcaption><b>Celui qui tient la torche</b> Au matin, Bren tenait la torche du chef. Il ne sait pas mener une tribu. C’est toi qui vas le guider, à travers la brume, jusqu’au Roi-Sans-Âge.</figcaption></figure></div></noscript></main>
+<footer class="pied"><div class="poutre" aria-hidden="true"></div><div class="large">
+<div class="pied-nom"><a href="index.html" aria-label="Age of War, retour au Val"><img src="img/monde/titre-plat.webp" alt="Age of War" width="1449" height="272" loading="lazy"></a><p>Un village, une montagne, et des nuits qui s’allongent.</p>
+<div class="reseaux"><a class="case" href="https://www.twitch.tv/hainervexxlemr" target="_blank" rel="noopener" aria-label="HAINERVEX sur Twitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3 3.5 7v12H8v2.5h2.5L13 19h3.5l4.5-4.5V3H5zm14 10.5L16 16.500h-3.500L10 19v-2.500H6V5h13v8.500zM11 8v5M15.500 8v5"/></svg></a><a class="case" href="https://github.com/NRVXoff/AoW" target="_blank" rel="noopener" aria-label="Le site sur GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19.500c-4 1.200-4-2-5.700-2.500M15 22v-3.500c0-1 .1-1.400-.5-2 2.800-.3 5.500-1.400 5.500-6a4.600 4.600 0 0 0-1.300-3.200 4.200 4.200 0 0 0-.1-3.200s-1.100-.3-3.500 1.300a12 12 0 0 0-6.200 0C6.500 3.800 5.400 4.100 5.400 4.100a4.200 4.200 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 10.500c0 4.600 2.700 5.700 5.500 6-.6.600-.6 1.200-.5 2V22"/></svg></a></div></div>
+<nav class="pied-col" aria-label="Explorer"><h2>Explorer</h2><a href="histoire.html">La Chronique</a><a href="fresques.html">La galerie peinte</a><a href="heros.html">Ceux du Val</a><a href="val.html">Vivre au Val</a><a href="langue.html">La langue oubliée</a><a href="saga.html">La saga</a></nav>
+<nav class="pied-col" aria-label="Le jeu"><h2>Le jeu</h2><a href="telecharger.html">La bande-annonce</a><a href="telecharger.html#installer">Installer la démo</a><a href="telecharger.html#officiel">Vérifier mon fichier</a></nav>
+<nav class="pied-col" aria-label="Le studio"><h2>Le studio</h2><a href="apropos.html">À propos</a><a href="contact.html">Contactez-nous</a><a href="partenaires.html">Partenaires et sponsors</a><a href="licences.html">Licences et crédits</a><a href="mentions.html">Mentions légales</a></nav>
+</div><div class="pied-bas"><div class="large"><span>© HAINERVEX · NRVX · Jeu. Fun. Partage.</span><span>Propulsé par Haine-Gine, développé à l’aide de l’IA</span><a href="#top" class="haut">Remonter</a></div></div></footer>
+<script src="js/roche.js"></script><script src="js/galerie.js"></script>
 <script src="js/barre.js"></script>
 </body>
 </html>

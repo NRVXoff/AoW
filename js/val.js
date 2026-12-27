@@ -1,0 +1,5 @@
+// Les plans du jeu ne tournent que quand on les regarde ; les saisons se choisissent
+(()=>{const calme=matchMedia('(prefers-reduced-motion: reduce)').matches,V=[...document.querySelectorAll('main video:not([data-i])')],S=[...document.querySelectorAll('.saisons video')],B=[...document.querySelectorAll('.saisons .choix button')];
+const io=new IntersectionObserver(E=>E.forEach(e=>{const v=e.target;if(calme){v.controls=true;return}e.isIntersecting?v.play().catch(()=>{}):v.pause()}),{threshold:.2});V.forEach(v=>io.observe(v));if(!S.length)return;
+let n=1,vis=0,main_=0,tm=0;const va=i=>{n=i;S.forEach((v,k)=>{v.classList.toggle('vu',k===i);if(k===i&&vis&&!calme)v.play().catch(()=>{});else setTimeout(()=>k!==n&&v.pause(),700)});B.forEach((b,k)=>b.setAttribute('aria-pressed',k===i))};
+B.forEach((b,i)=>b.onclick=()=>{main_=1;va(i)});new IntersectionObserver(e=>{vis=e[0].isIntersecting;clearInterval(tm);if(vis){va(n);if(!calme)tm=setInterval(()=>main_||va((n+1)%4),5200)}else S.forEach(v=>v.pause())},{threshold:.25}).observe(document.querySelector('.saisons .ecran'))})();
