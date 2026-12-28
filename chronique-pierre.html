@@ -16,76 +16,7 @@
 <body class="page">
 <header class="barre"><a class="marque" href="index.html"><i class="los" aria-hidden="true"></i>Age of War</a><button class="menu-b" type="button" aria-expanded="false" aria-controls="menu">Menu</button><nav id="menu" aria-label="Pages"><a href="histoire.html" aria-current=page>La Chronique</a><a href="fresques.html">La galerie peinte</a><a href="heros.html">Ceux du Val</a><a href="val.html">Vivre au Val</a><a href="langue.html">La langue oubliée</a><a href="saga.html">La saga</a><a href="telecharger.html">Bande-annonce</a></nav></header>
 <header class="frise"><h1>L'Âge de Pierre</h1></header>
-<main class="livre-ouvert large"><div class="carte"><div class="cadre"><svg id="carte" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Carte du monde d'Ondrhal">
-  <defs>
-   <pattern id="vagues" width="40" height="18" patternUnits="userSpaceOnUse"><path d="M2 12 q8-7 16 0 t16 0" fill="none" stroke="#7d9aa8" stroke-width="1.2" opacity=".55"/></pattern>
-   <pattern id="sable" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1" fill="#a08454"/><circle cx="10" cy="10" r=".9" fill="#a08454"/></pattern>
-   <pattern id="marais" width="22" height="12" patternUnits="userSpaceOnUse"><path d="M2 8 h8 M13 4 h7" stroke="#55704a" stroke-width="1.4"/></pattern>
-   <radialGradient id="vign" cx="50%" cy="50%" r="70%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#3a2410" stop-opacity=".55"/></radialGradient>
-   <filter id="lueur"><feGaussianBlur stdDeviation="4"/></filter>
-  </defs>
-  <rect x="-500" y="-500" width="2000" height="1700" fill="#c9d6d4"/>
-  <rect x="-500" y="-500" width="2000" height="1700" fill="url(#vagues)"/>
-  <!-- le continent -->
-  <path d="M120 600 C80 520 110 430 90 360 C70 280 130 220 190 200 C240 150 300 170 340 120 C390 70 470 60 540 70 C620 60 690 90 730 140 C790 160 830 230 820 290 C860 330 880 400 850 450 C860 520 800 580 730 600 C660 650 560 640 480 660 C380 680 280 670 210 650 C170 640 140 630 120 600 Z" fill="#e9d9b4" stroke="#5a3d22" stroke-width="3"/>
-  <!-- désert de verre (nord) -->
-  <path d="M360 140 C420 90 560 85 640 120 C660 160 620 200 560 205 C480 215 400 205 360 180 Z" fill="url(#sable)" stroke="#a08454" stroke-dasharray="4 4"/>
-  <!-- montagnes (chaîne du Mont-Creux et chaîne du Nord) -->
-  <g fill="#f2e6c8" stroke="#5a3d22" stroke-width="2" stroke-linejoin="round">
-   <path d="M180 430 l22-40 22 40z"/><path d="M210 410 l26-48 26 48z"/><path d="M240 425 l24-44 24 44z"/><path d="M200 460 l18-32 18 32z"/><path d="M262 450 l18-30 18 30z"/><path d="M150 400 l18-34 18 34z"/>
-   <path d="M690 210 l20-36 20 36z"/><path d="M715 230 l22-40 22 40z"/><path d="M745 215 l18-32 18 32z"/><path d="M300 210 l18-32 18 32z"/><path d="M325 195 l20-36 20 36z"/>
-  </g>
-  <g stroke="#5a3d22" stroke-width="1.4"><path d="M232 362 l-6 14 M210 390 l-5 10 M707 174 l-5 10 M737 190 l-6 12"/></g>
-  <!-- un Colosse couché le long des monts de Mikdrazil -->
-  <path d="M118 470 C112 452 120 438 134 436 C146 434 152 444 150 452 C162 446 172 436 176 420 C182 396 176 376 186 360 C196 346 214 344 226 352 C236 340 252 336 266 346 C280 354 286 372 300 380" fill="none" stroke="#7a5a36" stroke-width="2" stroke-dasharray="5 4" opacity=".7"/>
-  <!-- campement orc -->
-  <g transform="translate(630 525)" fill="#8a4b2a" stroke="#4a2a14" stroke-width="1.4"><path d="M-14 8 l7-12 7 12z"/><path d="M2 8 l8-14 8 14z"/><path d="M-4 -6 l5-8 5 8z"/></g>
-  <!-- forêt des Murmures -->
-  <g fill="#7e9a63" stroke="#3f5530" stroke-width="1.2">
-   <circle cx="380" cy="320" r="13"/><circle cx="402" cy="308" r="15"/><circle cx="426" cy="322" r="14"/><circle cx="448" cy="310" r="13"/><circle cx="470" cy="326" r="14"/><circle cx="392" cy="340" r="12"/><circle cx="416" cy="346" r="14"/><circle cx="440" cy="342" r="13"/><circle cx="462" cy="350" r="12"/><circle cx="430" cy="292" r="12"/>
-   <circle cx="300" cy="520" r="10"/><circle cx="316" cy="530" r="11"/><circle cx="292" cy="538" r="9"/>
-  </g>
-  <!-- rivière de la Lente -->
-  <path d="M232 470 C280 500 330 490 360 520 C400 560 470 540 520 560 C560 575 590 600 610 640" fill="none" stroke="#6f93a8" stroke-width="4" stroke-linecap="round"/>
-  <!-- marais de Corvel -->
-  <ellipse cx="605" cy="588" rx="62" ry="28" fill="#b9c39a"/><ellipse cx="605" cy="588" rx="62" ry="28" fill="url(#marais)"/>
-  <!-- plaines de Corne : herbe -->
-  <g stroke="#8a7a3c" stroke-width="1.3" opacity=".8"><path d="M480 470 l4-8 4 8 M520 455 l4-8 4 8 M560 480 l4-8 4 8 M540 510 l4-8 4 8 M590 460 l4-8 4 8 M500 500 l4-8 4 8"/></g>
-  <!-- Hautgarde : remparts -->
-  <g transform="translate(650 330)" fill="#d8c59c" stroke="#5a3d22" stroke-width="2"><rect x="-26" y="-8" width="52" height="22"/><rect x="-32" y="-22" width="14" height="36"/><rect x="18" y="-22" width="14" height="36"/><rect x="-7" y="-30" width="14" height="44"/><path d="M-32 -22 h4 v-5 h3 v5 h4 M18 -22 h4 v-5 h3 v5 h4" fill="none"/></g>
-  <!-- îles célestes -->
-  <g fill="#f4ecd8" stroke="#5a3d22" stroke-width="1.8"><path d="M790 170 q30-22 60 0 q-12 22-30 26 q-20-4-30-26z"/><path d="M860 220 q20-15 40 0 q-8 15-20 18 q-13-3-20-18z"/><path d="M760 230 q16-12 32 0 q-6 12-16 14 q-10-2-16-14z"/></g>
-  <g fill="none" stroke="#8aa1ad" stroke-width="1.6"><path d="M770 150 q10-10 22-4 q8-12 22-4 q12-4 14 8"/><path d="M850 195 q8-8 18-3 q8-9 18-2"/></g>
-  <!-- citadelle immobile -->
-  <g transform="translate(500 140)" fill="#3b2a20" stroke="#1b120c" stroke-width="2"><path d="M-14 18 L-10 -24 L0 -40 L10 -24 L14 18 Z"/><rect x="-26" y="2" width="12" height="16"/><rect x="14" y="2" width="12" height="16"/></g>
-  <!-- Val-de-Brume et Mont-Creux -->
-  <g transform="translate(330 470)" fill="#c97b3a" stroke="#5a3d22" stroke-width="1.6"><path d="M-14 6 l7-9 7 9z"/><path d="M0 8 l8-11 8 11z"/><path d="M-4 -6 l5-7 5 7z"/></g>
-  <circle cx="252" cy="438" r="6" fill="#2a1d12" stroke="#5a3d22" stroke-width="1.5"/>
-  <!-- noms -->
-  <g font-family="Grenze,Georgia,serif" font-weight="700" fill="#4a2f18" text-anchor="middle">
-   <text x="500" y="40" font-size="30" letter-spacing="6">ONDRHAL</text>
-   <text x="330" y="500" font-size="15">Val-de-Brume</text>
-   <text x="235" y="352" font-size="12">Mont-Creux</text>
-   <text x="150" y="330" font-size="15" letter-spacing="2">Monts de Mikdrazil</text>
-   <text x="630" y="545" font-size="11" font-style="italic">camp des Crocs</text>
-   <text x="605" y="560" font-size="0"></text>
-   <text x="425" y="280" font-size="13">Forêt des Murmures</text>
-   <text x="540" y="440" font-size="14">Plaines de Mirodir</text>
-   <text x="605" y="630" font-size="13">Marais de Corvel</text>
-   <text x="650" y="378" font-size="14">Hautgarde</text>
-   <text x="830" y="270" font-size="13">Îles Célestes</text>
-   <text x="830" y="285" font-size="10" font-style="italic">Ath Igenwen</text>
-   <text x="500" y="186" font-size="12">Désert de Verre</text>
-   <text x="500" y="92" font-size="14" fill="#7a1f12">Citadelle Immobile</text>
-   <text x="150" y="660" font-size="13" font-style="italic" fill="#3d5d6e">Mer Lente</text>
-   <text x="910" y="520" font-size="13" font-style="italic" fill="#3d5d6e">Mer des Brumes</text>
-  </g>
-  <!-- la route de Bren : elle se dessine au fil des chapitres -->
-  <path id="route" d="M330 470 L252 438 L330 470 L520 480 L430 320 L650 330 L330 470 L820 190 L605 588 L500 140 L330 470" pathLength="1" fill="none" stroke="#c4421c" stroke-width="3.5" stroke-dasharray="1" stroke-dashoffset="1" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
-  <!-- repère du chapitre en cours -->
-  <g id="repere" transform="translate(330 470)"><circle r="16" fill="#ffb347" opacity=".55" filter="url(#lueur)"><animate attributeName="r" values="12;22;12" dur="2.2s" repeatCount="indefinite"/></circle><circle r="6" fill="#ffcf6e" stroke="#7a3a10" stroke-width="2"/></g>
-  <rect x="-500" y="-500" width="2000" height="1700" fill="url(#vign)" pointer-events="none"/>
- </svg><div class="lieu-nom" id="lieuNom">Ondrhal</div></div></div><div class="feuille"><div class="fond"><i></i></div><p class="incipit">Où un fainéant tient une torche au mauvais moment.</p><article class="ch" id="c1" data-lieu="valbrume" data-route="0"><p class="n">Chapitre 1</p><h2>Bren-Bon-à-Rien</h2><p><span class="lettrine">D</span>ans le Val-de-Brume vivait une tribu sans nom, au pied du Mont-Creux, la plus basse des montagnes de Mikdrazil. Les vieux disaient que si on collait l'oreille contre la roche, on l'entendait respirer, très lentement, une fois par siècle. On y abattait du bois, on y cultivait des racines, on y dormait serré autour d'un grand feu, et on y racontait des histoires.</p>
+<main class="livre-ouvert large"><div class="carte"><div class="cadre ondrhal" data-carte="livre" role="img" aria-label="Carte d’Ondrhal : elle suit le récit, et la route de Bren s’y dessine"><canvas aria-hidden="true"></canvas><span class="repere"><img class="lz" src="img/ondrhal/losange.webp" alt="" width="420" height="577"></span><div class="lieu-nom" id="lieuNom">Ondrhal</div></div></div><div class="feuille"><div class="fond"><i></i></div><p class="incipit">Où un fainéant tient une torche au mauvais moment.</p><article class="ch" id="c1" data-lieu="valbrume" data-route="0"><p class="n">Chapitre 1</p><h2>Bren-Bon-à-Rien</h2><p><span class="lettrine">D</span>ans le Val-de-Brume vivait une tribu sans nom, au pied du Mont-Creux, la plus basse des montagnes de Mikdrazil. Les vieux disaient que si on collait l'oreille contre la roche, on l'entendait respirer, très lentement, une fois par siècle. On y abattait du bois, on y cultivait des racines, on y dormait serré autour d'un grand feu, et on y racontait des histoires.</p>
 <p>La plupart de ces histoires parlaient de <b><a href="perso-bren.html">Bren</a></b>. Bren qui s'était endormi pendant la cueillette. Bren qui avait perdu trois haches dans la rivière. Bren qui avait « emprunté » la bière de miel du chaman et l'avait bue entière, debout sur le toit de la hutte du chef, en chantant faux. Les enfants l'appelaient Bren-Bon-à-Rien, et Bren, qui ne se fâchait jamais, trouvait que c'était un beau nom.</p>
 <p>Sa mère était morte l'hiver de ses dix ans ; son père charbonnier ne parlait plus beaucoup depuis. Bren, lui, parlait trop, travaillait peu, et passait ses nuits avec <b><a href="perso-thalizem.html">Thalizem</a></b>, un vieux lutteur aux mains énormes, au nom de lion que les enfants du village rugissaient en le voyant passer, qui avait fait toutes les guerres dont personne ne se souvenait, et qui jurait que la meilleure arme d'un homme, c'est une bonne sieste.</p>
 <p class="dit">« Les héros meurent jeunes, petit. Nous, on vieillit. C'est ça, le vrai courage. »<span class="qui">Thalizem</span></p></article><article class="ch" id="c2" data-lieu="valbrume" data-route="0"><p class="n">Chapitre 2</p><h2>La nuit qui grandit</h2><p>Cette année-là, les nuits devinrent longues. Trop longues. Les mineurs rentraient du Mont-Creux à la lueur de leurs lampes alors que le soleil aurait dû être haut. Les bûcherons, épuisés, s'endormaient à même le sol. Les vieux comptaient sur leurs doigts et secouaient la tête.</p>
@@ -119,7 +50,7 @@
 <nav class="pied-col" aria-label="Le jeu"><h2>Le jeu</h2><a href="telecharger.html">La bande-annonce</a><a href="telecharger.html#installer">Installer la démo</a><a href="telecharger.html#officiel">Vérifier mon fichier</a></nav>
 <nav class="pied-col" aria-label="Le studio"><h2>Le studio</h2><a href="apropos.html">À propos</a><a href="contact.html">Contactez-nous</a><a href="partenaires.html">Partenaires et sponsors</a><a href="licences.html">Licences et crédits</a><a href="mentions.html">Mentions légales</a></nav>
 </div><div class="pied-bas"><div class="large"><span>© HAINERVEX · NRVX · Jeu. Fun. Partage.</span><span>Propulsé par Haine-Gine, développé à l’aide de l’IA</span><a href="#top" class="haut">Remonter</a></div></div></footer>
-<script src="js/roche.js"></script><script src="js/frise.js"></script><script src="js/carte.js"></script>
+<script src="js/roche.js"></script><script src="js/frise.js"></script><script src="js/ondrhal.js"></script>
 <script src="js/barre.js"></script>
 </body>
 </html>
